@@ -1,0 +1,15 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>作品の認識データを作る</title><style>body{font:16px/1.75 system-ui;max-width:42em;margin:3em auto;padding:1em;background:#f6f2e9}button,input{font:inherit;margin:.5em}</style>
+<h1>作品の認識データを作る</h1><p>作品リスト順に補正済み原画を読み込みます。画面を開いたままお待ちください。</p><ol id="works"></ol><button id="build" disabled>認識データを生成</button><p id="status" role="status"></p><a id="download" hidden download="targets.mind">targets.mind を保存</a>
+<script type="module">
+const build=document.querySelector('#build'),status=document.querySelector('#status'),download=document.querySelector('#download');
+try{
+ const data=await fetch('../artworks.json').then(r=>r.json()),works=[...data.works].sort((a,b)=>a.targetIndex-b.targetIndex);
+ works.forEach((w,i)=>{if(w.targetIndex!==i)throw Error('targetIndexは0から始まる連番にしてください。');const li=document.createElement('li');li.textContent=w.id+' ｜ '+w.name+' ｜ targetIndex '+i;document.querySelector('#works').append(li)});
+ const {Compiler}=await import('../vendor/mindar-image.prod.js');build.disabled=false;
+ build.onclick=async()=>{build.disabled=true;download.hidden=true;
+ try{const images=await Promise.all(works.map(async w=>{let im=new Image();im.src=new URL('../'+w.original,location.href);await im.decode();return im}));
+ const compiler=new Compiler();await compiler.compileImageTargets(images,p=>status.textContent='生成中 '+Math.floor(p)+' %');
+ if(download.href)URL.revokeObjectURL(download.href);download.href=URL.createObjectURL(new Blob([compiler.exportData()]));download.hidden=false;status.textContent='生成できました。保存先 '+data.targets;
+ }catch(e){status.textContent='生成できませんでした。'+e.message}finally{build.disabled=false}};
+}catch(e){status.textContent=e.message}
+</script></html>

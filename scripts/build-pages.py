@@ -19,6 +19,7 @@ shutil.copytree(root/'fractal-mugen',output/'fractal-mugen',dirs_exist_ok=True,i
 shutil.copytree(root/'fractal2-life',output/'fractal2-life',dirs_exist_ok=True)
 shutil.copytree(root/'void-drain',output/'void-drain',dirs_exist_ok=True,ignore=shutil.ignore_patterns('README.md'))
 shutil.copytree(root/'one-yen-drop',output/'one-yen-drop',dirs_exist_ok=True)
+shutil.copytree(root/'yuuku-living-art',output/'yuuku-living-art',dirs_exist_ok=True,ignore=shutil.ignore_patterns('README.md'))
 shutil.copyfile(root/'index.html',output/'index.html')
 (output/'.nojekyll').touch()
-print(f'Prepared {len(manifest)+6} websites')
+print(f'Prepared {len(manifest)+7} websites')
