@@ -20,10 +20,11 @@ shutil.copytree(root/'fractal2-life',output/'fractal2-life',dirs_exist_ok=True)
 shutil.copytree(root/'void-drain',output/'void-drain',dirs_exist_ok=True,ignore=shutil.ignore_patterns('README.md'))
 shutil.copytree(root/'one-yen-drop',output/'one-yen-drop',dirs_exist_ok=True)
 shutil.copytree(root/'yuuku-living-art',output/'yuuku-living-art',dirs_exist_ok=True,ignore=shutil.ignore_patterns('README.md'))
+shutil.copytree(root/'arcana22',output/'arcana22',dirs_exist_ok=True,ignore=shutil.ignore_patterns('tests','README.md','package.json'))
 game=output/'battle-mahjong'
 (game/'src/vendor').mkdir(parents=True,exist_ok=True)
 for asset in ['index.html','style.css','battle.js','src/vendor/LICENSE']:
     shutil.copyfile(root/'battle-mahjong'/asset,game/asset)
 shutil.copyfile(root/'index.html',output/'index.html')
 (output/'.nojekyll').touch()
-print(f'Prepared {len(manifest)+8} websites')
+print(f'Prepared {len(manifest)+9} websites')
