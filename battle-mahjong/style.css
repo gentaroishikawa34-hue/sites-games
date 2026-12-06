@@ -658,3 +658,24 @@ dialog .river .label {flex-wrap:wrap;}
   .enemy-discards {grid-area:recent;}
   #app>.board .river .tile {width:clamp(12px,1.8vw,19px);}
 }
+
+/* Keep the two racks compact, with extra touch space above and below each face. */
+.rack .tiles.hand {
+  width: 88%;
+  margin-inline: auto;
+  justify-content: center;
+  gap: 1px;
+}
+.hand .tile { width: min(5.37vw, 54px); }
+.hand .tile[data-a]::after {
+  content: "";
+  position: absolute;
+  inset: -4px -.5px;
+}
+@media (max-width: 740px), (orientation: landscape) and (min-width: 480px) and (max-height: 820px) {
+  .hand .tile { width: 100%; max-width: 40px; }
+  .rack .tiles.hand { grid-template-columns: repeat(14,minmax(0,1fr)); }
+}
+@media (max-width: 360px) {
+  .rack .tiles.hand { width: 93%; }
+}
