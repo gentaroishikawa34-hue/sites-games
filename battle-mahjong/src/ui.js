@@ -439,6 +439,56 @@ function result() {
     "</section>"
   );
 }
+function riverBoard() {
+  return '<div class="board"><div class="rivers">' +
+    [1, 2, 0, 3]
+      .map((i) => {
+        const q = s.ps[i];
+        return (
+          '<div class="river ' +
+          (i % 2 ? "cpu" : "") +
+          '"><div class="label">' +
+          E.names[i] +
+          "・" +
+          "東南西北"[(i - (s.round % 4) + 4) % 4] +
+          (q.riichi ? " 立直" : "") +
+          (i % 2 ? '<i class="backs" title="非公開手牌"></i>' : "") +
+          '</div><div class="tiles mini">' +
+          q.river
+            .map((r, n) =>
+              Art.tile(
+                r.id,
+                (n < q.river.length - 6 ? "earlier " : "") + (r.called ? "called " : "") + (r.reach ? "reach" : ""),
+                'tabindex="-1"',
+              ),
+            )
+            .join("") +
+          "</div>" +
+          [...q.melds, ...(i % 2 ? q.locks : [])]
+            .map(
+              (g) =>
+                '<div class="label mini">' +
+                (q.locks.includes(g) ? "固定" : g.open ? "副露" : "暗槓") +
+                tiles(g.ids, "mini") +
+                "</div>",
+            )
+            .join("") +
+          "</div>"
+        );
+      })
+      .join("") +
+    '</div><div class="turn">' +
+    (s.phase === "turn"
+      ? E.names[s.turn] + " の打牌"
+      : s.phase === "claim"
+        ? E.names[s.turn] +
+          " の" +
+          (s.rob ? "カン宣言" : "打牌") +
+          "　" +
+          T.name(T.type(s.last))
+        : s.reason) +
+    "</div></div>";
+}
 function render() {
   claimSeat = null;
   let human = s.phase === "turn" && s.turn % 2 === 0,
@@ -481,55 +531,13 @@ function render() {
     " 枚</span><span>ドラ表示</span>" +
     tiles(H.indicators(s), "mini") +
     "</div>";
-  let board =
-    '<div class="board"><div class="rivers">' +
-    [1, 2, 0, 3]
-      .map((i) => {
-        const q = s.ps[i];
-        return (
-          '<div class="river ' +
-          (i % 2 ? "cpu" : "") +
-          '"><div class="label">' +
-          E.names[i] +
-          "・" +
-          "東南西北"[(i - (s.round % 4) + 4) % 4] +
-          (q.riichi ? " 立直" : "") +
-          (i % 2 ? '<i class="backs" title="非公開手牌"></i>' : "") +
-          '</div><div class="tiles mini">' +
-          q.river
-            .map((r) =>
-              Art.tile(
-                r.id,
-                (r.called ? "called " : "") + (r.reach ? "reach" : ""),
-                'tabindex="-1"',
-              ),
-            )
-            .join("") +
-          "</div>" +
-          [...q.melds, ...(i % 2 ? q.locks : [])]
-            .map(
-              (g) =>
-                '<div class="label mini">' +
-                (q.locks.includes(g) ? "固定" : g.open ? "副露" : "暗槓") +
-                tiles(g.ids, "mini") +
-                "</div>",
-            )
-            .join("") +
-          "</div>"
-        );
-      })
-      .join("") +
-    '</div><div class="turn">' +
-    (s.phase === "turn"
-      ? E.names[s.turn] + " の打牌"
-      : s.phase === "claim"
-        ? E.names[s.turn] +
-          " の" +
-          (s.rob ? "カン宣言" : "打牌") +
-          "　" +
-          T.name(T.type(s.last))
-        : s.reason) +
-    "</div></div>";
+  const latest = [1, 3].map(i => {
+    const discard = s.ps[i].river.at(-1);
+    const face = discard ? Art.tile(discard.id, "", 'tabindex="-1"') : "—";
+    return '<span class="last-enemy"><b>' + E.names[i] + '</b>' + face +
+      (discard ? '<span>' + (T.code(discard.id)[1] === '0' ? '赤' : '') + T.name(T.type(discard.id)) + '</span>' : '') + '</span>';
+  }).join("");
+  const board = riverBoard();
   let racks = [0, 2]
     .map((i) => {
       let q = s.ps[i],
@@ -647,6 +655,7 @@ function render() {
     info +
     (s.phase === "end" || s.phase === "result" ? result() : "") +
     board +
+    '<div class="enemy-discards"><span>直近の打牌</span>' + latest + btn('卓の詳細','table') + '</div>' +
     '<div class="hands">' +
     racks +
     '</div><div class="actions">' +
@@ -680,6 +689,7 @@ function doAction(a) {
     dlg.close();
     return;
   }
+  if (a === "table" && s) return modal("捨て牌・副露・固定牌", riverBoard());
   if (a === "settings") return settings();
   if (a === "rules") return modal("遊び方", rules);
   if (a === "home") {
