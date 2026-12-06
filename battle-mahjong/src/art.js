@@ -19,25 +19,18 @@ function text(x, y, size, color, word) {
   );
 }
 function pip(x, y, r, c) {
-  return (
-    '<circle cx="' +
-    x +
-    '" cy="' +
-    y +
-    '" r="' +
-    r +
-    '" fill="none" stroke="' +
-    c +
-    '" stroke-width="2.4"/><circle cx="' +
-    x +
-    '" cy="' +
-    y +
-    '" r="' +
-    r * 0.43 +
-    '" fill="' +
-    c +
-    '"/>'
-  );
+  const ring = (radius, color, weight, dash = "") =>
+    `<circle r="${radius}" fill="none" stroke="${color}" stroke-width="${weight}" stroke-dasharray="${dash || "none"}"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${r / 8})">
+    <circle cy=".6" r="8" fill="#e5d5b8"/>
+    <circle r="7.7" fill="${c}"/>${ring(5.7, "#fff1ca", .85)}
+    ${ring(4.45, "#f3deab", 1.8, "1 2.4")}
+    <circle r="2.7" fill="#f8edd5"/><circle r="1.65" fill="${c}"/></g>`;
+}
+function bamboo(x, y, color, height) {
+  return `<g transform="translate(${x} ${y}) scale(1 ${height / 12})">
+    <path d="M-2.4 -6 Q0 -7.2 2.4 -6 L1.8 -1.3 L2.6 .2 L1.8 1.6 L2.2 6 Q0 7 -2.2 6 L-1.8 1.5 L-2.5 .1 L-1.8 -1.2Z" fill="${color}"/>
+    <path d="M-.8 -5 L-.7 -2 M-.8 2 L-.7 5 M-2 .2 L2 -.3" fill="none" stroke="#c7ddbb" stroke-width=".85"/></g>`;
 }
 const layouts = [
   [[20, 26]],
@@ -111,29 +104,21 @@ function svg(id) {
           pip(
             x,
             y,
-            n === 1 ? 13 : n < 6 ? 5.6 : 4.1,
-            aka ? red : [green, blue, red][(Math.floor(i / 3) + n) % 3],
+            n === 1 ? 16 : n < 6 ? 7.2 : 5.45,
+            aka ? red : n === 1 ? green : n === 5 && i === 2 ? red : n === 3 ? [green,red,blue][i] : n === 6 && i < 2 ? green : blue,
           ),
         )
-        .join("") + (n === 1 ? pip(20, 26, 7, red) : "");
+        .join("") + (n === 1 ? pip(20, 26, 8, red) : "");
   else if (t === 18)
-    body =
-      '<path d="M9 36 Q4 24 17 20 Q16 10 23 8 Q29 7 27 14 L34 16 L27 18 Q30 35 15 36 L6 44 L9 31 M16 35 L17 43 M20 34 L23 41" fill="#197150" stroke="#134637" stroke-width="2"/><circle cx="24" cy="12" r="1.5" fill="#fff"/><path d="M9 30L22 21L16 31Z" fill="#c49c4e"/>';
+    body = `<g stroke-linejoin="round"><path d="M14 34 4 48 15 43 23 32" fill="#114d3b"/><path d="M12 37 7 43 17 38" fill="#b4904d"/>
+      <path d="M8 32Q9 24 17 18Q16 10 22 6Q30 4 30 13L36 15 29 17Q30 28 21 35Q13 40 8 32Z" fill="#1c6852" stroke="#124536"/>
+      <path d="M21 8Q29 6 28 13L24 16 19 15Z" fill="#ad332a"/><circle cx="26" cy="11" r="1.3" fill="#fff4d8"/>
+      <path d="M26 19Q25 31 15 35L9 32Q14 23 26 19Z" fill="#24465d"/>
+      <path d="M12 31 23 22 M14 32 23 25 M16 32 21 28" fill="none" stroke="#e1c685" stroke-width="1"/>
+      <path d="m19 35 1 6 4 1m-9-5-1 5-4 1" fill="none" stroke="#97763a" stroke-width="1.6"/></g>`;
   else if (t < 27)
-    body = layouts[n - 1]
-      .map(([x, y], i) => {
-        let c = aka ? red : i % 3 === 2 ? blue : green;
-        return (
-          '<path d="M' +
-          x +
-          " " +
-          (y - 4) +
-          'v8 m-2 -7h4 m-4 3h4 m-4 4h4" stroke="' +
-          c +
-          '" fill="none" stroke-width="2.6" stroke-linecap="round"/>'
-        );
-      })
-      .join("");
+    body = layouts[n-1].map(([x,y],i) =>
+      bamboo(x, y, aka || (n === 7 && i < 3) ? red : green, n <= 4 ? 18 : n < 8 ? 13 : 10)).join("");
   else if (t === 31)
     body =
       '<rect x="7" y="8" width="26" height="36" rx="2" fill="none" stroke="#466186" stroke-width="2"/><rect x="10" y="11" width="20" height="30" rx="1" fill="none" stroke="#8b9bb0"/>';

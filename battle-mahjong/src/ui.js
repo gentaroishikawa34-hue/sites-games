@@ -211,29 +211,15 @@ function eventFX() {
   if (cfg.sound) Sound.hit(e.value >= 3900);
   if (cfg.speed) {
     clearTimeout(fxTimer);
-    fx.innerHTML =
-      '<div class="fxbox ' +
-      (e.value >= 32000
-        ? "yakuman"
-        : e.value >= 7700
-          ? "major"
-          : e.value >= 2000
-            ? "strike"
-            : "") +
-      '">' +
-      e.name +
-      "<small>" +
-      (e.value ? num(e.value) + " DAMAGE" : "DEFENSE") +
-      "</small>" +
-      e.ids
-        .slice(0, 12)
-        .map((i) => Art.svg(i))
-        .join("") +
-      "</div>";
-    fxTimer = setTimeout(
-      () => (fx.innerHTML = ""),
-      cfg.speed === 2 ? 290 : e.value >= 8000 ? 950 : 650,
-    );
+    const guard = !e.value;
+    const tier = guard ? "guard" : e.value >= 32000 ? "yakuman" : e.value >= 7700 ? "major" : e.value >= 2000 ? "strike" : "light";
+    const duration = cfg.speed === 2 ? 440 : tier === "yakuman" ? 1200 : 850;
+    const faces = e.ids.slice(0, 12).map(id => '<span class="impact-tile">' + Art.svg(id) + '</span>').join("");
+    fx.innerHTML = `<div class="fxbox ${tier} ${e.i % 2 ? "hostile" : "allied"}" style="--duration:${duration}ms">
+      <div class="impact-seat">${E.names[e.i]}　${guard ? "防御" : e.kind === "win" ? "和了" : "役攻撃"}</div>
+      <strong>${e.name}</strong><small>${guard ? "DEFENSE" : num(e.value) + " DAMAGE"}</small>
+      ${faces ? '<div class="impact-hand">'+faces+'</div>' : ''}</div>`;
+    fxTimer = setTimeout(() => (fx.innerHTML = ""), duration);
   }
 }
 function refresh() {
