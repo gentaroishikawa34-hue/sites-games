@@ -530,13 +530,8 @@ function render() {
     s.wall.length +
     " 枚</span><span>ドラ表示</span>" +
     tiles(H.indicators(s), "mini") +
+    btn("卓の詳細", "table", "table-details") +
     "</div>";
-  const latest = [1, 3].map(i => {
-    const discard = s.ps[i].river.at(-1);
-    const face = discard ? Art.tile(discard.id, "", 'tabindex="-1"') : "—";
-    return '<span class="last-enemy"><b>' + E.names[i] + '</b>' + face +
-      (discard ? '<span>' + (T.code(discard.id)[1] === '0' ? '赤' : '') + T.name(T.type(discard.id)) + '</span>' : '') + '</span>';
-  }).join("");
   const board = riverBoard();
   let racks = [0, 2]
     .map((i) => {
@@ -655,7 +650,6 @@ function render() {
     info +
     (s.phase === "end" || s.phase === "result" ? result() : "") +
     board +
-    '<div class="enemy-discards"><span>直近の打牌</span>' + latest + btn('卓の詳細','table') + '</div>' +
     '<div class="hands">' +
     racks +
     '</div><div class="actions">' +
