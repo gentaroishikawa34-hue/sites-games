@@ -81,3 +81,5 @@ $('form').onsubmit=async e=>{
  }catch(err){hint(err.message);busy=false;lock(false)}
 };
 title();
+
+for(const key of ['start','guide','settings'])$(key).disabled=false;
