@@ -1,3 +1,4 @@
+import {bonusNames} from './bonus.js';
 import {effective,labels} from './creature.js';
 import {types,sprites} from './spell.js';
 export const $=id=>document.getElementById(id),parties=[...document.querySelectorAll('.party')];
@@ -16,7 +17,7 @@ export function render(g){
  g.sides.forEach((c,i)=>{
   const f=effective(c),panel=panels[i];
   panel.innerHTML='<div class="hphead"><small></small><b></b></div><div class="bar"><i></i></div><div class="statline"><span></span><span class="status"></span></div>';
-  panel.querySelector('small').textContent=i?'ENEMY':'PLAYER';
+  panel.querySelector('small').textContent=(i?'敵':'あなた')+' ｜ '+bonusNames[c.type];
   panel.querySelector('b').textContent=types[c.type]+'　'+c.hp+' / '+c.max;
   panel.querySelector('i').style.width=100*c.hp/c.max+'%';
   panel.querySelector('.statline span').textContent='AT '+f.at+'　 DF '+f.df;

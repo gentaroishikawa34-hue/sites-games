@@ -21,3 +21,14 @@ body[data-phase=title] #world::before{content:"";position:absolute;z-index:1;top
 @keyframes orbit{to{rotate:360deg}}
 #turn small{display:block;font:10px sans-serif;letter-spacing:.01em;white-space:nowrap;color:#ecd5aa}
 .foe .mage{filter:sepia(.82) saturate(1.7) hue-rotate(302deg) drop-shadow(0 0 7px #8d354d)}
+#lesson{margin:8px 0 0 8px;background:#171b2ce8;color:#efd7a3}
+body[data-training] #hint{white-space:normal;line-height:1.45}
+#cutin{position:absolute;inset:0;z-index:3;pointer-events:none;display:grid;align-items:center;background:#040611dc;--edge:#86d7ff}
+#cutin.enemy{--edge:#fd9ca6}
+#cutin .slash{position:relative;isolation:isolate;height:clamp(100px,30vh,250px);width:100%;display:flex;align-items:center;justify-content:center;gap:3vw;background:linear-gradient(110deg,#111629 15%,#28364a 50%,#101421 85%);border-block:2px solid var(--edge);overflow:hidden;box-shadow:0 0 26px #000;animation:cut-enter .28s ease-out}
+.slash img{height:170%;width:37%;object-fit:contain;object-position:50% 35%;filter:drop-shadow(0 0 10px var(--edge));transform:rotate(-7deg)}.slash div{max-width:52%;display:grid;gap:4px}.slash small,.slash span{color:#e5d0a5;font-size:clamp(11px,1.4vw,18px)}.slash strong{font-size:clamp(28px,5vw,76px);letter-spacing:.14em;line-height:1.25}
+body.reduced #cutin,body.simple #cutin{background:#0a10234d}
+#skip{position:relative}body:has(#cutin:not([hidden])) header{z-index:4}
+@keyframes cut-enter{from{clip-path:inset(45% 0);translate:-4%}to{clip-path:inset(0);translate:0}}
+#content h3{color:#e4c992;font-size:15px;margin:14px 0 2px}#content h3+p{margin:2px 0 8px}
+@media(max-width:650px){#title{width:91%}#start{min-width:118px}#lesson{font-size:14px;padding:10px}.plain{padding:6px;margin-left:4px}}
