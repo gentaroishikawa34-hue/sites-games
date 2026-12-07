@@ -24,7 +24,7 @@ const cfg = Object.assign(
     recommend: false,
     support: false,
     sound: true,
-    bgm: false,
+    bgm: true,
     speed: 1,
     think: 450,
     auto: false,
@@ -195,20 +195,30 @@ function title() {
 function save() {
   if (s && s.tutorial === undefined) storageOK = DB.set("match", s);
 }
+const announced = new Set();
+function playDiscard(id, reach = false) {
+  if (!E.discard(s, id, reach)) return false;
+  if (cfg.sound) Sound.discard();
+  return true;
+}
+function syncMusic() {
+  Sound.music(!!s && cfg.bgm && !document.hidden && s.phase !== "result");
+}
 function startGame(state) {
+  announced.clear();
   s = state;
   serial = s.serial || 0;
   selected = null;
   ready = false;
   lessonDone = false;
-  Sound.music(cfg.bgm);
+  syncMusic();
   refresh();
 }
 function eventFX() {
   if (!s.event || s.serial === serial) return;
   serial = s.serial;
   let e = s.event;
-  if (cfg.sound) Sound.hit(e.value >= 3900);
+  if (cfg.sound) Sound.event(e);
   if (cfg.speed) {
     clearTimeout(fxTimer);
     const guard = !e.value;
@@ -256,6 +266,12 @@ function refresh() {
       complete();
   }
   render();
+  if (s.phase === "result") Sound.music(false);
+  const fresh = attackList.map(a => s.turn + "/" + a.name).filter(key => !announced.has(key));
+  if (fresh.length) {
+    fresh.forEach(key => announced.add(key));
+    if (cfg.sound && !lessonDone) Sound.ready();
+  }
   if (dlg.open || lessonDone || !["turn", "claim"].includes(s.phase)) return;
   if (s.phase === "claim") {
     for (let i = 0; i < 4; i++) {
@@ -293,7 +309,7 @@ function refresh() {
     E.discards(s.ps[s.turn]).includes(s.ps[s.turn].draw)
   )
     timer = setTimeout(() => {
-      E.discard(s, s.ps[s.turn].draw);
+      playDiscard(s.ps[s.turn].draw);
       refresh();
     }, 900);
 }
@@ -335,7 +351,7 @@ function cpu() {
   let ranked = AI.rank(v, i, cfg.level, cfg.style),
     reach = E.riichis(s),
     pick = ranked[0].id;
-  E.discard(s, pick, reach.includes(pick));
+  playDiscard(pick, reach.includes(pick));
   refresh();
 }
 function complete() {
@@ -746,6 +762,7 @@ function doAction(a) {
   if (a === "nextlesson")
     return s.tutorial === 9 ? title() : startGame(Tut.setup(s.tutorial + 1));
   if (a === "next") {
+    announced.clear();
     s.round++;
     E.deal(s);
     selected = null;
@@ -774,7 +791,7 @@ function doAction(a) {
         (n === 6 && (!ready || T.type(selected) !== 29)))
     )
       return prompt();
-    if (E.discard(s, selected, ready)) {
+    if (playDiscard(selected, ready)) {
       selected = null;
       ready = false;
       if ([0, 1, 4].includes(n)) complete();
@@ -887,7 +904,10 @@ function doAction(a) {
 }
 document.addEventListener("click", (ev) => {
   let b = ev.target.closest("[data-a]");
-  if (b && !b.disabled) doAction(b.dataset.a);
+  if (b && !b.disabled) {
+    if (cfg.sound || cfg.bgm) Sound.unlock();
+    doAction(b.dataset.a);
+  }
 });
 document.addEventListener("change", (ev) => {
   let el = ev.target,
@@ -900,8 +920,12 @@ document.addEventListener("change", (ev) => {
         ? +el.value
         : el.value;
   DB.set("settings", cfg);
-  if (k === "bgm") Sound.music(cfg.bgm && !!s);
+  if (cfg.sound || cfg.bgm) Sound.unlock();
+  if (k === "sound") Sound.effects(cfg.sound);
+  if (k === "bgm") syncMusic();
 });
+Sound.effects(cfg.sound);
+document.addEventListener("visibilitychange", syncMusic);
 dlg.addEventListener("close", () => {
   if (s) refresh();
 });
