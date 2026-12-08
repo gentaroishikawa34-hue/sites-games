@@ -22,10 +22,14 @@ shutil.copytree(root/'one-yen-drop',output/'one-yen-drop',dirs_exist_ok=True)
 shutil.copytree(root/'yuuku-living-art',output/'yuuku-living-art',dirs_exist_ok=True,ignore=shutil.ignore_patterns('README.md'))
 shutil.copytree(root/'arcana22',output/'arcana22',dirs_exist_ok=True,ignore=shutil.ignore_patterns('tests','README.md','package.json'))
 shutil.copytree(root/'juho-kessen',output/'juho-kessen',dirs_exist_ok=True,ignore=shutil.ignore_patterns('tests','README.md','package.json'))
+# The sequel shares the original raster assets. Overlay its own runtime modules.
+sequel = 'watashi-no-kyososama-3'
+shutil.copytree(output/'watashi-no-kyososama-2', output/sequel)
+shutil.copytree(root/sequel, output/sequel, dirs_exist_ok=True, ignore=shutil.ignore_patterns('tests'))
 game=output/'battle-mahjong'
 (game/'src/vendor').mkdir(parents=True,exist_ok=True)
 for asset in ['index.html','style.css','battle.js','src/vendor/LICENSE']:
     shutil.copyfile(root/'battle-mahjong'/asset,game/asset)
 shutil.copyfile(root/'index.html',output/'index.html')
 (output/'.nojekyll').touch()
-print(f'Prepared {len(manifest)+10} websites')
+print(f'Prepared {len(manifest)+11} websites')
