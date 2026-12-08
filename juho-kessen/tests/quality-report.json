@@ -1,0 +1,152 @@
+{
+  "conditions": "10000 neutral-state casts. AT350 DF225, half HP, dragon caster, fenrir defender. Status effects shown by mean parameter and generated duration, not counted as immediate HP.",
+  "effects": [
+    {
+      "name": "魔力弾",
+      "n": 2959,
+      "power": 1.2994727948631315,
+      "turns": 2.4852990875295706,
+      "foeLoss": 234.67556606961813,
+      "heal": 0,
+      "selfLoss": 0,
+      "maxLoss": 413,
+      "maxPower": 1.8
+    },
+    {
+      "name": "極大魔撃",
+      "n": 1493,
+      "power": 2.6552846617548544,
+      "turns": 2.5050234427327527,
+      "foeLoss": 718.6657736101808,
+      "heal": 0,
+      "selfLoss": 0,
+      "maxLoss": 1020,
+      "maxPower": 3.5
+    },
+    {
+      "name": "穿甲の光槍",
+      "n": 530,
+      "power": 1.750943396226413,
+      "turns": 2.439622641509434,
+      "foeLoss": 556.4811320754717,
+      "heal": 0,
+      "selfLoss": 0,
+      "maxLoss": 824,
+      "maxPower": 2.5
+    },
+    {
+      "name": "連星撃",
+      "n": 517,
+      "power": 1.982340425531915,
+      "turns": 2.508704061895551,
+      "foeLoss": 478.41779497098645,
+      "heal": 0,
+      "selfLoss": 0,
+      "maxLoss": 770,
+      "maxPower": 2.8
+    },
+    {
+      "name": "生命還流",
+      "n": 975,
+      "power": 1.2597025641025643,
+      "turns": 2.5025641025641026,
+      "foeLoss": 0,
+      "heal": 441.10153846153844,
+      "selfLoss": 0,
+      "maxLoss": 0,
+      "maxPower": 1.6
+    },
+    {
+      "name": "守護結界",
+      "n": 829,
+      "power": 0.6079010856453569,
+      "turns": 2.506634499396864,
+      "foeLoss": 0,
+      "heal": 0,
+      "selfLoss": 0,
+      "maxLoss": 0,
+      "maxPower": 0.8
+    },
+    {
+      "name": "闘気解放",
+      "n": 706,
+      "power": 0.39839943342776135,
+      "turns": 2.4943342776203967,
+      "foeLoss": 0,
+      "heal": 0,
+      "selfLoss": 0,
+      "maxLoss": 0,
+      "maxPower": 0.55
+    },
+    {
+      "name": "封印の鎖",
+      "n": 602,
+      "power": 0.26735880398671125,
+      "turns": 2.5132890365448506,
+      "foeLoss": 0,
+      "heal": 0,
+      "selfLoss": 0,
+      "maxLoss": 0,
+      "maxPower": 0.35
+    },
+    {
+      "name": "鏡面結界",
+      "n": 302,
+      "power": 0.49731788079470207,
+      "turns": 2.5,
+      "foeLoss": 0,
+      "heal": 0,
+      "selfLoss": 0,
+      "maxLoss": 0,
+      "maxPower": 0.65
+    },
+    {
+      "name": "吸魂撃",
+      "n": 306,
+      "power": 1.30264705882353,
+      "turns": 2.5359477124183005,
+      "foeLoss": 235.81372549019608,
+      "heal": 141.45751633986927,
+      "selfLoss": 0,
+      "maxLoss": 413,
+      "maxPower": 1.8
+    },
+    {
+      "name": "魔力暴走",
+      "n": 781,
+      "power": 0.6236235595390526,
+      "turns": 2.498079385403329,
+      "foeLoss": 0,
+      "heal": 0,
+      "selfLoss": 55.542893725992315,
+      "maxLoss": 0,
+      "maxPower": 0.85
+    }
+  ],
+  "difficulty": [
+    {
+      "lower": 0,
+      "higher": 1,
+      "games": 3000,
+      "higherWins": 2846,
+      "draws": 0,
+      "averageRounds": 9.13
+    },
+    {
+      "lower": 1,
+      "higher": 2,
+      "games": 3000,
+      "higherWins": 2291,
+      "draws": 0,
+      "averageRounds": 7.74
+    },
+    {
+      "lower": 0,
+      "higher": 2,
+      "games": 3000,
+      "higherWins": 2968,
+      "draws": 0,
+      "averageRounds": 6.88
+    }
+  ]
+}
