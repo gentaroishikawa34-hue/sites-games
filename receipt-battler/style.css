@@ -4,3 +4,6 @@
 @media(prefers-reduced-motion:reduce){*,*:after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
 
 .spark{position:absolute;pointer-events:none;font:700 28px Georgia;text-shadow:0 0 12px currentColor;z-index:3}
+
+.hero .primary small{display:block;color:#513023;font:9px monospace;letter-spacing:.16em;margin-bottom:2px}.ritualFx{position:absolute;pointer-events:none;left:50%;top:43%;color:var(--el)}.ritualFx i{position:absolute;font:12px monospace;text-shadow:0 0 9px currentColor;animation:absorb .7s both}.ritualFx.release i{font-size:23px;animation:discharge .8s ease-out both}
+@keyframes absorb{from{transform:translate(var(--x),var(--y));opacity:0}25%{opacity:1}to{transform:translate(0,0) scale(.4);opacity:.35}}@keyframes discharge{from{transform:scale(.2);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.4);opacity:0}}
