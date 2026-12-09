@@ -30,6 +30,7 @@ game=output/'battle-mahjong'
 (game/'src/vendor').mkdir(parents=True,exist_ok=True)
 for asset in ['index.html','style.css','battle.js','src/vendor/LICENSE']:
     shutil.copyfile(root/'battle-mahjong'/asset,game/asset)
+shutil.copytree(root/'receipt-battler', output/'receipt-battler', dirs_exist_ok=True)
 shutil.copyfile(root/'index.html',output/'index.html')
 (output/'.nojekyll').touch()
-print(f'Prepared {len(manifest)+11} websites')
+print(f'Prepared {len(manifest)+12} websites')
