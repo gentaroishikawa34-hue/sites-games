@@ -1,0 +1,7 @@
+let ctx,timer,mode='title',index=0;
+export let settings={music:.18,sfx:.4,mute:false};try{Object.assign(settings,JSON.parse(localStorage.getItem('rb-settings')||'{}'))}catch{}
+export function saveAudio(){try{localStorage.setItem('rb-settings',JSON.stringify(settings))}catch{}}
+function note(f,d,vol,type='sine',when=0,end=f){if(!ctx||settings.mute||vol<=0||document.hidden)return;let t=ctx.currentTime+when,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,end),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.00011,vol*.17),t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.02)}
+export function unlock(){try{ctx??=new AudioContext();ctx.resume().catch(()=>{});if(!timer)timer=setInterval(()=>{let battle=mode==='battle',seq=battle?[146,220,233,196,146,293,261,220]:[130.8,196,246.9,196,155.6,207.6,233,174.6];note(seq[index++%8],battle?.29:.57,settings.music,'triangle');if(!(index%4))note(seq[(index-1)%8]/2,.85,settings.music*.7)},480)}catch{}}
+export function music(m){mode=m;index=0}
+export function tone(id,e=0){let f=({scan:720,code:430,summon:195,hit:98,heal:625,guard:335,status:243,win:523,lose:165,attack:220+e*60})[id]||330;note(f,.22,settings.sfx,id==='hit'?'sawtooth':'triangle',0,id==='hit'?42:f*1.2);if(['win','summon','lose','code'].includes(id))for(let i=1;i<=3;i++)note(f*(id==='lose'?.88**i:1.23**i),.35,settings.sfx,'sine',i*.12)}
