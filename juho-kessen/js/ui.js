@@ -31,7 +31,7 @@ export function render(g){
   parties[i].dataset.type=c.type;parties[i].classList.toggle('critical',c.hp>0&&c.hp<=c.max*.22);
   const img=parties[i].querySelector('.beast img');img.src='assets/'+sprites[c.type]+'.webp';img.alt=types[c.type];
   parties[i].querySelector('.word').textContent=c.word;
- });$('turn').innerHTML='TURN<b>'+String(g.round).padStart(2,'0')+'</b><small>'+(g.actor?'敵の手番':'あなたの手番')+'</small>';
+ });$('turn').innerHTML='TURN / 20<b>'+String(g.round).padStart(2,'0')+'</b><small>'+(g.actor?'敵の手番':'あなたの手番')+'</small>';
 }
 export function ritual(title,sub=''){
  $('ritual').replaceChildren(document.createTextNode(title));if(sub){const code=document.createElement('code');code.textContent=sub;$('ritual').append(code)}

@@ -128,25 +128,25 @@
       "lower": 0,
       "higher": 1,
       "games": 3000,
-      "higherWins": 2846,
+      "higherWins": 2838,
       "draws": 0,
-      "averageRounds": 9.13
+      "averageRounds": 9.07
     },
     {
       "lower": 1,
       "higher": 2,
       "games": 3000,
-      "higherWins": 2291,
+      "higherWins": 2292,
       "draws": 0,
-      "averageRounds": 7.74
+      "averageRounds": 7.66
     },
     {
       "lower": 0,
       "higher": 2,
       "games": 3000,
-      "higherWins": 2968,
+      "higherWins": 2964,
       "draws": 0,
-      "averageRounds": 6.88
+      "averageRounds": 6.93
     }
   ]
 }

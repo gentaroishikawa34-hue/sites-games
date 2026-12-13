@@ -32,3 +32,12 @@ body.reduced #cutin,body.simple #cutin{background:#0a10234d}
 @keyframes cut-enter{from{clip-path:inset(45% 0);translate:-4%}to{clip-path:inset(0);translate:0}}
 #content h3{color:#e4c992;font-size:15px;margin:14px 0 2px}#content h3+p{margin:2px 0 8px}
 @media(max-width:650px){#title{width:91%}#start{min-width:118px}#lesson{font-size:14px;padding:10px}.plain{padding:6px;margin-left:4px}}
+#online{margin-left:8px;background:linear-gradient(135deg,#293550,#18162f);border-color:#c7ab77;color:#ffe5ac;padding:12px;font-weight:bold}
+#start{min-width:0;justify-content:center}
+#room{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#room input,#room button{font-size:16px;min-height:44px}
+#room input{width:100%;background:#080e1f;color:#fff;padding:10px;border:1px solid #948269;border-radius:6px;letter-spacing:.1em}
+#room output{width:100%;line-height:1.6;color:#f3d299}
+#room p{font-size:13px;line-height:1.65;margin:0}
+@media(max-width:650px){#start,#online{font-size:15px;padding:11px 12px}body[data-online] .brand{display:none}}
+@media(max-height:520px){#online{padding:7px;font-size:14px}}

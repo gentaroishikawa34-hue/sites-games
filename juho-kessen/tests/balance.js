@@ -30,8 +30,8 @@ for(let i=0;i<games;i++){
   const entry=choose(g,options,i%3,random);const r=step(g,entry.spell,entry.word);
   assert.ok(g.sides.every(c=>c.hp>=0&&c.hp<=c.max));if(r.loss)losses.push(r.loss)
  }
- lengths.push(g.round);if(g.round===30)cap++;first[g.winner===2?2:g.winner===g.first?0:1]++;
+ lengths.push(g.round);if(g.round===20)cap++;first[g.winner===2?2:g.winner===g.first?0:1]++;
  appear[p.type]++;appear[e.type]++;if(g.winner!==2)wins[g.sides[g.winner].type]++;
 }
 function dist(a){a.sort((x,y)=>x-y);return {min:a[0],p10:a[Math.floor(a.length*.1)],median:a[Math.floor(a.length*.5)],p90:a[Math.floor(a.length*.9)],max:a.at(-1),mean:+(a.reduce((t,x)=>t+x,0)/a.length).toFixed(2)}}
-console.log(JSON.stringify({seed:1337,strings:n,hashConversions:2*n,battles:games,typeCounts:Object.fromEntries(types.map((x,i)=>[x,tp[i]])),effectCounts:Object.fromEntries(names.map((x,i)=>[x,effects[i]])),stats:stats.map(dist),damage:dist(losses),rounds:dist(lengths),firstWins:first[0],secondWins:first[1],draws:first[2],reachedRound30:cap,typeWinPercent:Object.fromEntries(types.map((x,i)=>[x,+(wins[i]*100/appear[i]).toFixed(2)]))},null,2))
+console.log(JSON.stringify({seed:1337,strings:n,hashConversions:2*n,battles:games,typeCounts:Object.fromEntries(types.map((x,i)=>[x,tp[i]])),effectCounts:Object.fromEntries(names.map((x,i)=>[x,effects[i]])),stats:stats.map(dist),damage:dist(losses),rounds:dist(lengths),firstWins:first[0],secondWins:first[1],draws:first[2],reachedRound20:cap,typeWinPercent:Object.fromEntries(types.map((x,i)=>[x,+(wins[i]*100/appear[i]).toFixed(2)]))},null,2))

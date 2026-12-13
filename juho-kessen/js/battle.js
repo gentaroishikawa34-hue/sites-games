@@ -16,7 +16,7 @@ export function step(g,spell,word){
  delete d.status.opening;
  tick(a,old);
  if(!a.hp||!d.hp)g.winner=a.hp===d.hp?2:a.hp?g.actor:1-g.actor;
- else if(g.half===1&&g.round===30){
+ else if(g.half===1&&g.round===20){
    const delta=g.sides[0].hp*g.sides[1].max-g.sides[1].hp*g.sides[0].max;
    g.winner=delta===0?2:delta>0?0:1;
  }

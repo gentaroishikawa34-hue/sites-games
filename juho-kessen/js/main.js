@@ -1,3 +1,19 @@
+import {lobby} from './online.js';
+let net=null;
+function online(){
+ lobby(session=>{
+  net=session;summonScreen();document.body.dataset.online='1';$('leave').hidden=false;
+  $('difficult').hidden=true;$('stage').textContent='オンライン ／ 召喚呪文';
+  hint('接続しました。召喚呪文を入力してください。');
+ });
+}
+$('online').onclick=online;
+$('leave').onclick=()=>{if(confirm('退出して対戦を終了しますか？')){net?.finish();location.reload()}};
+async function receive(kind,turn){
+ const msg=await net.read();
+ if(msg.kind!==kind||msg.turn!==turn||g?.used.has(msg.word))throw Error('手番が一致しません。');
+ return msg.word;
+}
 import {animateCreatures} from './puppets.js';
 import {guide} from './guide.js';
 import {bonusNames} from './bonus.js';
@@ -23,6 +39,7 @@ configure();fx.init(settings);document.addEventListener('pointerdown',audio.unlo
 function viewport(){document.documentElement.style.setProperty('--view',(window.visualViewport?.height||innerHeight)+'px')}
 window.visualViewport?.addEventListener('resize',viewport);viewport();
 function resetActors(){
+ $('again').textContent='再戦';$('again').onclick=summonScreen;
  $('hud').querySelectorAll('article').forEach(p=>p.replaceChildren());
  $('lessonActions').hidden=true;$('form').hidden=false;delete document.body.dataset.training;training=false;
  for(const p of parties){p.className='party '+(p===parties[0]?'ally':'foe');delete p.dataset.type;p.querySelector('.word').textContent=''}
@@ -47,9 +64,9 @@ $('word').addEventListener('input',()=>audio.sound('input'));
 const rand=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
 async function summon(word){
  level=$('level').selectedIndex;
- const available=summons.filter(x=>x!==word),enemy=available[Math.floor(rand()*available.length)];
+ const available=summons.filter(x=>x!==word),enemy=net?await receive("summon",0):available[Math.floor(rand()*available.length)];
  const sig=await Promise.all([word,enemy].map(w=>inscription(w,'SUMMON')));
- g=duel(...sig.map(s=>fighter(traits(s.bytes),s.word)),training?0:rand()<.5?0:1);
+ g=duel(...sig.map(s=>fighter(traits(s.bytes),s.word)),net?net.first:training?0:rand()<.5?0:1);
  const stamp=fx.token(),ally=g.sides[0];render(g);
  parties.forEach(p=>p.classList.add('chant'));
  ritual(word,'召喚詠唱');audio.sound('chant');await fx.wait(210,stamp);
@@ -126,6 +143,7 @@ async function advance(){
   }
   if(g.sides[g.actor].status.stun){log(player(g.actor)+'は拘束され、行動できない。');step(g);render(g);await fx.wait(440);continue}
   if(g.actor===0){
+   if(net)$('stage').textContent='あなたの手番 ／ '+g.round+'・全20ターン';
    if(training){
     const example=book.find(x=>x.spell.id===1&&!g.used.has(x.word));$('word').value=example.word;
     $('stage').textContent='練習 ②　指示する';
@@ -133,7 +151,17 @@ async function advance(){
    }
    busy=false;lock(false);return
   }
+  if(net){
+   $('stage').textContent='相手の詠唱を待っています';
+   const word=await receive('cast',2*g.round+g.half);
+   const sig=await inscription(word,'COMMAND');
+   await act({...sig,spell:command(sig.bytes)});continue;
+  }
   const item=training?book.find(x=>x.spell.id===0&&!g.used.has(x.word)):choose(g,book,level,rand);await act(item);
+ }
+ if(net){
+  net.finish();net=null;delete document.body.dataset.online;$('leave').hidden=true;
+  $('again').textContent='オンライン対戦';$('again').onclick=()=>{title();online()};
  }
  const stamp=fx.token(),losers=g.sides.map((c,i)=>c.hp===0?i:-1).filter(i=>i>=0);
  if(g.winner!==2)parties[g.winner].classList.add('triumph');
@@ -146,11 +174,15 @@ $('form').onsubmit=async e=>{
  try{
   const word=normalize($('word').value);if(g?.used.has(word))throw Error(duplicate);
   busy=true;lock(true);$('word').blur();
+  if(net){
+   net.send({kind:g?'cast':'summon',turn:g?2*g.round+g.half:0,word});
+   if(!g)hint('相手の召喚呪文を待っています…');
+  }
   if(!g)await summon(word);
   else {const sig=await inscription(word,'COMMAND');await act({...sig,spell:command(sig.bytes)})}
   $('word').value='';await advance();
- }catch(err){hint(err.message);busy=false;lock(false)}
+ }catch(err){if(net&&busy){net.fail();return}hint(err.message);busy=false;lock(false)}
 };
 title();
 
-for(const key of ['start','guide','settings','lesson'])$(key).disabled=false;
+for(const key of ['online','start','guide','settings','lesson'])$(key).disabled=false;
