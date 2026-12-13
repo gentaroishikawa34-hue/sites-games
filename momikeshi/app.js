@@ -62,13 +62,80 @@ function render(){viewTitle=false;const p=state.phase;const mood=p==='confession
   persist();render();tone('news');
  });
 }else if(p==='intro'){app.innerHTML=`<section class="intro"><div class="eyebrow">MEET YOUR ARTISTS</div><h1>${esc(state.name)}、始動。</h1><p class="muted">この5人と、波乱の3年間を。<br>あなたのひと言が、彼女たちの未来を変える。</p><div class="intro-cast">${M.map((m,i)=>`<article class="intro-card" style="--member:${m.color}">${portrait(i)}<div class="bio"><h3>${m.name}</h3><small>${m.role}</small><p>${m.bio}</p></div></article>`).join('')}</div><button class="primary" data-next>1年目4月、プロデュース開始 →</button></section>`;}
-else if(p==='confession'){const i=state.confessions[0],m=M[i];app.innerHTML=`<section class="confession-wrap"><div class="eyebrow">A MESSAGE JUST FOR YOU</div><div class="confession-scene">${portrait(i,3)}<div class="confession-message"><h2>${m.name} <small>♥ ${state.affection[i]}</small></h2><p>${m.confess}</p></div><button class="primary" id="accept">受け入れる ♥</button><div class="confession-note">${i===1||i===2?'憧れと好意を、成長を見守る大人として受け止めます。':'仕事の向こうに、特別な想い。'}</div></div></section>`;document.querySelector('#accept').onclick=()=>{toast(m.reply);next();};}
+else if(p==='confession'){interlude([state.confessions[0]],true);return;}
 else if(p==='fireNotice'){app.innerHTML=`<section class="fire-screen"><div class="eyebrow">EMERGENCY / NETWORK OVERLOAD</div><div class="warning">⚠</div><h1>大 炎 上</h1><p>隠してきた疑惑が、人気を超えてしまった。<br>${esc(state.name)}に、かつてない注目が集まっている。</p><div class="fire-comments"><span>あの記事、なぜ消えた？</span><span>説明してほしい</span><span>これ偶然じゃないよね</span><span>何を隠しているの？</span><span>もう黙っていられない</span><span>信じてたのに…</span></div><p><b>裏工作は、この先ずっと使えません。</b><br>追加ニュースに通常対応してください。<br>失敗すると対象メンバーが永久離脱します。</p><button class="primary" data-next>ニュースを確認する →</button></section>`;}
 else if(p==='ending'){ending();}
 else{const row=p==='result'?(state.result.outcome==='win'?1:state.result.outcome==='lose'?2:0):0;app.innerHTML=header()+`<div class="play-layout"><aside>${roster(row)}</aside><div>${p==='result'?resultView():newsView()}</div></div>`;}
 app.querySelectorAll('[data-next]').forEach(b=>b.onclick=next);app.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>choose(Number(b.dataset.action)));window.scrollTo({top:0,behavior:'instant'});}
-function choose(action){if(!G.resolve(state,action))return;persist();render();const o=state.result.outcome;tone(o);if(o==='win')particles();if(o==='lose')document.body.classList.add('shake');if(state.current.serious&&action!==3)app.classList.add('flash');setTimeout(()=>app.classList.remove('flash'),650);}
-function next(){G.advance(state,news);persist();render();if(state.phase==='confession'){particles(true);tone('heart');}else if(state.phase==='fireNotice')tone('lose');else if(['news','fireNews'].includes(state.phase))tone('news');}
+// Full-screen interludes sit above the current scene, keeping its controls inert.
+const gratitude=[
+ ['プロデューサーさん、守ってくれてありがとう。','次のステージ、いちばんいい歌を届けます。'],
+ ['あーっ、やっと息できた！','ありがと、プロデューサーさん。今度は私が笑わせる番ね！'],
+ ['さっきまで、心臓が運動会してた。','守ってくれてありがとう。やっと、閉会式です。'],
+ ['平気な顔、上手だったでしょ？','……本当は、怖かった。かばってくれて、ありがとう。'],
+ ['私ひとりで大丈夫って言うつもりだったの。','でも……あなたがいてくれて、よかった。']
+];
+function interlude(ids,confession=false){
+ if(!ids.length)return;
+ const modal=document.createElement('dialog');
+ modal.className='interlude '+(confession?'promise':'rescue');
+ document.body.append(modal);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let timer,index=0,complete=false;
+ function show(){
+  const i=ids[index],m=M[i],mentor=i===1||i===2;
+  const lines=confession?m.confess.match(/[^。！？]+[。！？]?/gu):gratitude[i];
+  const copy=lines.join('');
+  const finalLabel=confession?(mentor?'想いを受け止める':'受け入れる ♥'):(index+1<ids.length?'次のメンバーへ ›':'結果を見る ›');
+  complete=false;
+  modal.style.setProperty('--glow',m.color);
+  modal.setAttribute('aria-label',m.name+(confession?'からの告白':'からのお礼'));
+  modal.innerHTML=`<div class="moment">
+   <div class="halo"></div>
+   <div class="moment-art">${portrait(i,confession?3:1)}<div class="glints" aria-hidden="true">${Array.from({length:14},(_,k)=>`<i style="left:${(k*37+3)%99}%;top:${(k*29+9)%93}%;animation-delay:-${k*.41}s"></i>`).join('')}</div></div>
+   <div class="speech">
+    <div class="speaker"><strong>${m.name}</strong><span>${confession?'♥ '+state.affection[i]:'THANK YOU'+(ids.length>1?'　'+(index+1)+' / '+ids.length:'')}</span></div>
+    <div class="words" aria-label="${esc(copy)}">${lines.map(l=>`<span aria-hidden="true">${Array.from(l,ch=>`<b>${esc(ch)}</b>`).join('')}</span>`).join('')}</div>
+    <button type="button" class="moment-action" ${confession?'id="accept"':''}>全文を表示</button>
+   </div></div>`;
+  const letters=[...modal.querySelectorAll('.words b')],button=modal.querySelector('button');
+  const finish=()=>{
+   clearTimeout(timer);complete=true;
+   modal.classList.add('revealed');
+   button.textContent=finalLabel;
+   if(confession)tone('heart');
+   else if(!reduced)timer=setTimeout(()=>{if(!document.hidden)proceed()},Math.max(2100,copy.length*60));
+  };
+  function proceed(){
+   clearTimeout(timer);
+   if(++index<ids.length){modal.classList.remove('revealed');show();return;}
+   modal.close();modal.remove();
+   if(confession){next();toast(m.reply);}
+  }
+  modal.onclick=e=>{
+   if(!complete){finish();return;}
+   if(button.contains(e.target)||!confession)proceed();
+  };
+  modal.oncancel=e=>{e.preventDefault();if(!complete)finish();else if(!confession)proceed();};
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0;
+  button.focus({preventScroll:true});
+  if(reduced){finish();return;}
+  let pos=0;
+  function type(){
+   if(pos===letters.length){finish();return;}
+   const letter=letters[pos++];
+   letter.classList.add('said');
+   const pause=/[。！？]/.test(letter.textContent)?530:/[、…]/.test(letter.textContent)?220:0;
+   timer=setTimeout(type,confession?82+pause:30+pause*.32);
+  }
+  timer=setTimeout(type,confession?1950:340);
+ }
+ show();
+}
+
+function choose(action){if(!G.resolve(state,action))return;persist();render();const o=state.result.outcome;tone(o);if(o==='covered')interlude(state.current.members);if(o==='win')particles();if(o==='lose')document.body.classList.add('shake');if(state.current.serious&&action!==3)app.classList.add('flash');setTimeout(()=>app.classList.remove('flash'),650);}
+function next(){G.advance(state,news);persist();render();if(state.phase==='fireNotice')tone('lose');else if(['news','fireNews'].includes(state.phase))tone('news');}
 function ending(){Ending.mount(state,{app,esc,portrait,persist,share,history,replay:()=>prologue(2)});}
 async function share(){const s=state,url=location.protocol==='file:'?'':location.href.split(/[?#]/)[0],text=`『もみけして！プロデューサー』\n${s.name}の3年間を完走！\n評価：${Ending.evaluate(s).name}\n称号：${G.title(s)}\n人気${s.popularity}／疑惑${s.suspicion}／在籍${s.active.filter(Boolean).length}人\n告白${s.accepted.filter(Boolean).length}人・裏工作${s.coverups}回・対応成功${s.wins}回\n大炎上：${s.flare?'あり':'なし'}\n#もみけしてプロデューサー`;if(navigator.share){try{await navigator.share({title:'もみけして！プロデューサー',text,...(url?{url}:{})});return;}catch(e){if(e.name==='AbortError')return;}}const copy=text+(url?'\n'+url:'');try{await navigator.clipboard.writeText(copy);toast('共有用テキストをコピーしました');}catch(e){openDialog('<h2>共有用テキスト</h2><p>下のテキストを選択してコピーしてください。</p><textarea id="shareText" style="width:100%;height:230px;font:inherit;font-size:13px"></textarea>');const el=document.querySelector('#shareText');el.value=copy;el.select();}}
 if(!Array.isArray(news)||news.length!==205){app.innerHTML='<h1>ゲームデータを読み込めませんでした</h1><p>ページを再読み込みしてください。ダウンロード版はフォルダ一式を展開して開いてください。</p>';return;}

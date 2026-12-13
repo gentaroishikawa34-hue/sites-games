@@ -43,3 +43,69 @@
  #app:has(.talk) .stat{padding:9px 12px}
  #app:has(.talk) .stat label{letter-spacing:1px}
 }
+
+/* The black curtain rises only after the previous scene has faded out. */
+dialog.interlude{
+ position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;
+ background:transparent;color:white;border:0;border-radius:0;box-shadow:none;padding:0;
+ overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;
+}
+.interlude::backdrop{background:#04020a;animation:curtain .75s both}
+.rescue::backdrop{background:#080417e8;animation-duration:.22s}
+.moment{
+ position:relative;isolation:isolate;min-height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;
+ overflow:hidden;padding:max(14px,env(safe-area-inset-top)) max(15px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left));
+}
+.halo{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 38%,var(--glow),transparent 62%);opacity:.32}
+.moment-art{position:relative;width:min(98vw,57vh,510px);flex:none}
+.moment-art .portrait{
+ width:100%;mask-image:radial-gradient(ellipse 51% 54% at 50% 51%,black 61%,transparent 100%);
+}
+.promise .moment-art,.promise .halo{animation:spotlight 1.65s .83s both}
+.promise .portrait{animation:lean 10s 1s ease-out both}
+.glints{position:absolute;inset:0;pointer-events:none}
+.glints i{position:absolute;width:4px;height:4px;border-radius:50%;color:var(--glow);background:white;box-shadow:0 0 7px 2px;animation:drift 5s infinite ease-in-out}
+.speech{
+ position:relative;width:min(100%,490px);margin-top:-18px;padding:19px 22px 16px;
+ border-radius:6px 6px 20px 20px;border:1px solid #ffffff26;border-top:2px solid var(--glow);
+ background:linear-gradient(150deg,#211529f5,#0d0919f5);box-shadow:0 22px 60px #0009;
+}
+.promise .speech{animation:spotlight .72s 1.35s both}
+.speaker{display:flex;align-items:center;gap:14px;color:var(--glow);margin-bottom:13px}
+.speaker strong{font-size:21px;letter-spacing:.12em}
+.speaker:after{content:"";order:1;height:1px;flex:1;background:linear-gradient(90deg,var(--glow),transparent);opacity:.45}
+.speaker span{order:2;font-weight:bold;font-size:12px;letter-spacing:.12em}
+.words{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(16px,4.3vw,20px);line-height:1.85;letter-spacing:.035em;line-break:strict}
+.words span{display:block}
+.words span+span{margin-top:.32em}
+.words span:last-child{color:var(--glow)}
+.words b{font-weight:500;opacity:0;transition:opacity .18s}
+.words b.said,.revealed .words b{opacity:1}
+.moment-action{display:block;width:100%;margin-top:18px;min-height:46px;font-weight:700;font-size:14px;color:#e6dcec}
+.revealed .moment-action{background:var(--glow);color:#211229;transition:background .32s}
+.rescue .moment-art{animation:cut-in .52s cubic-bezier(.16,.85,.3,1) both}
+.rescue .moment-art:before{content:"";position:absolute;inset:15% -90vw 10%;transform:skewY(-6deg);background:linear-gradient(0deg,transparent,var(--glow) 65%,transparent);border-block:1px solid var(--glow);opacity:.44}
+.rescue .speech{animation:spotlight .35s .14s both}
+.rescue .words{font-family:inherit;font-size:clamp(15px,4vw,18px);line-height:1.65}
+@keyframes curtain{from{opacity:0}to{opacity:1}}
+@keyframes spotlight{from{opacity:0;transform:translateY(12px)}}
+@keyframes cut-in{from{opacity:0;transform:translateX(75vw)}}
+@keyframes lean{to{transform:scale(1.06)}}
+@keyframes drift{0%,100%{opacity:0;transform:translateY(24px) scale(.3)}50%{opacity:.88;transform:translateY(-12px)}}
+@media(max-height:720px){
+ .moment-art{width:min(88vw,45dvh,400px)}
+ .speech{padding:12px 15px}
+ .speaker{margin-bottom:7px}
+ .words{font-size:15px;line-height:1.65}
+ .moment-action{margin-top:10px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .moment{flex-direction:row}
+ .moment-art{width:min(40vw,89dvh)}
+ .speech{width:min(54vw,490px);margin:0}
+ .words,.rescue .words{font-size:14px;line-height:1.5}
+}
+.interlude.revealed .moment-art,.interlude.revealed .speech,.interlude.revealed .halo,.interlude.revealed::backdrop{animation:none}
+@media(prefers-reduced-motion:reduce){
+ .interlude *, .interlude::backdrop{animation:none!important;transition:none!important}
+}
