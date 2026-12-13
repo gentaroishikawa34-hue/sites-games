@@ -18,8 +18,22 @@ const title=s=>s.active.every(a=>!a)?'孤独なプロデューサー':s.populari
 function create(name){return {version:1,name:name.trim().slice(0,30)||'Starlume',turn:0,popularity:20,suspicion:0,affection:[20,20,20,20,20],active:[true,true,true,true,true],accepted:[false,false,false,false,false],used:[],phase:'intro',current:null,result:null,confessions:[],flare:false,coverups:0,wins:0,history:[]};}
 const office=t=>({id:'O'+t,title:'活動休止の事務所、留守番電話がアンコールを要求',body:'{unit}の事務所では、留守番電話だけが今日も元気に稼働中。スタッフは再出発の準備を続けている。',members:[],serious:false,truth:'',win:'活動の記録を丁寧に公開。待っているファンから応援が届いた。',draw:'留守番電話の声が小さな話題に。再出発を待つ声が少し増えた。',lose:'案内が混乱し、問い合わせが迷子に。活動再開への期待が薄れた。'});
 function available(s,n){return n.members.every(i=>s.active[i]);}
-function draw(s,all,rng=Math.random,fire=false){
- let pool=all.filter(n=>available(s,n)&&!s.used.includes(n.id)&&(!fire||n.serious));
+function beginMonth(s,all,rng){
+ s.current=null;
+ s.result=null;
+ s.focus=null;
+ if(!s.active.some(Boolean))return draw(s,all,rng);
+ s.phase='talk';
+ return s;
+}
+function talk(s,i,all,rng=Math.random){
+ if(s.phase!=='talk'||!Number.isInteger(i)||!s.active[i])return false;
+ s.focus=i;
+ draw(s,all,rng,false,i);
+ return true;
+}
+function draw(s,all,rng=Math.random,fire=false,focus=null){
+ let pool=all.filter(n=>available(s,n)&&(focus===null||n.members.includes(focus))&&!s.used.includes(n.id)&&(!fire||n.serious));
  let repeated=false;
  if(fire&&!pool.length){pool=all.filter(n=>available(s,n)&&n.serious);repeated=true;}
  let n=pool.length?pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))]:office(s.turn);
@@ -35,20 +49,20 @@ function resolve(s,action,rng=Math.random){
  else{o=outcome(action,n);delta=(n.serious?{win:0,draw:-10,lose:-25}:{win:5,draw:2,lose:0})[o];s.popularity=clamp(s.popularity+delta);if(o==='win'){s.wins++;n.members.forEach(i=>{if(s.active[i])s.affection[i]=clamp(s.affection[i]+10);});}if(n.serious&&o==='lose')n.members.forEach(i=>{if(s.active[i]&&(n.fire||rng()<0.30)){s.active[i]=false;departures.push(i);}});}
  s.confessions=n.members.filter(i=>s.active[i]&&!s.accepted[i]&&s.affection[i]>=80);
  s.result={outcome:o,action,delta,actual:s.popularity-before,before,affBefore,departures,choiceText:action===3?'裏工作する':choicesFor(n)[action].text};s.phase='result';
- s.history.push({turn:s.turn,title:n.title,fire:n.fire,outcome:o,change:s.popularity-before,choiceText:s.result.choiceText,truth:action===3?'':n.truth});return true;
+ s.history.push({turn:s.turn,focus:n.fire?null:s.focus,title:n.title,fire:n.fire,outcome:o,change:s.popularity-before,choiceText:s.result.choiceText,truth:action===3?'':n.truth});return true;
 }
-function finishMonth(s,all,rng){if(s.turn>=35){s.phase='ending';return;}s.turn++;draw(s,all,rng);}
+function finishMonth(s,all,rng){if(s.turn>=35){s.phase='ending';return;}s.turn++;beginMonth(s,all,rng);}
 function after(s,all,rng){
  if(s.confessions.length){s.phase='confession';return;}
  if(!s.flare&&s.suspicion>s.popularity){s.flare=true;s.phase='fireNotice';return;}
  finishMonth(s,all,rng);
 }
 function advance(s,all,rng=Math.random){
- switch(s.phase){case 'intro':draw(s,all,rng);break;case 'result':after(s,all,rng);break;case 'confession':{const i=s.confessions.shift();if(i!==undefined&&s.active[i])s.accepted[i]=true;after(s,all,rng);break;}case 'fireNotice':draw(s,all,rng,true);break;}
+ switch(s.phase){case 'intro':beginMonth(s,all,rng);break;case 'result':after(s,all,rng);break;case 'confession':{const i=s.confessions.shift();if(i!==undefined&&s.active[i])s.accepted[i]=true;after(s,all,rng);break;}case 'fireNotice':draw(s,all,rng,true);break;}
  return s;
 }
-function valid(s){return !!s&&s.version===1&&typeof s.name==='string'&&Number.isInteger(s.turn)&&s.turn>=0&&s.turn<36&&Number.isFinite(s.popularity)&&s.popularity>=0&&s.popularity<=100&&Number.isFinite(s.suspicion)&&s.suspicion>=0&&['intro','news','fireNews','result','confession','fireNotice','ending'].includes(s.phase)&&['affection','active','accepted'].every(k=>Array.isArray(s[k])&&s[k].length===5)&&s.affection.every(n=>Number.isFinite(n)&&n>=0&&n<=100)&&s.active.every(n=>typeof n==='boolean')&&s.accepted.every(n=>typeof n==='boolean')&&Array.isArray(s.used)&&s.used.every(id=>typeof id==='string')&&Array.isArray(s.confessions)&&s.confessions.every(i=>Number.isInteger(i)&&i>=0&&i<5)&&Array.isArray(s.history)&&s.history.every(h=>h&&typeof h.title==='string')&&typeof s.flare==='boolean'&&Number.isInteger(s.coverups)&&Number.isInteger(s.wins)&&(s.phase!=='confession'||s.confessions.length>0)&&(!['news','fireNews','result'].includes(s.phase)||s.current&&Array.isArray(s.current.members))&&(s.phase!=='result'||s.result);}
-globalThis.Game={MEMBERS,clamp,choicesFor,outcome,title,create,draw,resolve,advance,valid};
+function valid(s){return !!s&&s.version===1&&typeof s.name==='string'&&Number.isInteger(s.turn)&&s.turn>=0&&s.turn<36&&Number.isFinite(s.popularity)&&s.popularity>=0&&s.popularity<=100&&Number.isFinite(s.suspicion)&&s.suspicion>=0&&['intro','talk','news','fireNews','result','confession','fireNotice','ending'].includes(s.phase)&&['affection','active','accepted'].every(k=>Array.isArray(s[k])&&s[k].length===5)&&s.affection.every(n=>Number.isFinite(n)&&n>=0&&n<=100)&&s.active.every(n=>typeof n==='boolean')&&s.accepted.every(n=>typeof n==='boolean')&&Array.isArray(s.used)&&s.used.every(id=>typeof id==='string')&&Array.isArray(s.confessions)&&s.confessions.every(i=>Number.isInteger(i)&&i>=0&&i<5)&&Array.isArray(s.history)&&s.history.every(h=>h&&typeof h.title==='string')&&typeof s.flare==='boolean'&&Number.isInteger(s.coverups)&&Number.isInteger(s.wins)&&(s.phase!=='confession'||s.confessions.length>0)&&(!['news','fireNews','result'].includes(s.phase)||s.current&&Array.isArray(s.current.members))&&(s.phase!=='result'||s.result);}
+globalThis.Game={MEMBERS,clamp,choicesFor,outcome,title,create,talk,draw,resolve,advance,valid};
 })();
 
 
