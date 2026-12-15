@@ -1,5 +1,5 @@
-import {$,dialog} from './ui.js';
-import {normalize} from './hash.js';
+import {$,dialog} from './ui.js?v=d895a34';
+import {normalize} from './hash.js?v=d895a34';
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const randomCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>alphabet[x%32]).join('');
 export function lobby(start){

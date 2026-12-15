@@ -1,4 +1,4 @@
-import {lobby} from './online.js';
+import {lobby} from './online.js?v=d895a34';
 let net=null;
 function online(){
  lobby(session=>{
@@ -14,18 +14,18 @@ async function receive(kind,turn){
  if(msg.kind!==kind||msg.turn!==turn||g?.used.has(msg.word))throw Error('手番が一致しません。');
  return msg.word;
 }
-import {animateCreatures} from './puppets.js';
-import {guide} from './guide.js';
+import {animateCreatures} from './puppets.js?v=d895a34';
+import {guide} from './guide.js?v=d895a34';
 import {bonusNames} from './bonus.js';
-import {normalize,inscription} from './hash.js';
+import {normalize,inscription} from './hash.js?v=d895a34';
 import {traits,command,types,names,curses} from './spell.js';
 import {fighter} from './creature.js';
 import {duel,step,duplicate} from './battle.js';
 import {choose,summons} from './ai.js';
-import * as fx from './effects.js';
-import * as audio from './sound.js';
-import {$,parties,settings,phase,render,ritual,dialog,history,options,lock} from './ui.js';
-import {result,share} from './result.js';
+import * as fx from './effects.js?v=d895a34';
+import * as audio from './sound.js?v=d895a34';
+import {$,parties,settings,phase,render,ritual,dialog,history,options,lock} from './ui.js?v=d895a34';
+import {result,share} from './result.js?v=d895a34';
 for(const name of ['dragon','golem','fenrir','wraith','phoenix','mage']){const image=new Image();image.src='assets/'+name+'.webp';image.decode?.().catch(()=>{})}
 let book;
 async function loadBook(){

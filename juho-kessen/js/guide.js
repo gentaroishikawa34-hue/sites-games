@@ -1,4 +1,4 @@
-import {dialog,$} from './ui.js';
+import {dialog,$} from './ui.js?v=d895a34';
 import {bonusNames} from './bonus.js';
 import {types} from './spell.js';
 export function guide(begin){

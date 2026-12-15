@@ -1,5 +1,5 @@
-import {sound} from './sound.js';
-import {elements,gate,accent,portal,spellMark} from './glyphs.js';
+import {sound} from './sound.js?v=d895a34';
+import {elements,gate,accent,portal,spellMark} from './glyphs.js?v=d895a34';
 const canvas=document.querySelector('#fx'),ctx=canvas.getContext('2d'),world=document.querySelector('#world');
 const parties=[...document.querySelectorAll('.party')];
 const palette=['#9bd7ff','#ffd183','#ffeed6','#b8c9ff','#7fffc5','#96d9ff','#ffcc7e','#cc87fe','#a6fdff','#d9a0ff','#bc6af2'];

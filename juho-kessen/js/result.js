@@ -1,4 +1,4 @@
-import {$,parties} from './ui.js';
+import {$,parties} from './ui.js?v=d895a34';
 import {types} from './spell.js';
 const outcomes=['勝利','敗北','引き分け'];
 let cards=[],generation=0;
