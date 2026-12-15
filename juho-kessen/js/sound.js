@@ -18,6 +18,21 @@ export function theme(name){phase=name;clearInterval(timer);index=0;if(!audio)re
  if(phase==='battle'){tone(music,95,.17,.2,'sine',0,30);tone(music,freq(n-12),.23,.11,'triangle',.31)}index++};if(name!=='battle')beat();timer=setInterval(beat,name==='battle'?530:820)}
 export function sound(kind){
  if(!audio)return;
+ if(kind==='win'||kind==='draw'){
+  const notes=kind==='win'?[392,523,659,784,1047]:[440,523,440];
+  notes.forEach((hz,i)=>{tone(effects,hz,.64,.16,'triangle',i*.125);tone(effects,hz*1.5,.72,.055,'sine',i*.125)});
+  return;
+ }
+ if(kind==='seal'||kind==='rune')for(const mult of [1,1.51,2.07,3.12])tone(effects,660*mult,.48,.045,'sine',.04*mult);
+ if(['summon','boom','hit','fall','multi','beam'].includes(kind)){
+  const big=['summon','boom','fall'].includes(kind);
+  tone(effects,big?108:160,big?.78:.22,.24,'sine',0,big?31:58);
+  const noise=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
+  noise.buffer=rumble();const t=audio.currentTime;
+  filter.frequency.setValueAtTime(big?2200:4700,t);filter.frequency.exponentialRampToValueAtTime(110,t+(big?.68:.16));
+  gain.gain.setValueAtTime(.28,t);gain.gain.exponentialRampToValueAtTime(.001,t+(big?.78:.2));
+  noise.connect(filter).connect(gain).connect(effects);noise.start();noise.stop(t+.8);
+ }
  const sounds={input:[680,920,.05],chant:[160,510,.48],seal:[540,1040,.5],summon:[100,32,.9],hit:[280,57,.21],charge:[80,530,.65],beam:[540,42,.8],boom:[95,22,.6],guard:[480,760,.45],heal:[430,920,.65],curse:[177,34,.7],fall:[160,24,1.1],win:[320,880,.8],lose:[205,75,.85],absorb:[780,180,.48],chain:[230,62,.35],mirror:[990,1490,.42],pierce:[1350,100,.24],multi:[620,150,.15],rune:[1040,1320,.12],aura:[370,740,.39]};
  const [a,b,len]=sounds[kind]||sounds.hit;tone(effects,a,len,kind==='input'?.045:.22,['curse','beam','hit'].includes(kind)?'sawtooth':'triangle',0,b);
  if(len>.3)tone(effects,a*1.5,len*.9,.08,'sine',.06,b*1.5);
@@ -38,7 +53,7 @@ export function roar(type){
 let score,source;
 function prepare(){
  if(!score)score=fetch(new URL('../assets/battle.mp3',import.meta.url))
- .then(r=>r.arrayBuffer()).then(b=>audio.decodeAudioData(b)).catch(()=>null);
+ .then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>audio.decodeAudioData(b)).catch(()=>{score=null;return null});
  return score;
 }
 function battleTrack(){
@@ -49,4 +64,13 @@ function battleTrack(){
   const gain=audio.createGain();gain.gain.value=.54;
   source.connect(gain);gain.connect(music);source.onended=()=>gain.disconnect();source.start();
  });
+}
+let sample;
+function rumble(){
+ if(!sample){
+  sample=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);
+  const data=sample.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+ }
+ return sample;
 }

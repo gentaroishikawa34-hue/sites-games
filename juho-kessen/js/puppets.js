@@ -5,27 +5,44 @@ const rigs=portraits.map(img=>{
  img.after(canvas);return {img,canvas,ctx:canvas.getContext('2d'),party:img.closest('.party'),source:''};
 });
 const speeds=[1.6,.92,2.4,1.1,2.1];
+// Joint pivots and masks in a normalized 100x100 portrait.
+const joints=[
+ [[39,47,3,'M0 0H61L57 23 48 35 44 47 30 45 11 62 0 64Z'],[64,41,2,'M61 0H100V52L72 47 61 37Z']],
+ [[27,32,1.8,'M0 20L25 19 36 40 34 61 0 61Z'],[70,39,-2,'M67 30H100V62L73 56Z']],
+ [[31,53,4,'M0 18H29L37 45 24 62 0 75Z'],[69,42,2,'M66 6H100V61L75 52Z']],
+ [[56,46,3,'M0 3L52 18 61 45 40 67 0 78Z'],[69,42,-3,'M71 34L100 21V57L68 49Z']],
+ [[53,48,4,'M0 0H59L57 31 65 47 48 55 26 49 0 49Z'],[68,45,-3,'M62 0H100L92 31 73 40 67 49 60 38Z'],[48,59,3,'M0 54L45 58 57 64 40 100H0Z']]
+];
+function layers(img,w,h,type){
+ const parts=joints[type].map(([x,y,angle,d])=>{
+  const piece=document.createElement('canvas');piece.width=w;piece.height=h;
+  const mask=piece.getContext('2d');mask.scale(w/100,h/100);
+  mask.clip(new Path2D(d));mask.drawImage(img,0,0,100,100);
+  return {piece,x:x*w/100,y:y*h/100,angle:angle*Math.PI/180};
+ });
+ const body=document.createElement('canvas');body.width=w;body.height=h;
+ const base=body.getContext('2d');base.drawImage(img,0,0,w,h);
+ base.globalCompositeOperation='destination-out';
+ for(const part of parts)base.drawImage(part.piece,0,0);
+ return {parts,body};
+}
 function paint(rig,time){
  const {img,canvas,ctx,party}=rig;
  if(!img.complete||!img.naturalWidth||!ctx){canvas.hidden=true;img.style.opacity='';return}
  const type=Number(party.dataset.type??(party.classList.contains('foe')?0:2)),key=img.currentSrc;
  if(rig.source!==key){
-  rig.source=key;canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+  rig.source=key;
+  const k=Math.min(1,Math.max(1,img.clientWidth)*Math.min(devicePixelRatio,1.5)/img.naturalWidth);
+  canvas.width=Math.ceil(img.naturalWidth*k);canvas.height=Math.ceil(img.naturalHeight*k);rig.layers=layers(img,canvas.width,canvas.height,type);
  }
  const w=canvas.width,h=canvas.height,t=time*speeds[type]+(party.classList.contains('foe')?2:0);
  ctx.clearRect(0,0,w,h);
- const bands=26;
- for(let i=0;i<bands;i++){
-  const y=Math.floor(h*i/bands),next=Math.floor(h*(i+1)/bands),u=i/bands;
-  let shift=0,spread=0;
-  switch(type){
-   case 0:spread=Math.sin(t)*9*(1-u)**2;shift=Math.sin(t)*3*(1-u);break;
-   case 1:shift=Math.sin(t)*1.5*(1-u);break;
-   case 2:shift=Math.sin(t+u*9)*4*(1-u);break;
-   case 3:shift=Math.sin(t+u*6)*9*u;spread=Math.sin(t-u*5)*4;break;
-   case 4:spread=Math.sin(t)*12*(1-u);shift=Math.cos(t+u*5)*4;break;
-  }
-  ctx.drawImage(img,0,y,w,next-y,-spread+shift,y,w+spread*2,next-y);
+ ctx.drawImage(rig.layers.body,0,0);
+ const active=party.classList.contains('prepare')||party.classList.contains('release');
+ for(const [i,{piece,x,y,angle}] of rig.layers.parts.entries()){
+  ctx.save();ctx.translate(x,y);
+  ctx.rotate(angle*(Math.sin(t+i*.45)*.68+(active?.65:0)));
+  ctx.scale(1.015,1.015);ctx.drawImage(piece,-x,-y);ctx.restore();
  }
  ctx.globalCompositeOperation='source-atop';
  const glint=ctx.createLinearGradient(0,h,0,0);
@@ -43,9 +60,12 @@ export function animateCreatures(settings){
  }
  function configure(){
   cancelAnimationFrame(frame);
-  const still=settings.reduce||settings.simple||document.hidden;
+  const still=['title','result'].includes(document.body.dataset.phase)||settings.reduce||settings.simple||document.hidden;
   for(const rig of rigs){rig.canvas.hidden=true;rig.img.style.opacity=''}
   if(!still)frame=requestAnimationFrame(draw);
  }
+ new MutationObserver(configure).observe(document.body,{attributes:true,attributeFilter:['data-phase']});
+ const observer=new ResizeObserver(()=>{for(const rig of rigs)rig.source=''});
+ for(const rig of rigs)observer.observe(rig.img);
  document.addEventListener('visibilitychange',configure);configure();return configure;
 }

@@ -52,3 +52,54 @@ header .brand,header .tools button{white-space:nowrap}#turn{padding:4px 6px;back
  .statline{font-size:10px}#hud{gap:2px}#turn small{font-size:9px}
 }
 @media(orientation:landscape){body[data-phase=battle] .word,body[data-phase=summon] .word{top:auto;bottom:80%}}
+
+/* 詠唱と降臨 */
+#loading{color:#f8e1b9;background:#070915dc;padding:8px;font-size:14px}
+#loading button{margin-left:8px}
+.invoking:not(.reduced):not(.simple) .scenery{filter:brightness(.45) saturate(.8);transition:filter .45s}
+.invoking #ritual{color:#fff5ce;text-shadow:0 0 14px #ffc463,0 2px 3px #000}
+body:not(.reduced):not(.simple) .arrive .beast{animation:descend .68s ease-out}
+@keyframes descend{0%{scale:.8;filter:brightness(3);translate:0 -14%}38%{scale:1.12;translate:0 3%}70%{scale:.98;translate:0 -1%}100%{scale:1;translate:0 0}}
+body:not(.reduced):not(.simple) .party.prepare .beast{translate:calc(-12px * var(--flip)) 3%;filter:drop-shadow(0 0 11px var(--color))}
+#number,#echo{z-index:4;overflow:visible;paint-order:stroke fill;-webkit-text-stroke:2px #150f22}
+#cast{min-height:48px;min-width:88px}
+#settings,#skip,#history,#used,#leave{min-height:44px;min-width:44px;touch-action:manipulation}
+#used{margin-left:auto;background:transparent;border:none;font-size:12px;color:#eed3a3;padding:3px 6px}
+#history{color:#eed3a3}
+.consoleHead strong{min-width:0}
+#used,#history{flex:none}
+body.typing #game #hud{opacity:1}
+.typing #hud .statline,.typing .word{display:none}
+.typing #hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.typing .party{height:28%;bottom:33%}
+.typing #console{bottom:max(2px,env(safe-area-inset-bottom));padding:3px 8px}
+@media(max-width:480px){
+ #console{padding:5px 9px}
+ #stage{font-size:13px}
+ #cast{min-width:72px}
+ #form{gap:5px}
+ #history,#used{font-size:12px}
+ #ritual{font-size:19px}
+ #ritual code{font-size:11px;letter-spacing:1px}
+}
+@media(max-height:430px){
+ #game #hud{top:42px;opacity:1}
+ #console{padding:2px 8px}
+ .typing .consoleHead,.typing .party,.typing #hint{display:none}
+ .typing #console{max-height:52%;overflow:auto}
+ #consoleHead{min-height:0}
+}
+@media(max-width:560px){
+ #game #hud{left:2%;right:2%;gap:4px;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr)}
+ #game #hud article{padding:4px 5px}
+ #hud .hphead,#hud .hphead small,#hud .hphead b,#hud .hphead span{display:block}
+ #hud .hphead small{font-size:10px}
+ #hud .hphead b{font-size:12px;line-height:1.3}
+ #hud .hphead span{white-space:nowrap;letter-spacing:.4px;font-size:13px}
+ #hud #turn{font-size:10px}
+ #hud #turn b{font-size:20px}
+ #hud .statline{gap:0;font-size:10px}
+}
+.invoking #ritual .letter{animation:none;color:#ffe5a3}
+body:not(.simple):not(.reduced) .party[data-type="1"].arrive .beast{animation:stone .65s ease-in}
+@keyframes stone{0%{translate:0 -34%}48%{translate:0 6%;scale:1.08 .9}72%{translate:0 -2%}100%{translate:0 0}}

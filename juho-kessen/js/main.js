@@ -27,7 +27,26 @@ import * as audio from './sound.js';
 import {$,parties,settings,phase,render,ritual,dialog,history,options,lock} from './ui.js';
 import {result,share} from './result.js';
 for(const name of ['dragon','golem','fenrir','wraith','phoenix','mage']){const image=new Image();image.src='assets/'+name+'.webp';image.decode?.().catch(()=>{})}
-const book=await fetch(new URL('../assets/repertoire.json',import.meta.url)).then(r=>r.json());
+let book;
+async function loadBook(){
+ const el=$('loading');
+ el.textContent='術式を準備中…';
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+ try{
+  const response=await fetch(new URL('../assets/repertoire.json',import.meta.url),{signal:controller.signal,cache:'no-cache'});
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  if(!Array.isArray(data)||!data.every(x=>x.word&&x.hex&&Number.isInteger(x.spell?.id))||
+    ![0,1].every(id=>data.filter(x=>x.spell.id===id).length>=3))throw Error();
+  book=data;
+  el.hidden=true;
+  for(const id of ['start','lesson','online','real'])$(id).disabled=false;
+ }catch{
+  el.textContent='術式を読み込めませんでした。';
+  const retry=document.createElement('button');
+  retry.textContent='再試行';retry.onclick=loadBook;el.append(retry);
+ }finally{clearTimeout(timer)}
+}
 let training=false;
 let g=null,busy=false,lines=[],level=0,composing=false,imeEnd=-Infinity;
 const player=i=>i?'敵術師':'あなた';
@@ -36,7 +55,10 @@ function hint(txt){$('hint').textContent=txt}
 const updateRigs=animateCreatures(settings);
 function configure(){updateRigs();fx.configure(settings);audio.volumes(settings);if(settings.skip)fx.skip()}
 configure();fx.init(settings);document.addEventListener('pointerdown',audio.unlock,{once:true});document.addEventListener('keydown',audio.unlock,{once:true});
-function viewport(){document.documentElement.style.setProperty('--view',(window.visualViewport?.height||innerHeight)+'px')}
+$('word').addEventListener('focus',viewport);
+$('word').addEventListener('blur',()=>requestAnimationFrame(viewport));
+function viewport(){
+ document.body.classList.toggle('typing',document.activeElement===$('word')&&(matchMedia('(pointer:coarse)').matches||innerWidth<700||innerHeight<520));document.documentElement.style.setProperty('--view',(window.visualViewport?.height||innerHeight)+'px')}
 window.visualViewport?.addEventListener('resize',viewport);viewport();
 function resetActors(){
  $('again').textContent='再戦';$('again').onclick=summonScreen;
@@ -51,6 +73,7 @@ function title(){resetActors();phase('title');audio.theme('title')}
 $('start').onclick=$('again').onclick=summonScreen;$('home').onclick=title;
 $('close').onclick=()=>$('modal').close();
 function lesson(){
+ if(!book){$('loading').scrollIntoView({block:'nearest'});return}
  summonScreen();training=true;document.body.dataset.training='on';$('difficult').hidden=true;
  $('stage').textContent='練習 ①　召喚する';$('word').value='月の舟';
  hint('例の言葉を入れてあります。「詠唱」を押して召喚しましょう。自分の言葉に書き換えても遊べます。');
@@ -59,7 +82,16 @@ $('lesson').onclick=$('repeat').onclick=lesson;$('real').onclick=summonScreen;$(
 $('guide').onclick=()=>guide(lesson);
 $('settings').onclick=()=>options(configure);$('history').onclick=()=>history(lines);$('skip').onclick=fx.skip;$('share').onclick=()=>share(g);$('saveCard').onclick=()=>share(g,true);
 $('word').addEventListener('compositionstart',()=>composing=true);$('word').addEventListener('compositionend',()=>{composing=false;imeEnd=performance.now()});
-$('word').onkeydown=e=>{if(e.key==='Enter'&&(e.isComposing||composing||e.keyCode===229||performance.now()-imeEnd<80))e.preventDefault()};
+$('word').onkeydown=e=>{
+ if(e.key!=='Enter'||e.isComposing||composing||e.keyCode===229)return;
+ e.preventDefault();
+ if(!e.repeat&&performance.now()-imeEnd>=80)castWord();
+};
+$('word').addEventListener('blur',()=>{composing=false});
+$('cast').onclick=()=>{
+ if(composing)$('word').blur();
+ castWord();
+};
 $('word').addEventListener('input',()=>audio.sound('input'));
 const rand=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
 async function summon(word){
@@ -68,16 +100,19 @@ async function summon(word){
  const sig=await Promise.all([word,enemy].map(w=>inscription(w,'SUMMON')));
  g=duel(...sig.map(s=>fighter(traits(s.bytes),s.word)),net?net.first:training?0:rand()<.5?0:1);
  const stamp=fx.token(),ally=g.sides[0];render(g);
- parties.forEach(p=>p.classList.add('chant'));
- ritual(word,'召喚詠唱');audio.sound('chant');await fx.wait(210,stamp);
- await decipher(sig[0],stamp,240);
+ parties.forEach((p,i)=>{
+  p.dataset.runes=[...sig[i].hex.slice(0,18)].map(n=>'ᚠᚱᚢᚨᛞᛟᚷᛇᚾᛉᚲᛒᛖᛚᛗᛜ'[parseInt(n,16)]).join('');
+  p.classList.add('chant');
+ });
+ document.body.classList.add('invoking');ritual(word,'召喚詠唱');audio.sound('chant');await fx.wait(480,stamp);
+ await decipher(sig[0],stamp,620);
  const gates=['灰燼の火門','地底の石門','白夜の氷門','常闇の影門','再生の翠門'];
  ritual(gates[ally.type],'魔法陣形成　／　異界接続');audio.sound('seal');
- await fx.wait(160,stamp);
+ await fx.wait(420,stamp);
  await fx.burst(11,0,'summon',1,stamp,()=>parties.forEach(p=>p.classList.add('silhouette')));
  parties.forEach(p=>{p.classList.remove('silhouette','summoning','chant');p.classList.add('arrive')});
- audio.sound('summon');audio.roar(ally.type);fx.shake();
- ritual(types[ally.type]+'　降臨','HP '+ally.max+'　 AT '+ally.at+'　 DF '+ally.df);await fx.wait(610,stamp);
+ document.body.classList.remove('invoking');audio.sound('summon');audio.roar(ally.type);fx.shake();
+ ritual(types[ally.type]+'　降臨','HP '+ally.max+'　 AT '+ally.at+'　 DF '+ally.df);await fx.wait(760,stamp);
  parties.forEach(p=>p.classList.remove('arrive'));ritual('');phase('battle');audio.theme('battle');
  log('敵は「'+enemy+'」で'+types[g.sides[1].type]+'を召喚。'+player(g.first)+'が先攻。');
 }
@@ -88,7 +123,13 @@ async function decipher(entry,stamp,ms){
   const glyph=document.createElement('span');glyph.textContent=c;glyph.className='letter';
   glyph.style.setProperty('--delay',i*5+'ms');glyph.style.setProperty('--drift',(i-(chars.length-1)/2)*3+'px');box.append(glyph)
  });
- await fx.wait(ms*.46,stamp);
+ if(ms>500&&!settings.simple&&!settings.reduce){
+  const letters=[...box.children];
+  for(let i=0;i<letters.length;i++){
+   await fx.wait(ms*.64/letters.length,stamp);
+   letters[i].textContent='ᚠᚱᚢᚨᛞᛟᚷᛇᚾᛉᚲᛒᛖᛚᛗᛜ'[parseInt(entry.hex[i],16)];
+  }
+ }else await fx.wait(ms*.46,stamp);
  const runes=Array.from(entry.hex.slice(0,7),n=>'ᚠᚱᚢᚨᛞᛟᚷᛇᚾᛉᚲᛒᛖᛚᛗᛜ'[parseInt(n,16)]).join(' ');
  ritual(runes,entry.hex.slice(0,16));audio.sound('rune');await fx.wait(ms*.54,stamp);
  box.classList.remove('decipher');
@@ -97,6 +138,10 @@ const castingSounds=['hit','charge','pierce','multi','heal','guard','aura','chai
 function impactNumber(node,side,text,kind){
  const [x,y]=fx.point(side);const edge=Math.min(72,innerWidth*.16);
  node.style.left=Math.max(edge,Math.min(innerWidth-edge,x))+'px';node.style.top=(y-8)+'px';node.dataset.kind=kind;node.textContent=text;
+ if(!settings.skip&&!settings.reduce&&!settings.simple){
+  node.getAnimations().forEach(a=>a.cancel());
+  node.animate([{scale:'.72',opacity:0},{scale:'1.18',opacity:1,offset:.22},{scale:'1',translate:'0 -14px'}],{duration:settings.fast?180:380,fill:'forwards'});
+ }
 }
 async function act(entry){
  const side=g.actor,other=1-side,who=parties[side],def=parties[other],s=entry.spell,stamp=fx.token(),round=g.round;
@@ -106,7 +151,7 @@ async function act(entry){
  await fx.wait(strong?170:70,stamp);await decipher(entry,stamp,strong?270:120);
  ritual(label,'術式確定');await fx.wait(strong?130:60,stamp);
  const power=s.id===10?'逆流':(s.id===3?s.hits+'連撃　':'')+Math.round(s.power*100)+'%';
- ritual(label,power);audio.sound(castingSounds[s.id]);
+ ritual(label,power);if(s.id!==0&&s.id!==3)audio.sound(castingSounds[s.id]);
  if(strong&&!settings.skip&&stamp===fx.token()){
   const cut=$('cutin');cut.classList.toggle('enemy',side===1);
   cut.querySelector('img').src=who.querySelector('.beast img').src;
@@ -119,7 +164,7 @@ async function act(entry){
  await fx.burst(s.id,side,s.level,s.hits,stamp,()=>{
   const r=step(g,s,entry.word);render(g);
   if(r.loss){
-   def.classList.add('hurt');audio.sound(strong?'boom':'hit');fx.shake();
+   def.classList.add('hurt');if(s.id!==3)audio.sound(strong?'boom':'hit');fx.shake();
    impactNumber($('number'),other,'−'+r.loss,strong?'major':'damage');
   }
   if(r.self){who.classList.add('backfire');impactNumber(r.loss?$('echo'):$('number'),side,'反動 −'+r.self,'curse')}
@@ -164,13 +209,18 @@ async function advance(){
   $('again').textContent='オンライン対戦';$('again').onclick=()=>{title();online()};
  }
  const stamp=fx.token(),losers=g.sides.map((c,i)=>c.hp===0?i:-1).filter(i=>i>=0);
+ if(!settings.skip&&!settings.reduce&&!settings.simple&&g.winner!==2){
+  $('world').animate([{scale:'1'},{scale:'1.075',offset:.52},{scale:'1'}],{duration:settings.fast?700:1450,easing:'ease-out'});
+ }
  if(g.winner!==2)parties[g.winner].classList.add('triumph');
  for(const i of losers){parties[i].classList.add('lost');audio.sound('fall');await fx.burst(12,i,'finish',1,stamp)}
- if(!losers.length)await fx.wait(460,stamp);
- ritual('');phase('result');result(g);audio.theme(['win','lose','draw'][g.winner]);audio.sound(g.winner===0?'win':'lose');busy=false;
+ ritual(['勝利','敗北','引き分け'][g.winner],losers.length?'決着':'第20ターン終了');
+ await fx.wait(780,stamp);
+ ritual('');phase('result');result(g);audio.theme(['win','lose','draw'][g.winner]);audio.sound(['win','lose','draw'][g.winner]);busy=false;
 }
-$('form').onsubmit=async e=>{
- e.preventDefault();if(busy||composing||$('form').hidden)return;
+async function castWord(){
+ if(busy||$('cast').disabled||$('console').hidden||$('form').hidden)return;
+ if(composing){hint('文字を確定してから詠唱してください。');return}
  try{
   const word=normalize($('word').value);if(g?.used.has(word))throw Error(duplicate);
   busy=true;lock(true);$('word').blur();
@@ -185,4 +235,12 @@ $('form').onsubmit=async e=>{
 };
 title();
 
-for(const key of ['online','start','guide','settings','lesson'])$(key).disabled=false;
+$('guide').disabled=$('settings').disabled=false;
+$('real').disabled=true;
+loadBook();
+$('used').onclick=()=>{
+ const box=dialog('使用済みの呪文');
+ for(const word of g.used){
+  const row=document.createElement('p');row.textContent=word;row.style.overflowWrap='anywhere';box.append(row);
+ }
+};

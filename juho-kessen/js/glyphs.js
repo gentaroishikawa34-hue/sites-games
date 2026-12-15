@@ -48,3 +48,47 @@ export function spellMark(c,id,t,hits,dx,dy){
  else if(id===8){for(let i=0;i<6;i++){const k=i*tau/6+t*.4;shard(c,Math.cos(k)*.66,Math.sin(k)*.64,.28,k)}ellipse(c,0,0,.79,.79)}
  else if(id===10){for(let i=0;i<7;i++){const k=i*tau/7,pathPts=[[0,0]];for(let j=1;j<=5;j++){const b=k+Math.sin(i*9+j*5+t*16)*.2;pathPts.push([Math.cos(b)*j*.19,Math.sin(b)*j*.19])}path(c,pathPts)}}
 }
+
+// Local coordinates relative to each summoned creature.
+export function gate(c,type,t,letters){
+ c.save();
+ const focus=Math.min(1,t*3),rise=Math.min(1,t*2),r=1.08*focus;
+ c.shadowBlur=0;
+ const beam=c.createLinearGradient(0,.5,0,-1.7);
+ beam.addColorStop(0,elements[type]+'80');beam.addColorStop(1,elements[type]+'00');
+ c.fillStyle=beam;
+ c.fillRect(-r*.54,.48-rise*2.2,r*1.08,rise*2.2);
+ c.translate(0,.46);c.scale(1,.36+.45*(1-focus));c.rotate(t*1.55);
+ c.lineWidth=.012;
+ for(const size of [r,r*.78])ellipse(c,0,0,size,size);
+ for(let i=0;i<2;i++)path(c,Array.from({length:3},(_,j)=>{
+  const a=tau*j/3+i*Math.PI;return [Math.cos(a)*r*.76,Math.sin(a)*r*.76]
+ }),true);
+ c.fillStyle='#fff6cd';c.font='.15px serif';c.textAlign='center';c.textBaseline='middle';
+ for(let i=0;i<18;i++){
+  c.rotate(tau/18);c.fillText(letters[i%letters.length],0,-r*.89-(1-focus)*.65);
+ }
+ c.restore();
+}
+export function accent(c,id,t,dx,dy){
+ const pulse=Math.sin(t*Math.PI);
+ c.save();c.shadowBlur=0;
+ if(id===1||id===2){
+  c.translate(dx,dy);c.scale(.48,1);c.rotate(4*t);
+  for(let j=0;j<2;j++)ellipse(c,0,0,.48+.17*j,.48+.17*j);
+  for(let j=0;j<12;j++){c.rotate(tau/12);path(c,[[0,.48],[.08,.64],[0,.61]],true)}
+ }else if(id===5||id===8){
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+   c.save();c.translate(i*.39,j*.45+(i?.22:0));c.rotate(id===8?t:0);
+   path(c,Array.from({length:6},(_,k)=>[.25*Math.cos(k*tau/6),.25*Math.sin(k*tau/6)]),true);c.restore()
+  }
+ }else if(id===6||id===4||id===7||id===10){
+  for(let i=0;i<15;i++){
+   const a=tau*i/15+t,r=id===10?.8*(1-t):.7*pulse;
+   shard(c,Math.sin(a)*r,id===7?.4*Math.cos(a):.74-((i*.23+t)%1)*1.6,.077,a)
+  }
+ }else if(t>.56){
+  const r=(t-.56)*2.6;ellipse(c,0,0,r,r);ellipse(c,0,0,r*.75,r*.75);
+ }
+ c.restore();
+}
