@@ -50,16 +50,14 @@ const diagonal=Math.hypot(W,H), start=.24*Math.min(W,H)/diagonal;
 const travel=Math.log(start)/Math.log(3)+S.zoom;
 const top=Math.floor(travel), phase=travel-top;
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+// One camera origin for every recursive layer, independent of radius.
+const cx=W/2+diagonal*S.panX,cy=H/2+diagonal*S.panY;
 for(let k=3;k>=-1;k--){
  const id=top+k, local=phase-k, radius=3**local;
 
  const opacity=smooth((local+3)/.85)*smooth((2-local)/1.45);
  if(opacity<.015)continue;
  colors=Array.from({length:8},(_,i)=>colorAt(S.color+time*.022+i*.79+(id%24)*.75));
- // Preserve the selected detail while progressively introducing finer local copies.
- const offset=Math.hypot(S.panX,S.panY), reach=Math.max(.52,radius*1.45);
- const follow=1-smooth((offset-reach)/(reach*.9));
- const cx=W/2+diagonal*S.panX*follow,cy=H/2+diagonal*S.panY*follow;
  node(cx,cy,diagonal*radius,rotation+(id%24)*TAU/24,0,opacity);
 }
 }
@@ -222,7 +220,7 @@ function advanceZoom(now,dt){
  if(!Number.isFinite(target.zoom))target.zoom=state.zoom;
  if(!pinch&&now>=manualUntil){
  target.zoom+=dt*speed*autoDirection/28;
- if(autoDirection){const ease=Math.exp(-dt*speed*.12);target.panX*=ease;target.panY*=ease}
+ // Keep manual framing until the explicit recenter action.
 }
  // 24 levels repeat the palette, orientation and filter phase.
  const shift=24*Math.trunc(state.zoom/24);
