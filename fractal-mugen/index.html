@@ -171,8 +171,10 @@ function beginScale(d){
  pinch={distance:Math.max(4,d),zoom:state.zoom};target.zoom=state.zoom;
 }
 function scaleTo(d){
- if(!pinch)return;
- state.zoom=target.zoom=pinch.zoom+Math.log(Math.max(4,d)/pinch.distance)/Math.LN3;
+ if(!pinch||!Number.isFinite(d))return;
+ const zoom=pinch.zoom+Math.log(Math.max(4,d)/pinch.distance)/Math.log(3);
+ if(!Number.isFinite(zoom))return;
+ state.zoom=target.zoom=zoom;
  snapshot=null;
 }
 const touchSpan=t=>Math.hypot(t[1].clientX-t[0].clientX,t[1].clientY-t[0].clientY);
@@ -187,10 +189,12 @@ function move(e){if(!pointers.has(e.pointerId))return;const p=point(e);pointers.
 function classify(path){if(path.length<10)return null;const cx=path.reduce((a,p)=>a+p.x,0)/path.length,cy=path.reduce((a,p)=>a+p.y,0)/path.length;let turn=0,length=0;const radii=path.map(p=>Math.hypot(p.x-cx,p.y-cy)),r=radii.reduce((a,b)=>a+b,0)/radii.length;for(let i=1;i<path.length;i++){let d=Math.atan2(path[i].y-cy,path[i].x-cx)-Math.atan2(path[i-1].y-cy,path[i-1].x-cx);d=Math.atan2(Math.sin(d),Math.cos(d));turn+=d;length+=distance(path[i],path[i-1])}const variance=Math.sqrt(radii.reduce((a,b)=>a+(b-r)**2,0)/radii.length);return Math.abs(turn)>4.7&&r>14&&distance(path[0],path.at(-1))<r*.9&&variance/r<.5?{turn,r,length}:null}
 function up(e){if(!pointers.has(e.pointerId))return;const p=point(e);pointers.delete(e.pointerId);if(pinch){if(!pointers.size){pinch=null;manualUntil=performance.now()+2400}gesture=null;return}const g=gesture;gesture=null;if(!g)return;if(g.held){notify('この深さを、残す');return}if(g.moved){const path=g.path;path.push(p);const circle=classify(path),duration=Math.max(80,p.t-g.start.t),v=distance(p,g.start)/duration;if(circle){target.swirl=clamp(target.swirl+Math.sign(circle.turn)*clamp(circle.r/150,.2,2)*clamp(circle.length/duration,.3,2),-5,5);target.twist+=Math.sign(circle.turn)*.3;notify(circle.turn>0?'右へ、渦を描く':'左へ、渦を描く')}else{const dx=p.x-g.start.x,dy=p.y-g.start.y;target.spin=clamp(dx/Math.max(w,1)*(.2+v),-.55,.55);target.twist+=dy/h*(.3+v);notify('流れが、変わる')}snapshot=null;return}
  if(p.t-g.start.t>=430)return;if(taps&&(p.t-tapLast>300||distance(p,tapPoint)>36))flushTaps();tapPoint=p;tapLast=p.t;taps++;clearTimeout(tapTimer);if(taps===3)flushTaps();else tapTimer=setTimeout(flushTaps,300);}
-canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);gesture=null;pinch=null;cancelTaps()});canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('wheel',e=>{e.preventDefault();dismiss();target.zoom-=clamp(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?h:1),-800,800)*.0015/Math.LN3;manualUntil=performance.now()+2400;snapshot=null},{passive:false});
+canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);gesture=null;pinch=null;cancelTaps()});canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('wheel',e=>{e.preventDefault();dismiss();if(!Number.isFinite(e.deltaY))return;target.zoom-=clamp(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?h:1),-800,800)*.0015/Math.log(3);manualUntil=performance.now()+2400;snapshot=null},{passive:false});
 let manualUntil=0,autoDirection=1;
 $('direction').onchange=e=>{autoDirection=Number(e.target.value);manualUntil=0};
 function advanceZoom(now,dt){
+ if(!Number.isFinite(state.zoom))state.zoom=0;
+ if(!Number.isFinite(target.zoom))target.zoom=state.zoom;
  if(!pinch&&now>=manualUntil)target.zoom+=dt*speed*autoDirection/28;
  // 24 levels repeat the palette, orientation and filter phase.
  const shift=24*Math.trunc(state.zoom/24);
