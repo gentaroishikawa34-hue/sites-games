@@ -1,6 +1,6 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000"><meta name="description" content="触れるたび、二度とない紋様。黒と光の色彩で描くインタラクティブ・フラクタルアート。"><title>FRACTAL — 無限紋様</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#cfe0ee;font-family:system-ui,sans-serif}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}button,input{font:inherit}button{cursor:pointer;color:inherit;background:none;border:0}#edge{position:fixed;right:0;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:52px;opacity:.28;font-size:24px;z-index:3}#edge:hover,#edge:focus-visible{opacity:1}#intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity 1.2s;background:#00000033}#intro.hide{opacity:0}.card{text-align:center;background:#080b16e8;padding:38px 28px;border:1px solid #33405a;border-radius:2px;box-shadow:0 12px 60px #32465a0a;max-width:90vw}.eyebrow{font-size:10px;letter-spacing:.38em;color:#798b90}h1{font-family:Georgia,serif;font-size:clamp(30px,7vw,47px);font-weight:400;letter-spacing:.14em;margin:19px 0 8px}.jp{letter-spacing:.5em;font-size:13px}.rule{width:38px;height:1px;background:#b99c69;margin:25px auto}.guide{font-size:12px;line-height:2.1;color:#9aacbd}.hint{font-size:10px;letter-spacing:.15em;margin-top:26px;color:#9b8271}dialog{border:1px solid #dbe1df;background:#080b16f5;color:#d4e8f6;width:min(370px,90vw);padding:25px;box-shadow:0 20px 100px #263e4922}dialog::backdrop{background:#00000066;backdrop-filter:blur(7px)}dialog h2{font-size:15px;letter-spacing:.15em;font-weight:400;margin:0 0 20px}dialog button.action{display:block;width:100%;padding:14px 4px;text-align:left;border-bottom:1px solid #293349;font-size:13px}dialog label{display:block;font-size:12px;margin-top:22px}input[type=range]{width:100%;accent-color:#426778;margin-top:13px}.notes{font-size:11px;line-height:1.9;color:#96a7b9}.close{float:right;font-size:20px}#toast{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);padding:8px 16px;color:#d4eaff;background:#0c1428dd;border-radius:20px;opacity:0;transition:opacity .5s;font-size:11px;pointer-events:none;white-space:nowrap}.ripple{position:fixed;width:24px;height:24px;border:1px solid #789d9f;border-radius:50%;pointer-events:none;animation:ripple .75s ease-out forwards}@keyframes ripple{to{transform:scale(4);opacity:0}}@media(prefers-reduced-motion:reduce){.ripple{animation-duration:.2s}}
-.ripple{width:128px;height:128px;margin:-52px;mix-blend-mode:screen;border:0;background:radial-gradient(circle,#fff 0 3%,#aaffff 5%,#46dfffab 12%,#505aff52 35%,transparent 70%);animation:flare .85s ease-out forwards}.ripple:after{content:"";position:absolute;inset:44px;border-radius:50%;border:1px solid #cbffff;box-shadow:0 0 9px #31cdff,inset 0 0 8px #31cdff;animation:ring .8s ease-out forwards}@keyframes flare{0%{transform:scale(.4);opacity:1}18%{transform:scale(1);opacity:1}100%{transform:scale(1.6);opacity:0}}@keyframes ring{to{transform:scale(3.5);opacity:0}}</style></head><body><canvas id="art" aria-label="操作できるフラクタル紋様"></canvas><div id="intro"><div class="card"><div class="eyebrow">AN EVER-CHANGING GEOMETRY</div><h1>FRACTAL</h1><div class="jp">無限紋様</div><div class="rule"></div><div class="guide">時とともに育ち、触れると生まれ変わる。<br>二度・三度のタップで、大きな変化。<br>長押しで深く。円を描いて、渦を。<br>二本指で、細部へ。<br>紋様は、どこまでも拡大し続けます。</div><div class="hint">画面に触れて、はじめる</div></div></div><button id="edge" aria-label="設定と保存" title="設定と保存">⋮</button><dialog id="menu"><button class="close" id="close" aria-label="閉じる">×</button><h2>FRACTAL / 無限紋様</h2><button class="action" id="save">この瞬間を PNG で保存</button><button class="action" id="share">画像を共有</button><button class="action" id="json">生成パラメータを保存（JSON）</button><label>拡大・変化の速さ<input id="speed" type="range" min="0.1" max="2" step="0.1" value="0.6"></label><label>線の濃さ<input id="ink" type="range" min="0.3" max="1" step="0.05" value="0.75"></label><p class="notes">黒地に、青・藤・紅・金・翡翠の光<br>1回：育ち方を変える ／ 2回：対称性 ／ 3回：大胆な変異<br>長押し：密度 ／ なぞる：回転 ／ 円：渦<br>ピンチ・マウスホイール：拡大縮小<br>中心・中間・外側で変化の傾向が異なります。<br>PNGとJSONは同じ保存時点を記録します。<br>JSONは再計算用の資料です。読み込み・巻き戻し機能はありません。</p><p class="notes" id="renderer"></p></dialog><div id="toast" role="status"></div>
+.ripple{width:128px;height:128px;margin:-52px;mix-blend-mode:screen;border:0;background:radial-gradient(circle,#fff 0 3%,#aaffff 5%,#46dfffab 12%,#505aff52 35%,transparent 70%);animation:flare .85s ease-out forwards}.ripple:after{content:"";position:absolute;inset:44px;border-radius:50%;border:1px solid #cbffff;box-shadow:0 0 9px #31cdff,inset 0 0 8px #31cdff;animation:ring .8s ease-out forwards}@keyframes flare{0%{transform:scale(.4);opacity:1}18%{transform:scale(1);opacity:1}100%{transform:scale(1.6);opacity:0}}@keyframes ring{to{transform:scale(3.5);opacity:0}}dialog{max-height:88dvh;overflow:auto;overscroll-behavior:contain}</style></head><body><canvas id="art" aria-label="操作できるフラクタル紋様"></canvas><div id="intro"><div class="card"><div class="eyebrow">AN EVER-CHANGING GEOMETRY</div><h1>FRACTAL</h1><div class="jp">無限紋様</div><div class="rule"></div><div class="guide">時とともに育ち、触れると生まれ変わる。<br>二度・三度のタップで、大きな変化。<br>長押しで深く。円を描いて、渦を。<br>二本指で、細部へ。<br>紋様は、どこまでも拡大し続けます。</div><div class="hint">画面に触れると、音が流れます</div></div></div><button id="edge" aria-label="設定と保存" title="設定と保存">⋮</button><dialog id="menu"><button class="close" id="close" aria-label="閉じる">×</button><h2>FRACTAL / 無限紋様</h2><button class="action" id="save">この瞬間を PNG で保存</button><button class="action" id="share">画像を共有</button><button class="action" id="json">生成パラメータを保存（JSON）</button><button class="action" id="mute">すべて消音</button><label>音楽<input id="bgvol" type="range" min="0" max="100" value="48"></label><label>タップ音<input id="tapvol" type="range" min="0" max="100" value="60"></label><label>拡大・変化の速さ<input id="speed" type="range" min="0.1" max="2" step="0.1" value="0.6"></label><label>線の濃さ<input id="ink" type="range" min="0.3" max="1" step="0.05" value="0.75"></label><p class="notes">黒地に、青・藤・紅・金・翡翠の光<br>1回：育ち方を変える ／ 2回：対称性 ／ 3回：大胆な変異<br>長押し：密度 ／ なぞる：回転 ／ 円：渦<br>ピンチ・マウスホイール：拡大縮小<br>中心・中間・外側で変化の傾向が異なります。<br>PNGとJSONは同じ保存時点を記録します。<br>JSONは再計算用の資料です。読み込み・巻き戻し機能はありません。</p><p class="notes" id="renderer"></p></dialog><div id="toast" role="status"></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
@@ -80,7 +80,87 @@ function flushTaps(){clearTimeout(tapTimer);if(taps&&tapPoint)mutate(taps,tapPoi
 function cancelTaps(){clearTimeout(tapTimer);taps=0}
 function point(e){return{x:e.clientX,y:e.clientY,t:performance.now()}}
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-function down(e){if(e.button!==0&&e.pointerType==='mouse')return;e.preventDefault();dismiss();ripple(e.clientX,e.clientY);canvas.setPointerCapture(e.pointerId);const p=point(e);pointers.set(e.pointerId,p);
+
+// Pentatonic score: all voices share the visual clock, never consume the art RNG.
+const music=(()=>{
+ let ac,master,bed,bell,filter,bedLevel,bellLevel,delay,beat=0,next=0,timer,muted=false,voices=0,lastTap=-1;
+ const modes=['bloom','fold','spiral','pair'];
+ const phrases=[[0,2,4,7,5,4,2,1],[0,3,1,4,2,5,1,3],[0,1,2,3,4,5,6,7],[0,5,2,7,1,6,3,8]];
+ const scale=[0,2,4,7,9];
+ const pitch=d=>146.8324*2**(Math.floor(d/5)+scale[(d%5+5)%5]/12);
+ const gain=(v,out)=>{const g=ac.createGain();g.gain.value=v;g.connect(out);return g};
+ function voice(bus,d,t,vol,attack,life,pan=0,multiple=1){
+  if(voices>=52)return;
+  const osc=ac.createOscillator(),env=ac.createGain(),p=ac.createStereoPanner?.();
+  osc.frequency.value=pitch(d)*multiple;
+  env.gain.setValueAtTime(.00001,t);env.gain.linearRampToValueAtTime(vol,t+attack);env.gain.exponentialRampToValueAtTime(.00001,t+life);
+  osc.connect(env);if(p){p.pan.value=clamp(pan,-1,1);env.connect(p);p.connect(bus)}else env.connect(bus);
+  voices++;osc.onended=()=>{voices--;osc.disconnect();env.disconnect();p?.disconnect()};osc.start(t);osc.stop(t+life+.02);
+ }
+ function root(){return [0,3,1,4,2,0][Math.floor(((state.color+clock*.022)%6+6)%6)]}
+ function schedule(){
+  if(!ac||ac.state!=='running'||document.hidden||muted)return;
+  const now=ac.currentTime;if(next<now)next=now+.015;
+  const depth=clamp(state.depth/5.8,0,1);
+  filter.frequency.setTargetAtTime(850+depth*1750+state.star*700+Math.min(1200,state.zoom*240),now,.35);
+  while(next<now+.12){
+   const mode=modes.reduce((a,b)=>state[a]>=state[b]?a:b),m=modes.indexOf(mode),i=beat%8,base=root();
+   const step=30/(54+speed*19+state.arms*1.2+Math.abs(state.spin)*22);
+   if(!i){
+    const low=base-5;
+    for(const [j,n] of [low,low+5,low+8].entries())voice(bed,n,next,.105-j*.018,.52,step*13,(j-1)*.38);
+   }
+   const idx=state.spin<0?7-i:i;
+   const tone=base+phrases[m][idx]+(Math.floor(beat/8)%4===3?2:0);
+   const pan=.65*Math.sin(angle+beat*6.283/state.arms+state.swirl);
+   if(i%2===0||depth>.55||gesture?.held||m===2){
+    voice(bed,tone,next,.079,m===0?.18:.026,step*(m===1?3:6),pan);
+    voice(bed,tone,next,.016,.014,step*2,-pan,2.002);
+    if(m===3||gesture?.held)voice(bed,tone+5,next+step*.5,.037,.015,step*2,-pan);
+   }
+   next+=step;beat=(beat+1)%1000000;
+  }
+ }
+ function mixLevels(){
+  if(!ac)return;
+  const t=ac.currentTime;
+  master.gain.setTargetAtTime(muted?0:.82,t,.025);
+  bedLevel.gain.setTargetAtTime(+$('bgvol').value/100,t,.04);
+  bellLevel.gain.setTargetAtTime(+$('tapvol').value/100,t,.025);
+ }
+ function start(){
+  if(muted||document.hidden)return;
+  try{
+   if(!ac){
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio)throw Error();
+    ac=new Audio({latencyHint:'interactive'});
+    const limiter=ac.createDynamicsCompressor();limiter.connect(ac.destination);
+    master=gain(.82,limiter);filter=ac.createBiquadFilter();filter.type='lowpass';filter.connect(master);
+    bedLevel=gain(+$('bgvol').value/100,filter);bellLevel=gain(+$('tapvol').value/100,master);bed=gain(1,bedLevel);bell=gain(1,bellLevel);
+    for(const [source,out] of [[bed,bedLevel],[bell,bellLevel]]){const echo=ac.createDelay(1);echo.delayTime.value=.36;echo.connect(gain(.23,out));echo.connect(gain(.32,echo));source.connect(echo)}
+    timer=setInterval(schedule,45);
+   }
+   if(ac.state!=='running')ac.resume().then(schedule).catch(()=>notify('画面をタップして音を再開してください'));
+   else schedule();
+  }catch{notify('このブラウザでは音を再生できません');return false}
+  return true;
+ }
+ function tap(x,y){
+  if(!start())return;
+  const t=ac.currentTime;if(t-lastTap<.024)return;lastTap=t;
+  const d=root()+3+Math.round((1-y/h)*7),p=x/w*2-1;
+  voice(bell,d,t,.25,.005,1.8,p);
+  voice(bell,d,t,.074,.003,.84,p,2.01);
+  voice(bell,d,t,.029,.002,.32,p,3.01);
+ }
+ $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'音をオンにする':'すべて消音';if(!muted)start();mixLevels()};
+ for(const id of ['bgvol','tapvol'])$(id).oninput=()=>{start();mixLevels()};
+ document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else if(!muted)start()});
+ return {tap};
+})();
+
+function down(e){if(e.button!==0&&e.pointerType==='mouse')return;e.preventDefault();dismiss();ripple(e.clientX,e.clientY);music.tap(e.clientX,e.clientY);canvas.setPointerCapture(e.pointerId);const p=point(e);pointers.set(e.pointerId,p);
  if(pointers.size>1){cancelTaps();gesture=null;const a=[...pointers.values()];pinch={distance:distance(a[0],a[1]),zoom:target.zoom};return}gesture={start:p,path:[p],moved:false,held:false,pinched:false};}
 function move(e){if(!pointers.has(e.pointerId))return;const p=point(e);pointers.set(e.pointerId,p);if(pinch){if(pointers.size>=2){const a=[...pointers.values()];target.zoom=clamp(pinch.zoom*distance(a[0],a[1])/Math.max(1,pinch.distance),.35,8)}return}if(!gesture)return;const g=gesture;if(distance(p,g.start)>10){g.moved=true;cancelTaps()}if(g.path.length<256)g.path.push(p);else{g.path=g.path.filter((_,i)=>i%2===0);g.path.push(p)}}
 function classify(path){if(path.length<10)return null;const cx=path.reduce((a,p)=>a+p.x,0)/path.length,cy=path.reduce((a,p)=>a+p.y,0)/path.length;let turn=0,length=0;const radii=path.map(p=>Math.hypot(p.x-cx,p.y-cy)),r=radii.reduce((a,b)=>a+b,0)/radii.length;for(let i=1;i<path.length;i++){let d=Math.atan2(path[i].y-cy,path[i].x-cx)-Math.atan2(path[i-1].y-cy,path[i-1].x-cx);d=Math.atan2(Math.sin(d),Math.cos(d));turn+=d;length+=distance(path[i],path[i-1])}const variance=Math.sqrt(radii.reduce((a,b)=>a+(b-r)**2,0)/radii.length);return Math.abs(turn)>4.7&&r>14&&distance(path[0],path.at(-1))<r*.9&&variance/r<.5?{turn,r,length}:null}
