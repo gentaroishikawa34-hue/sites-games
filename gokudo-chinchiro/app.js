@@ -103,7 +103,7 @@ $('start').onclick=start;$('restart').onclick=start;
 function refuseLowerBet(){ $('quote').textContent='そんな張りじゃあ、ヒリつかなえなあ';$('betError').textContent='そんな張りじゃあ、ヒリつかなえなあ（最低 '+fmt(state.minBet)+' 両）';$('bet').value=String(state.minBet);updateExposure();return false}
 function checkBetFloor(){const v=$('bet').value.normalize('NFKC').trim();if(/^[0-9]+$/.test(v)&&BigInt(v)<state.minBet)return refuseLowerBet();return true}
 function readBet(){if(state.bet!==null)return true;const v=$('bet').value.normalize('NFKC').trim();if(!/^[0-9]+$/.test(v)||BigInt(v)<1n||BigInt(v)>state.money){$('betError').textContent='1両以上、所持金以下の整数を入力してください。';return false}if(!checkBetFloor())return false;state.bet=BigInt(v);$('bet').value=String(state.bet);state.lastBet=state.bet;state.minBet=state.bet;updateExposure();$('betError').textContent='';return true}
-function updateExposure(){const v=$('bet').value.normalize('NFKC').trim();$('exposure').textContent=/^[0-9]+$/.test(v)&&BigInt(v)>0n?'最低掛け金 '+fmt(state.minBet)+' 両 ／ 最大支払い '+fmt(BigInt(v)*5n)+' 両（5倍）':''}
+function updateExposure(){const v=$('bet').value.normalize('NFKC').trim();$('exposure').textContent=/^[0-9]+$/.test(v)&&BigInt(v)>0n?'最低掛け金 '+fmt(state.minBet)+' 両 ／ 最大支払い '+fmt(BigInt(v)*10n)+' 両（10倍）':''}
 $('bet').oninput=()=>{$('betError').textContent='';updateExposure()};
 $('bet').onchange=checkBetFloor;
 $('half').onclick=()=>{$('betError').textContent='';$('bet').value=String(state.money/2n||1n);checkBetFloor();updateExposure()};$('all').onclick=()=>{$('betError').textContent='';$('bet').value=String(state.money);updateExposure()};
@@ -161,11 +161,14 @@ phase='result';state.pendingEnd=state.money===0n?'bankrupt':null;
 const verdict=result.sign>0?'あんたの勝ち':result.sign<0?'極道の勝ち':'引き分け';
 $('turn').textContent='勝負あり';$('role').textContent=verdict;$('role').className='role'+(result.sign>0?' special':'');$('throwCount').textContent=signed(result.delta);
 state.accounting=fmt(before)+' 両 '+(result.delta<0n?'−':'+')+' '+fmt(result.delta<0n?-result.delta:result.delta)+' 両 ＝ '+fmt(state.money)+' 両';
-$('settlement').hidden=false;$('settlementTitle').textContent=state.pendingEnd?'支払い不足で破産':verdict;
+$('settlement').hidden=false;$('settlementTitle').textContent=state.pendingEnd?'所持金が尽きて破産':verdict;
 $('settlementRoles').textContent='あんた：'+state.player.name+' ／ 極道：'+state.cpu.name;
 $('settlementMath').textContent=state.accounting;
 const due=state.bet*BigInt(result.mult);
-$('settlementReason').textContent=state.player.spill||state.cpu.spill?(state.player.spill?'あんた':'極道')+'のションベン。1倍、'+fmt(state.bet)+' 両。':result.sign===0?'同じ強さのため、所持金の移動はありません。':'賭け金 '+fmt(state.bet)+' 両 × '+result.mult+'倍 ＝ '+fmt(due)+' 両。'+(result.sign<0&&due>before?'支払いが所持金を超えたため、残額 '+fmt(before)+' 両を支払いました。':state.pendingEnd?'支払いにより所持金が0両になりました。':'');
+const winner=result.sign>0?state.player:state.cpu;
+const loser=result.sign>0?state.cpu:state.player;
+const factors=loser.rank===-1?winner.name+' '+winner.mult+'倍 × ヒフミ 2倍 ＝ '+result.mult+'倍。':'';
+$('settlementReason').textContent=state.player.spill||state.cpu.spill?(state.player.spill?'あんた':'極道')+'のションベン。1倍、'+fmt(state.bet)+' 両。':result.sign===0?'同じ強さのため、所持金の移動はありません。':factors+'賭け金 '+fmt(state.bet)+' 両 × '+result.mult+'倍 ＝ '+fmt(due)+' 両。'+(result.sign<0&&due>before?'支払いが所持金を超えたため、残額 '+fmt(before)+' 両を支払いました。':state.pendingEnd?'支払いにより所持金が0両になりました。':'');
 $('quote').innerHTML=result.sign>0?'運のいい<br>旦那だ。':result.sign<0?'これも、<br>渡世だ。':'次で<br>決めようや。';$('hint').textContent=state.cheated?'仕込み成功。猜疑心 ＋'+(state.suspicion-previous)+'。':'通常勝負。猜疑心 −'+(previous-state.suspicion)+'。';$('rollButtons').hidden=true;$('resultButtons').hidden=false;
 $('next').textContent=state.pendingEnd?'結末を見る':'続ける →';$('leave').hidden=!!state.pendingEnd;busy=false;lock();if(result.sign>0)effect('win')}
 $('bowl').onclick=()=>playerRoll(armed);

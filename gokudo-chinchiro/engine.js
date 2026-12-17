@@ -7,7 +7,10 @@ function settle(p,c,bet,money){
   const sign=p.spill?-1:1, delta=sign>0?bet:-(bet>money?money:bet);
   return {sign,mult:1,delta,money:money+delta};
  }
-let sign=Math.sign(p.rank-c.rank);let mult=sign?Math.max((sign>0?p:c).mult,(sign>0?c:p).rank===-1?2:1):0;let delta=sign>0?BigInt(bet)*BigInt(mult):sign<0?-(BigInt(bet)*BigInt(mult)>money?money:BigInt(bet)*BigInt(mult)):0n;return {sign,mult,delta,money:money+delta}}
+let sign=Math.sign(p.rank-c.rank);
+const winner=sign>0?p:c, loser=sign>0?c:p;
+const mult=sign ? winner.mult * (loser.rank===-1 ? 2 : 1) : 0;
+let delta=sign>0?BigInt(bet)*BigInt(mult):sign<0?-(BigInt(bet)*BigInt(mult)>money?money:BigInt(bet)*BigInt(mult)):0n;return {sign,mult,delta,money:money+delta}}
 const rate=s=>Math.min(80,5+s*.75);
 const cheat=(s,r=random)=>({caught:r()<rate(s)/100,suspicion:Math.min(100,s+30)});
 const cool=s=>Math.max(0,s-5);

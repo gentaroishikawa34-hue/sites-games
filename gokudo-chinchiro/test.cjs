@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),E=require('./engine.js'),vm=require('node:vm'),fs=require('node:fs');const r=E.role;let count={};for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++){const p=r([a,b,c]);count[p.rank]=(count[p.rank]||0)+1}assert.equal(count[10],1);assert.equal(count[9],5);assert.equal(count[8],6);assert.equal(count[-1],6);assert.equal(count[0],108);for(let i=1;i<=6;i++)assert.equal(count[i],15);
-assert.equal(E.settle(r([1,1,1]),r([1,2,3]),1000n,10000n).delta,5000n);assert.equal(E.settle(r([2,2,6]),r([1,2,3]),1000n,10000n).delta,2000n);assert.equal(E.settle(r([2,2,2]),r([6,6,6]),1000n,10000n).delta,0n);assert.equal(E.settle(r([1,2,4]),r([1,2,5]),1000n,10000n).delta,0n);assert.equal(E.settle(r([1,2,3]),r([1,1,1]),10000n,10000n).money,0n);assert.equal(E.settle(r([1,1,1]),r([2,2,4]),10n**100n,10n**100n).money,6n*10n**100n);assert.equal(E.rate(20),20);assert.equal(E.rate(0),5);assert.equal(E.rate(100),80);assert.equal(E.cheat(20,()=>.199).caught,true);assert.equal(E.cheat(20,()=>.2).caught,false);assert.equal(E.cheat(90,()=>.99).suspicion,100);assert.equal(E.cool(0),0);assert.equal(E.cool(20),15);assert.equal(E.canLeave(()=>.4999),true);assert.equal(E.canLeave(()=>.5),false);console.log('PASS 216 outcomes, payouts, ties, bankruptcy, unlimited balance, probability boundaries');
+assert.equal(E.settle(r([1,1,1]),r([1,2,3]),1000n,10000n).delta,10000n);assert.equal(E.settle(r([2,2,6]),r([1,2,3]),1000n,10000n).delta,2000n);assert.equal(E.settle(r([2,2,2]),r([6,6,6]),1000n,10000n).delta,0n);assert.equal(E.settle(r([1,2,4]),r([1,2,5]),1000n,10000n).delta,0n);assert.equal(E.settle(r([1,2,3]),r([1,1,1]),10000n,10000n).money,0n);assert.equal(E.settle(r([1,1,1]),r([2,2,4]),10n**100n,10n**100n).money,6n*10n**100n);assert.equal(E.rate(20),20);assert.equal(E.rate(0),5);assert.equal(E.rate(100),80);assert.equal(E.cheat(20,()=>.199).caught,true);assert.equal(E.cheat(20,()=>.2).caught,false);assert.equal(E.cheat(90,()=>.99).suspicion,100);assert.equal(E.cool(0),0);assert.equal(E.cool(20),15);assert.equal(E.canLeave(()=>.4999),true);assert.equal(E.canLeave(()=>.5),false);console.log('PASS 216 outcomes, payouts, ties, bankruptcy, unlimited balance, probability boundaries');
 function harness(sequence){const nodes={};const element=id=>nodes[id]??={hidden:false,disabled:false,value:id==='bet'?'1000':'',style:{},classList:{add(){},remove(){}},setAttribute(){},focus(){},select(){},showModal(){},close(){}};const engine={...E,spills:()=>false,dice:()=>E.dice(()=>sequence.shift()??.99),cheat:s=>E.cheat(s,()=>sequence.shift()??.99),canLeave:()=>E.canLeave(()=>sequence.shift()??.99)};const sandbox={Engine:engine,document:{getElementById:element,querySelector:()=>element('meter')},localStorage:{getItem:()=>null,setItem(){}},window:{},setTimeout:fn=>{fn();return 1},setInterval:()=>1,clearInterval(){},clearTimeout(){},navigator:{},location:{href:'https://example.test'},console};vm.createContext(sandbox);vm.runInContext(fs.readFileSync('./app.js','utf8'),sandbox);return {run:s=>vm.runInContext(s,sandbox),el:element}}
 (async()=>{let h=harness([0,0,0,.2,.2,.4]);h.run('start()');await Promise.all([h.run('playerRoll(false)'),h.run('playerRoll(false)')]);assert.equal(h.run('state.rounds'),1);assert.equal(h.run('state.money'),15000n);assert.equal(h.run('state.suspicion'),15);h.run('state.money=1000n;nextRound()');h.el('bet').value='1001';await h.run('playerRoll(false)');assert.equal(h.run('state.rounds'),1);
 h=harness([.99,.2,.2,.4]);h.run('start()');let a=h.run('playerRoll(true)');for(let i=0;i<20&&!h.run('cutResolve');i++)await Promise.resolve();h.el('cutContinue').onclick();await a;assert.equal(h.run('state.suspicion'),50);assert.equal(h.run('state.successes'),1);assert.equal(h.run('state.player.name'),'シゴロ');
@@ -20,11 +20,19 @@ assert.equal((h.el('dice').innerHTML.match(/class="die-face /g)||[]).length,18);
 }
 console.log('PASS six-face cube markup, all landing orientations, 3D animation completion');
 })().catch(e=>{console.error(e);process.exitCode=1});
-// Every possible player/CPU combination: a 1,000 bet cannot wipe out 10,000.
+// Every possible player/CPU combination: only Hifumi against triple ones wipes out 10,000 on a 1,000 bet.
 {
  const roles=[];for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)for(let c=1;c<=6;c++)roles.push(E.role([a,b,c]));
- for(const p of roles)for(const c of roles){const x=E.settle(p,c,1000n,10000n);assert(x.money>=5000n);assert.equal(x.money,10000n+x.delta);if(p.rank>=c.rank)assert(x.money>=10000n)}
- console.log('PASS 46,656 matchups: balance conservation and no unexpected zero at starting bet');
+ for(const p of roles)for(const c of roles){
+   const x=E.settle(p,c,1000n,10000n);
+   const high=Math.max(p.rank,c.rank), low=Math.min(p.rank,c.rank);
+   const expected=high===low?0:low===-1?({10:10,9:6,8:4}[high]||2):({10:5,9:3,8:2}[high]||1);
+   assert.equal(x.mult,expected);
+   assert.equal(x.delta,BigInt(Math.sign(p.rank-c.rank)*expected)*1000n);
+   assert.equal(x.money,10000n+x.delta);
+   assert.equal(x.money===0n,p.rank===-1&&c.rank===10);
+ }
+ console.log('PASS 46,656 exact payouts, including Hifumi in both directions');
 }
 (async()=>{
  const h=harness([0]);h.run('start()');const pending=h.run('playerRoll(true)');
@@ -64,4 +72,19 @@ console.log('PASS six-face cube markup, all landing orientations, 3D animation c
  }
  const g=harness([]);g.run('start()');g.el('loaded').onclick();assert(g.run('armed'));assert.equal(g.run('state.bet'),null);g.el('loaded').onclick();assert(!g.run('armed'));
  console.log('PASS 1% spill threshold, both sides, single payout, toggle and double tap');
+})().catch(e=>{console.error(e);process.exitCode=1});
+
+(async()=>{
+ for(const [dice,m] of [[[4,5,6],4],[[2,2,2],6],[[1,1,1],10]]){
+   for(const reverse of [false,true]){
+    const h=harness((reverse?[1,2,3,...dice]:[...dice,1,2,3]).map(n=>(n-.5)/6));
+    h.run('start()');assert.match(h.el('exposure').textContent,/10,000 両（10倍）/);
+    await h.run('playerRoll(false)');
+    assert(h.el('settlementReason').textContent.includes('ヒフミ 2倍 ＝ '+m+'倍'));
+    assert.equal(h.run('state.money'),BigInt(10000+(reverse?-1:1)*1000*m));
+   }
+ }
+ assert.equal(r([1,2,3]).rank,-1);
+ assert.equal(E.settle(r([1,2,3]),r([4,5,6]),5000n,9000n).delta,-9000n);
+ console.log('PASS 4x/6x/10x receipts, exposure, capped payout');
 })().catch(e=>{console.error(e);process.exitCode=1});
