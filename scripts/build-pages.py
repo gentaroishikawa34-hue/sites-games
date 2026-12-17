@@ -34,6 +34,7 @@ shutil.copytree(root/'receipt-battler', output/'receipt-battler', dirs_exist_ok=
 shutil.copytree(root/'fudekotoba',output/'fudekotoba',dirs_exist_ok=True,ignore=shutil.ignore_patterns('README.md','.nojekyll'))
 # Override the archived edition with the current game and its audio and artwork.
 shutil.copytree(root/'kotei-hado',output/'kotei-hado',dirs_exist_ok=True)
+shutil.copytree(root/'gokudo-chinchiro',output/'gokudo-chinchiro',dirs_exist_ok=True,ignore=shutil.ignore_patterns('test.cjs'))
 shutil.copyfile(root/'index.html',output/'index.html')
 (output/'.nojekyll').touch()
-print(f'Prepared {len(manifest)+13} websites')
+print(f'Prepared {len(manifest)+14} websites')
