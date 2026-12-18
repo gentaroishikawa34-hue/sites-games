@@ -86,7 +86,7 @@ const rules=[['成仏','同じ絵柄3枚を3組','牌の合計'],['一心同体'
 function info(list){help.innerHTML='<header><b>'+(list?'役一覧　全'+rules.length+'役':'遊び方')+'</b><button onclick="help.close()">閉じる</button></header>'+(list?'<small>最高点の1役を採用。同じ名前が2回あれば6枚です。</small><table>'+rules.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table>':`<p><b>一　同じ仏さまを3枚ずつ</b><br>手牌8枚に山から1枚加わります。絵柄を3枚ずつ3組そろえるとアガリです。特殊な形は役一覧で確認できます。</p>
 <p><b>二　牌を選ぶ</b><br>手牌や捨て牌を押すと拡大できます。右が空海、上が最澄、左が一休です。もう一度押すか「捨てる」で確定。右端が引いた牌です。左上は点数です。金の釈迦如来は好きな絵柄に代用できます。</p>
 <p><b>三　立直とアガリ</b><br>あと1枚にできるときは「立直」を押して金枠の牌を選び、宣言を確定します。以後は手牌を固定し、不要牌を自動で捨てます。立直後だけ他家の捨て牌で「成仏」が可能です。同時なら捨てた人の次の席から優先します。ポンはありません。</p>
-<p>自分で引けば立直なしでも「解脱」。解脱は他の3人から各々、成仏は捨てた人から役の点数を受け取ります。立直自体の加点はありません。最高点の1役を採用し、山が尽きれば流局です。</p>
+<p>自分で引けば立直なしでも「解脱」。解脱も成仏も、受け取るのは役の点数です。解脱は他の3人で均等に分けて支払います。余りは1点ずつ、局ごとに順番をずらして負担します（100点なら34・33・33点）。成仏は捨てた人が全額支払います。立直自体の加点はありません。最高点の1役を採用し、山が尽きれば流局です。</p>
 <p><b>四　勝敗</b><br>各1,000点、先手交代で全4局。マイナスでも続行します。合計点の首位が勝利。同点首位は共同勝利です。</p><button onclick="info(1)">役一覧へ</button>`);if(!help.open)help.showModal();help.scrollTop=0}
 function count(a){let c=Array(9).fill(0);for(let i of a)c[i]++;return c}
 function judge(h){
@@ -184,7 +184,16 @@ app.innerHTML=`<div class=meta><b>第${'一二三四'[round-1]}局 <small>／ �
 <div class=control><div><strong>${action}</strong><small>${hint}</small></div><div class=commands>${mine||ron?buttons:'<small>残り '+deck.length+' 枚</small>'}</div></div><div class=deckbar>${rack(hands[0],true)}</div>`}
 function leave(){help.innerHTML='<h3>対局を終了しますか</h3><p>この対局の得点は残りません。</p><nav><button onclick="help.close()">続ける</button><button onclick="help.close();home()">終了する</button></nav>';help.showModal()}
 function standings(d){return '<table>'+seq(4).sort((a,b)=>scores[b]-scores[a]).map(i=>'<tr><td>'+(1+scores.filter(s=>s>scores[i]).length)+'位</td><td>'+who[i]+'</td><td>'+(d&&d[i]?(d[i]>0?'+':'')+d[i]:'')+'</td><td>'+scores[i]+' 点</td></tr>').join('')+'</table>'}
-function finish(p,r,ron=false){clearTimeout(timer);phase='end';let d=[0,0,0,0];if(p>=0){for(let i=0;i<4;i++)if(i!==p&&(!ron||turn===i)){d[i]-=r.v;d[p]+=r.v}scores=scores.map((v,i)=>v+d[i])}
+function finish(p,r,ron=false){clearTimeout(timer);phase='end';let d=[0,0,0,0];if(p>=0){d[p]=r.v
+if(ron){d[turn]=-r.v}
+else{
+ // Rotate the extra points among the three opponents each round.
+ for(let j=0;j<3;j++){
+  const payer=(p+1+(j+round-1)%3)%4
+  d[payer]=-Math.floor(r.v/3)-(j<r.v%3?1:0)
+ }
+}
+scores=scores.map((v,i)=>v+d[i])}
 tone(p===0?330:220,true);if(p>=0)return cutIn(ron?'成仏':'解脱',p,showResult);showResult();function showResult(){modal.className='result';modal.innerHTML=`<small>第${'一二三四'[round-1]}局　${p<0?'':who[p]+(ron?'（'+who[turn]+' の捨て牌）':'')}</small><h2 class=big>${p<0?'流局':ron?'成仏':'解脱'}</h2>${p<0?'':('<h3>'+r.name+'　'+r.v+'点</h3>'+rack([...hands[p],...(ron?[last]:[])].sort((a,b)=>a-b)))}${standings(d)}<nav><button onclick="info(1)">役一覧</button><button class=primary onclick="${round===4?'endGame':'deal'}()">${round===4?'最終結果':'次の局へ'}</button></nav>`;modal.showModal()}}
 function endGame(){stopBgm();let win=scores[0]===Math.max(...scores);tone(win?440:180,true);modal.innerHTML='<small>最終結果</small><h2 class=big>'+(win?'勝利':'敗北')+'</h2>'+standings()+'<nav><button onclick="modal.close();home()">表題へ</button><button class=primary onclick="start()">もう一度</button></nav>'}
 modal.oncancel=e=>e.preventDefault();home()
