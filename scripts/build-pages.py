@@ -35,6 +35,8 @@ shutil.copytree(root/'fudekotoba',output/'fudekotoba',dirs_exist_ok=True,ignore=
 # Override the archived edition with the current game and its audio and artwork.
 shutil.copytree(root/'kotei-hado',output/'kotei-hado',dirs_exist_ok=True)
 shutil.copytree(root/'gokudo-chinchiro',output/'gokudo-chinchiro',dirs_exist_ok=True,ignore=shutil.ignore_patterns('test.cjs'))
+(output/'buddha-jan').mkdir(exist_ok=True)
+shutil.copyfile(root/'buddha-jan/index.html',output/'buddha-jan/index.html')
 shutil.copyfile(root/'index.html',output/'index.html')
 (output/'.nojekyll').touch()
-print(f'Prepared {len(manifest)+14} websites')
+print(f'Prepared {len(manifest)+15} websites')
