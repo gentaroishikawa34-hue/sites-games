@@ -79,7 +79,7 @@ const type=x=>Math.floor(x/9),seq=n=>Array.from({length:n},(_,i)=>i),sum=a=>a.re
 function art(i,n=0){return '<i class="art" style="--n:'+n+';--x:'+([9,314,620,926,1231][i%5]/12.4)+'%;--y:'+(i<5?1.7:97.4)+'%"></i>'}
 let ac,audioOn=true
 function tone(f=500,bell=false){if(!audioOn||!window.AudioContext)return;ac??=new AudioContext();ac.resume();for(let k of bell?[1,2.03,2.73,4.1]:[1,1.54]){let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime,d=(bell?3.6:.14)/Math.sqrt(k);o.frequency.value=f*k;g.gain.setValueAtTime(.105/k,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}}
-function sound(){audioOn=!audioOn;$('snd').textContent=audioOn?'音 入':'音 切';tone(390,true)}
+function sound(){audioOn=!audioOn;saveMatch();$('snd').textContent=audioOn?'音 入':'音 切';tone(390,true)}
 const combos=[['赤曼荼羅',60,'036'],['青曼荼羅',60,'147'],['三如来',120,'012'],['三菩薩',120,'345'],['三福神',120,'678'],['極楽浄土',120,'145'],['無病息災',120,'245'],['商売繁盛',120,'078'],['天下泰平',120,'368'],['必勝祈願',120,'026'],['芸道成就',120,'357'],['家内安全',120,'468'],['未来永劫',120,'013'],['千客万来',120,'578'],['千手万来',240,'558'],['億万長者',240,'788'],['不老長寿',240,'223'],['南無阿弥陀仏',240,'114'],['軍神降臨',240,'066'],['五十六億七千万年',240,'133']]
 const topNames='金剛界曼荼羅 極楽往生 瑠璃光浄土 龍華三会 地獄救済 九千手観音 天下無双 財宝無尽 大盤振舞'.split(' ')
 const pairs=[['二如来',0,1],['来迎',1,5],['現世来世',2,3],['未来救済',3,4],['抜苦与楽',2,4],['文武両道',6,7],['才色兼備',5,7],['戦勝祈願',6,8],['坊主丸儲け',0,8]]
@@ -122,17 +122,18 @@ function music(){stopBgm();if(!bg||!window.AudioContext||phase==='home')return
  let f=[440,0,523.25,587.33,392,0,329.63,293.66,392,440,0,329.63,523.25,440,293.66,0][i];if(f)gong(f,6,.028,1.05,true)
  if(i===3||i===12)gong(659.26,4,.012,2.25,true)}
  play();loopId=setInterval(play,4200)}
-function bgToggle(){bg=!bg;$('bg').textContent=bg?'曲 入':'曲 切';music()}
+function bgToggle(){bg=!bg;saveMatch();$('bg').textContent=bg?'曲 入':'曲 切';music()}
 document.addEventListener('visibilitychange',()=>{if(ac){if(document.hidden)ac.suspend();else ac.resume()}})
-function home(){stopBgm();clearTimeout(timer);phase='home';app.innerHTML=`<section class=home><div><h1><span>～仏のドンジャラ～</span>仏陀雀</h1></div><div class=fan>${[6,3,9,1,5].map((v,i)=>art(v,i-2)).join('')}</div><div><button class=primary onclick="start()">対局開始</button></div><small>全四局　／　持ち点 千点　／　CPU 三人対戦</small></section>`}
+function home(){result=null;stopBgm();clearTimeout(timer);phase='home';saveMatch();app.innerHTML=`<section class=home><div><h1><span>～仏のドンジャラ～</span>仏陀雀</h1></div><div class=fan>${[6,3,9,1,5].map((v,i)=>art(v,i-2)).join('')}</div><div><button class=primary onclick="start()">対局開始</button></div><small>全四局　／　持ち点 千点　／　CPU 三人対戦</small></section>`}
 function start(){tone(293,true);scores=[1000,1000,1000,1000];round=0;deal();music()}
-function deal(){modal.close();round++;turn=round-1;deck=seq(82);for(let i=81;i;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+function deal(){result=null;modal.close();round++;turn=round-1;deck=seq(82);for(let i=81;i;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
 hands=seq(4).map(()=>deck.splice(0,8).sort((a,b)=>a-b));rivers=seq(4).map(()=>[]);locked=seq(4).map(()=>false);last=selected=null;draw()}
 function wait(fn){clearTimeout(timer);function run(){if(help.open||modal.open)timer=setTimeout(run,180);else fn()}timer=setTimeout(run,fast?160:640)}
 function waits(h){let seen=new Set([...h,...rivers.flat(),...hands[turn]]);return seq(82).filter(x=>!seen.has(x)&&judge([...h,x]))}
 function outs(h){let m=new Map();for(let x of h){let w=waits(h.filter(y=>y!==x));if(w.length)m.set(x,w)}return m}
 function draw(){if(!deck.length)return finish(-1)
-let h=hands[turn],x=deck.pop();h.push(x);selected=null;declaring=false;claim=judge(h);choices=new Map()
+let h=hands[turn],x=deck.pop();h.push(x);selected=null;declaring=false;continueDraw()}
+function continueDraw(){let h=hands[turn],x=h[8];claim=judge(h);choices=new Map()
 if(turn===0){tone(x===81?440:630,x===81);if(!locked[0])choices=outs(h);phase='choose';if(locked[0]&&!claim){phase='auto';wait(()=>drop(x,false))}render()}
 else{phase='cpu';render();wait(()=>{if(claim)return finish(turn,claim);if(locked[turn])return drop(x,false)
 let opts=outs(h);if(opts.size){let best=[...opts].sort((a,b)=>b[1].length-a[1].length)[0];return drop(best[0],true)}
@@ -177,6 +178,8 @@ let pond='<div class=pond>'+rivers[i].map(x=>'<button class="'+(x===last?'last':
 return '<div class="'+['south','side east','north','side west'][i]+'">'+label+wall+pond+'</div>'}
 const wheel='<svg class=wheel viewBox="-150 -150 300 300" fill="none" stroke="currentColor" stroke-width=".65">'+[34,40,43,75,109,118,123,140,143].map(r=>'<circle r="'+r+'"/>').join('')+seq(24).map(i=>'<g transform="rotate('+i*15+')"><path d="M0 43 Q-22 73 0 109 Q22 73 0 43 M0 60 Q-11 80 0 104 Q11 80 0 60 M0 111 L6 115 0 119 -6 115Z M0 123 Q-14 132 0 140 Q14 132 0 123"/><circle cy="131" r="2"/></g>').join('')+'</svg>'
 function render(){
+saveMatch()
+
 let mine=phase==='choose',ron=phase==='ron',x=selected??(turn===0&&phase!=='cut'?hands[0][8]:last)??81,k=type(x),action=mine?(declaring?'金枠の牌を選択':claim?'解脱できます':selected===null?'捨てる牌を選択':'選択中'):ron?'成仏できます':who[turn]+(phase==='auto'?'・立直中':'の手番')
 let w=choices?.get(selected),desc=selected!==null?'選択牌':turn===0&&phase!=='cut'?'引いた牌':last===null?'先手':'直前の捨て牌'
 let buttons=ron?'<button class=primary onclick="finish(0,claim,true)">成仏</button><button onclick="check(1+4-turn)">見送る</button>':mine?((claim&&!declaring?'<button class=primary onclick="finish(0,claim)">解脱</button>':'')+(choices.size?'<button class=red onclick="toggle()">'+(declaring?'取消':'立直')+'</button>':'')+(!locked[0]?'<button '+(selected===null?'disabled':'class=primary')+' onclick="confirmDrop()">'+(declaring?'立直確定':'捨てる')+'</button>':'')):'<small>'+action+'</small>'
@@ -192,7 +195,48 @@ else{
  for(let i=0;i<4;i++)if(i!==p)d[i]=-r.v/3
 }
 scores=scores.map((v,i)=>v+d[i])}
-tone(p===0?330:220,true);if(p>=0)return cutIn(ron?'成仏':'解脱',p,showResult);showResult();function showResult(){modal.className='result';modal.innerHTML=`<small>第${'一二三四'[round-1]}局　${p<0?'':who[p]+(ron?'（'+who[turn]+' の捨て牌）':'')}</small><h2 class=big>${p<0?'流局':ron?'成仏':'解脱'}</h2>${p<0?'':('<h3>'+r.name+'　'+r.v+'点</h3>'+rack([...hands[p],...(ron?[last]:[])].sort((a,b)=>a-b)))}${standings(d)}<nav><button onclick="info(1)">役一覧</button><button class=primary onclick="${round===4?'endGame':'deal'}()">${round===4?'最終結果':'次の局へ'}</button></nav>`;modal.showModal()}}
-function endGame(){stopBgm();let win=scores[0]===Math.max(...scores);tone(win?440:180,true);modal.innerHTML='<small>最終結果</small><h2 class=big>'+(win?'勝利':'敗北')+'</h2>'+standings()+'<nav><button onclick="modal.close();home()">表題へ</button><button class=primary onclick="start()">もう一度</button></nav>'}
-modal.oncancel=e=>e.preventDefault();home()
+result={p,ron,d};saveMatch();tone(p===0?330:220,true);if(p>=0)return cutIn(ron?'成仏':'解脱',p,showResult);showResult()}
+function showResult(){let {p,ron,d}=result;let r=p<0?null:judge([...hands[p],...(ron?[last]:[])]);modal.className='result';modal.innerHTML=`<small>第${'一二三四'[round-1]}局　${p<0?'':who[p]+(ron?'（'+who[turn]+' の捨て牌）':'')}</small><h2 class=big>${p<0?'流局':ron?'成仏':'解脱'}</h2>${p<0?'':('<h3>'+r.name+'　'+r.v+'点</h3>'+rack([...hands[p],...(ron?[last]:[])].sort((a,b)=>a-b)))}${standings(d)}<nav><button onclick="info(1)">役一覧</button><button class=primary onclick="${round===4?'endGame':'deal'}()">${round===4?'最終結果':'次の局へ'}</button></nav>`;modal.showModal()}
+function endGame(){phase='final';saveMatch();stopBgm();let win=scores[0]===Math.max(...scores);tone(win?440:180,true);modal.innerHTML='<small>最終結果</small><h2 class=big>'+(win?'勝利':'敗北')+'</h2>'+standings()+'<nav><button onclick="modal.close();home()">表題へ</button><button class=primary onclick="start()">もう一度</button></nav>'}
+const saveKey='buddha-jan:match:1'
+let result=null
+function saveMatch(){
+ const data=phase==='home'?null:JSON.stringify({scores,round,hands,rivers,locked,deck,turn,phase,selected,last,fast,declaring,bg,audioOn,result})
+ for(const key of ['sessionStorage','localStorage'])try{
+  if(data)window[key].setItem(saveKey,data)
+  else window[key].removeItem(saveKey)
+ }catch{}
+}
+function resumeMatch(){
+ for(const key of ['sessionStorage','localStorage'])try{
+  const s=JSON.parse(window[key].getItem(saveKey))
+  if(!s||!['cpu','auto','choose','ron','cut','end','final'].includes(s.phase))continue
+  const tiles=[...s.deck,...s.hands.flat(),...s.rivers.flat()]
+  if(tiles.length!==82||new Set(tiles).size!==82||tiles.some(x=>!Number.isInteger(x)||x<0||x>81)||s.scores.length!==4||sum(s.scores)!==4000||![1,2,3,4].includes(s.round)||![0,1,2,3].includes(s.turn))continue
+  ;({scores,round,hands,rivers,locked,deck,turn,phase,selected,last,fast,declaring,bg,audioOn,result}=s)
+  $('bg').textContent=bg?'曲 入':'曲 切'
+  $('snd').textContent=audioOn?'音 入':'音 切'
+  choices=new Map()
+  if(phase==='end'||phase==='final'){
+   render()
+   if(phase==='final'){modal.className='result';modal.showModal();endGame()}
+   else showResult()
+  }else if(phase==='cut')check(1)
+  else if(phase==='ron'){claim=judge([...hands[0],last]);render()}
+  else if(phase==='choose'){
+   claim=judge(hands[0]);if(!locked[0])choices=outs(hands[0]);render()
+  }else continueDraw()
+  function unlock(){
+   if(!document.hidden&&phase!=='home'&&phase!=='final'){
+    if(bg&&!bus)music()
+    ac?.resume()
+   }
+   document.removeEventListener('click',unlock,true)
+  }
+  document.addEventListener('click',unlock,true)
+  return
+ }catch{clearTimeout(timer);if(modal.open)modal.close()}
+ home()
+}
+modal.oncancel=e=>e.preventDefault();resumeMatch()
 </script></html>
