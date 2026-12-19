@@ -184,22 +184,23 @@ function sound(){silenceVoice();audioOn=!audioOn;saveMatch();$('snd').textConten
 const combos=[['赤曼荼羅',60,'036'],['青曼荼羅',60,'147'],['三如来',120,'012'],['三菩薩',120,'345'],['三福神',120,'678'],['極楽浄土',120,'145'],['無病息災',120,'245'],['商売繁盛',120,'078'],['天下泰平',120,'368'],['必勝祈願',120,'026'],['芸道成就',120,'357'],['家内安全',120,'468'],['未来永劫',120,'013'],['千客万来',120,'578'],['千手万来',240,'558'],['億万長者',240,'788'],['不老長寿',240,'223'],['南無阿弥陀仏',240,'114'],['軍神降臨',240,'066'],['五十六億七千万年',240,'133']]
 const topNames='金剛界曼荼羅 極楽往生 瑠璃光浄土 龍華三会 地獄救済 九千手観音 天下無双 財宝無尽 大盤振舞'.split(' ')
 const pairs=[['二如来',0,1],['来迎',1,5],['現世来世',2,3],['未来救済',3,4],['抜苦与楽',2,4],['文武両道',6,7],['才色兼備',5,7],['戦勝祈願',6,8],['坊主丸儲け',0,8]]
-const rules=[['成仏','同じ絵柄3枚を3組',30],['一心同体','同じ絵柄6枚＋別の絵柄3枚',90],...pairs.map(([name,a,b])=>[name,short[a]+"・"+short[b]+" 各3枚＋任意の1組",90]),...combos.map(([a,b,c])=>[a,[...c].map(i=>short[i]).join('・')+' 各3枚',b]),['六地蔵','地蔵6枚＋別の絵柄3枚',150],['九仏集結','通常9種を1枚ずつ',120],...topNames.map((a,i)=>[a,names[i]+' 9枚',510]),['釈迦の説法','釈迦＋異なる通常8種',120],['四如来','釈迦＋通常の如来3種を3・3・2枚',240],['天上天下唯我独尊','釈迦＋同じ絵柄8枚',510]]
+const rules=[['成仏','他家の捨て牌で同じ絵柄3枚を3組',30],['一心同体','同じ絵柄6枚＋別の絵柄3枚',90],...pairs.map(([name,a,b])=>[name,short[a]+"・"+short[b]+" 各3枚＋任意の1組",90]),...combos.map(([a,b,c])=>[a,[...c].map(i=>short[i]).join('・')+' 各3枚',b]),['六地蔵','地蔵6枚＋別の絵柄3枚',150],['九仏集結','通常9種を1枚ずつ',120],...topNames.map((a,i)=>[a,names[i]+' 9枚',510]),['釈迦の説法','釈迦＋異なる通常8種',120],['四如来','釈迦＋通常の如来3種を3・3・2枚',240],['天上天下唯我独尊','釈迦＋同じ絵柄8枚',510]]
 rules.push(['即身仏','立直後、次の自分のツモまでに成仏または解脱',60])
-rules.push(['御本尊','局の指定牌を3枚以上（釈迦の代用不可）',60])
+rules.push(["解脱","自分で引いてあがる（成仏と複合不可）",60]);rules.push(['御本尊','局の指定牌を3枚以上（釈迦の代用不可）',60])
 let hon=-1
 function info(list){help.innerHTML='<header><b>'+(list?'役一覧　全'+rules.length+'役':'遊び方')+'</b><button onclick="help.close()">閉じる</button></header>'+(list?'<small>成立した役は基本役も含めて各1回加算。任意の1組は同じ絵柄3枚で、指定の絵柄でも可。絵柄が2回出てきたら6枚です。</small><table>'+rules.map((r,i)=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'<td><button class=watch onclick="playScene('+i+')">演出</button></td></tr>').join('')+'</table>':`<p><b>一　同じ仏さまを3枚ずつ</b><br>手牌8枚に山から1枚加わります。絵柄を3枚ずつ3組そろえるとアガリです。特殊な形は役一覧で確認できます。</p>
 <p><b>二　牌を選ぶ</b><br>手牌や捨て牌を押すと拡大できます。右が空海、上が最澄、左が一休です。もう一度押すか「捨てる」で確定。右端が引いた牌です。左上は点数です。金の釈迦如来は好きな絵柄に代用できます。</p>
 <p><b>三　立直とアガリ</b><br>あと1枚にできるときは「立直」を押して金枠の牌を選び、宣言を確定します。以後は手牌を固定し、不要牌を自動で捨てます。立直後だけ他家の捨て牌で「成仏」が可能です。同時なら捨てた人の次の席から優先します。ポンはありません。</p>
-<p>自分で引けば立直なしでも「解脱」。解脱も成仏も、受け取るのは役の点数です。解脱は他の3人で均等に分けて支払います。例えば120点なら1人40点です。毎局、配牌前に通常9種から御本尊を1種抽選し、1枚を場に飾ります。その絵柄は残り8枚です。金印の牌を3枚以上そろえてあがると60点加算。釈迦如来は枚数に含めず、6枚や9枚でも加算は1回です。基本役「成仏」は牌の種類にかかわらず一律30点です。成仏は捨てた人が全額支払います。立直後、次の自分のツモまでに他家の捨て牌で成仏するか、そのツモで解脱すると「即身仏」60点を加算します。成立した役は基本役も含め、同じ役は1回ずつ合算します。例：大日・阿弥・薬師が各3枚なら、三如来120点＋二如来90点＋成仏30点で合計240点です。山が尽きれば流局です。</p>
+<p>自分で引けば立直なしでも「解脱」。解脱は60点で、成仏とは重なりません。他の役を加えた合計を3人で均等に支払います。解脱だけなら1人20点です。毎局、配牌前に通常9種から御本尊を1種抽選し、1枚を場に飾ります。その絵柄は残り8枚です。金印の牌を3枚以上そろえてあがると60点加算。釈迦如来は枚数に含めず、6枚以上でも加算は1回です。他家の捨て牌で3組そろえると「成仏」30点です。成仏は捨てた人が全額支払います。立直後、次の自分のツモまでに他家の捨て牌で成仏するか、そのツモで解脱すると「即身仏」60点を加算します。成立した役は基本役も含め、同じ役は1回ずつ合算します。大日・阿弥・薬師を各3枚そろえると、三如来120点＋二如来90点に、成仏なら30点、解脱なら60点が付きます。山が尽きれば流局です。</p>
 <p><b>四　勝敗</b><br>各1,000点、先手交代で全4局。マイナスでも続行します。合計点の首位が勝利。同点首位は共同勝利です。</p><button onclick="info(1)">役一覧へ</button>`);if(!help.open)help.showModal();help.scrollTop=0}
 function count(a){let c=Array(9).fill(0);for(let i of a)c[i]++;return c}
-function judge(h,player=-1){
+function judge(h,player=-1,selfDraw=false){
 if(h.length!==9)return null
 let wild=h.includes(81),a=h.filter(x=>x!==81),t=a.map(type),c=count(t),distinct=new Set(t).size,items=[]
 function add(name,v){if(!items.some(x=>x.name===name))items.push({name,v})}
 function total(){
  if(!items.length)return null
+ if(selfDraw)add("解脱",60)
  if(hon>=0&&t.filter(k=>k===hon).length>=3)add('御本尊',60)
  if(player>=0&&locked[player]&&firstTurn[player])add('即身仏',60)
  items.sort((x,y)=>y.v-x.v)
@@ -215,7 +216,7 @@ for(let [name,v,k] of combos)if(key===k)add(name,v)
 if(c[4]===6)add('六地蔵',150)
 for(const [name,i,j] of pairs)if(c[i]>=3&&c[j]>=3)add(name,90)
 if(distinct===2)add('一心同体',90)
-add('成仏',30)
+if(selfDraw)add('解脱',60);else add('成仏',30)
 }return total()}
 let firstTurn=Array(4).fill(false)
 let scores,round,hands,rivers,locked,deck,turn,phase,selected,last,choices,claim,timer,fast=false,declaring=false
@@ -236,7 +237,7 @@ function music(){stopBgm();if(!bg||!window.AudioContext||phase==='home')return
  play();loopId=setInterval(play,4200)}
 function bgToggle(){bg=!bg;saveMatch();$('bg').textContent=bg?'曲 入':'曲 切';music()}
 document.addEventListener('visibilitychange',()=>{if(ac){if(document.hidden)ac.suspend();else ac.resume()}})
-function home(){silenceVoice();result=null;stopBgm();clearTimeout(timer);phase='home';saveMatch();app.innerHTML=`<section class=home><div><h1><span>～仏のドンジャラ～</span>仏陀雀</h1></div><div class=fan>${[6,3,9,1,5].map((v,i)=>art(v,i-2)).join('')}</div><div><button class=primary onclick="start()">対局開始</button><button class=tour onclick="info(1);playScene(13)">役の演出</button></div><small>全四局　／　持ち点 千点　／　CPU 三人対戦　v22</small></section>`}
+function home(){silenceVoice();result=null;stopBgm();clearTimeout(timer);phase='home';saveMatch();app.innerHTML=`<section class=home><div><h1><span>～仏のドンジャラ～</span>仏陀雀</h1></div><div class=fan>${[6,3,9,1,5].map((v,i)=>art(v,i-2)).join('')}</div><div><button class=primary onclick="start()">対局開始</button><button class=tour onclick="info(1);playScene(13)">役の演出</button></div><small>全四局　／　持ち点 千点　／　CPU 三人対戦　v23</small></section>`}
 function start(){tone(293,true);scores=[1000,1000,1000,1000];round=0;deal();music()}
 function deal(){result=null;modal.close();round++;turn=round-1;hon=Math.floor(Math.random()*9);deck=seq(82).filter(x=>x!==hon*9);for(let i=deck.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
 hands=seq(4).map(()=>[]);rivers=seq(4).map(()=>[]);locked=seq(4).map(()=>false);firstTurn.fill(false);last=selected=null;phase='opening';app.innerHTML='';saveMatch();announce()}
@@ -248,7 +249,7 @@ function waits(h){let seen=new Set([...h,...rivers.flat(),...hands[turn]]);retur
 function outs(h){let m=new Map();for(let x of h){let w=waits(h.filter(y=>y!==x));if(w.length)m.set(x,w)}return m}
 function draw(){if(!deck.length)return finish(-1)
 let h=hands[turn],x=deck.pop();h.push(x);selected=null;declaring=false;continueDraw()}
-function continueDraw(){let h=hands[turn],x=h[8];claim=judge(h,turn);choices=new Map()
+function continueDraw(){let h=hands[turn],x=h[8];claim=judge(h,turn,true);choices=new Map()
 if(turn===0){tone(x===81?440:630,x===81);if(!locked[0])choices=outs(h);phase='choose';if(locked[0]&&!claim){phase='auto';wait(()=>drop(x,false))}render()}
 else{phase='cpu';render();wait(()=>{if(claim)return finish(turn,claim);if(locked[turn])return drop(x,false)
 let opts=outs(h);if(opts.size){let best=[...opts].sort((a,b)=>b[1].length-a[1].length)[0];return drop(best[0],true)}
@@ -328,7 +329,7 @@ function finish(p,r,ron=false,from=null){
   turn=from
  }
  if(p>=0){
-  r=judge(ron?[...hands[p],last]:hands[p],p)
+  r=judge(ron?[...hands[p],last]:hands[p],p,!ron)
   if(!r)return
  }
  clearTimeout(timer)
@@ -368,7 +369,7 @@ const scenes=[
  ['0',0,24,3],['1',3,24,1],['2',2,24,3],['3',4,18,1],['4',1,16,1],['5',0,32,3],['6',1,12,3],['7',3,20,2],['8',0,16,2],
  ['9012345678',0,20,1],['9012',2,16,3],['9',0,32,0],['0',1,28,3],['0',0,20,3]
 ]
-const palettes=[['#88501e','#f6cb75'],['#861e12','#f6b660'],['#173e70','#a8d9fa'],['#582044','#edb2a2'],['#115147','#b4dfb0']]
+scenes.splice(-1,0,["025",2,24,0]);const palettes=[['#88501e','#f6cb75'],['#861e12','#f6b660'],['#173e70','#a8d9fa'],['#582044','#edb2a2'],['#115147','#b4dfb0']]
 function aureole(n,idx){
  const ring=(count,part,shift=0)=>seq(count).map(i=>'<g transform="rotate('+(i*360/count+shift)+')">'+part+'</g>').join('')
  const leaf='<path d="M0 -68 Q'+(199/n)+' -82 0 -96 Q-'+(199/n)+' -82 0 -68Z M0 -73 Q'+(96/n)+' -82 0 -91 Q-'+(96/n)+' -82 0 -73Z"/><circle cy="-85" r=".8" fill="currentColor"/>'
@@ -396,7 +397,7 @@ function playScene(i,done=null,word='解脱',p=0,r=null){
  const intro=r?.intro
  if(intro)name=names[hon]
  const preview=!done,score=r?.v??(typeof value==='number'?value:60)
- if(!preview&&i<2)ids=[...new Set([...hands[p],...(word==='成仏'?[last]:[])].map(type).filter(t=>t!==9))].join('')
+ if(!preview&&(i<2||name==="解脱"))ids=[...new Set([...hands[p],...(word==='成仏'?[last]:[])].map(type).filter(t=>t!==9))].join('')
  const [bgColor,gold]=palettes[pal],length=intro?(fast?1450:2550):preview?4200:r?.count>1?(fast?960:score>=240?2050:1650):fast?1280:score>=510?3100:score>=240?2600:2180
  vision.className=preview?'gallery':'live'
  vision.style.cssText='--hue:'+bgColor+';--gold:'+gold+';--length:'+length+'ms;--fs:'+Math.min(11,42/name.length)+'vw;--big:'+Math.min(20,87/name.length)+'vw'
@@ -443,7 +444,7 @@ function resumeMatch(){
   }else if(phase==='cut')check(1)
   else if(phase==='ron'){claim=judge([...hands[0],last],0);render()}
   else if(phase==='choose'){
-   claim=judge(hands[0],0);if(!locked[0])choices=outs(hands[0]);render()
+   claim=judge(hands[0],0,true);if(!locked[0])choices=outs(hands[0]);render()
   }else continueDraw()
   function unlock(){
    if(!document.hidden&&phase!=='home'&&phase!=='final'){
