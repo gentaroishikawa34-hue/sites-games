@@ -225,7 +225,7 @@ function music(){stopBgm();if(!bg||!window.AudioContext||phase==='home')return
  play();loopId=setInterval(play,4200)}
 function bgToggle(){bg=!bg;saveMatch();$('bg').textContent=bg?'曲 入':'曲 切';music()}
 document.addEventListener('visibilitychange',()=>{if(ac){if(document.hidden)ac.suspend();else ac.resume()}})
-function home(){silenceVoice();result=null;stopBgm();clearTimeout(timer);phase='home';saveMatch();app.innerHTML=`<section class=home><div><h1><span>～仏のドンジャラ～</span>仏陀雀</h1></div><div class=fan>${[6,3,9,1,5].map((v,i)=>art(v,i-2)).join('')}</div><div><button class=primary onclick="start()">対局開始</button><button class=tour onclick="info(1);playScene(13)">役の演出</button></div><small>全四局　／　持ち点 千点　／　CPU 三人対戦　v18</small></section>`}
+function home(){silenceVoice();result=null;stopBgm();clearTimeout(timer);phase='home';saveMatch();app.innerHTML=`<section class=home><div><h1><span>～仏のドンジャラ～</span>仏陀雀</h1></div><div class=fan>${[6,3,9,1,5].map((v,i)=>art(v,i-2)).join('')}</div><div><button class=primary onclick="start()">対局開始</button><button class=tour onclick="info(1);playScene(13)">役の演出</button></div><small>全四局　／　持ち点 千点　／　CPU 三人対戦　v20</small></section>`}
 function start(){tone(293,true);scores=[1000,1000,1000,1000];round=0;deal();music()}
 function deal(){result=null;modal.close();round++;turn=round-1;deck=seq(82);for(let i=81;i;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
 hands=seq(4).map(()=>deck.splice(0,8).sort((a,b)=>a-b));rivers=seq(4).map(()=>[]);locked=seq(4).map(()=>false);last=selected=null;draw()}
