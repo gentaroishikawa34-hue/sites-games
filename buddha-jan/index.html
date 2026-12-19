@@ -131,6 +131,13 @@ main>header strong{font-size:23px;letter-spacing:0}main>header button,.meta butt
 #vision.gallery .shrine{width:min(86vw,46vh)}
 #vision .previewBar{bottom:4%}
 }
+</style><style>
+#modal.result h2.big{color:#ffda89!important;text-shadow:0 2px 4px #000;-webkit-text-fill-color:#ffda89}
+#modal.result .breakdown{width:min(90%,330px);margin:6px auto 12px;color:#ffe4b4;font:600 clamp(14px,3.9vw,17px)/1.45 "Yu Mincho","Noto Serif CJK JP",serif}
+.breakdown>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.breakdown b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.breakdown .total{margin-top:4px;border-top:1px solid #9d7c4c;padding-top:3px;color:#ffd477;font-size:1.2em}
+#modal.result{overflow-y:auto;max-height:94dvh}
 </style><main><header><strong>仏 陀 雀</strong><div><button id=bg onclick="bgToggle()">曲 入</button> <button onclick="sound()" id=snd>音 入</button> <button onclick="info(0)">遊び方</button> <button onclick="info(1)">役一覧</button></div></header><div id=app></div></main>
 <dialog id=modal></dialog><dialog id=help></dialog>
 <script>
@@ -172,20 +179,25 @@ function sound(){silenceVoice();audioOn=!audioOn;saveMatch();$('snd').textConten
 const combos=[['赤曼荼羅',60,'036'],['青曼荼羅',60,'147'],['三如来',120,'012'],['三菩薩',120,'345'],['三福神',120,'678'],['極楽浄土',120,'145'],['無病息災',120,'245'],['商売繁盛',120,'078'],['天下泰平',120,'368'],['必勝祈願',120,'026'],['芸道成就',120,'357'],['家内安全',120,'468'],['未来永劫',120,'013'],['千客万来',120,'578'],['千手万来',240,'558'],['億万長者',240,'788'],['不老長寿',240,'223'],['南無阿弥陀仏',240,'114'],['軍神降臨',240,'066'],['五十六億七千万年',240,'133']]
 const topNames='金剛界曼荼羅 極楽往生 瑠璃光浄土 龍華三会 地獄救済 九千手観音 天下無双 財宝無尽 大盤振舞'.split(' ')
 const pairs=[['二如来',0,1],['来迎',1,5],['現世来世',2,3],['未来救済',3,4],['抜苦与楽',2,4],['文武両道',6,7],['才色兼備',5,7],['戦勝祈願',6,8],['坊主丸儲け',0,8]]
-const rules=[['成仏','同じ絵柄3枚を3組','牌の合計を30点単位で切り上げ'],['一心同体','同じ絵柄6枚＋別の絵柄3枚',90],...pairs.map(([name,a,b])=>[name,short[a]+"・"+short[b]+" 各3枚＋任意の1組",90]),...combos.map(([a,b,c])=>[a,[...c].map(i=>short[i]).join('・')+' 各3枚',b]),['六地蔵','地蔵6枚＋別の絵柄3枚',150],['九仏集結','通常9種を1枚ずつ',120],...topNames.map((a,i)=>[a,names[i]+' 9枚',510]),['釈迦の説法','釈迦＋異なる通常8種',120],['四如来','釈迦＋通常の如来3種を3・3・2枚',240],['天上天下唯我独尊','釈迦＋同じ絵柄8枚',510]]
-function info(list){help.innerHTML='<header><b>'+(list?'役一覧　全'+rules.length+'役':'遊び方')+'</b><button onclick="help.close()">閉じる</button></header>'+(list?'<small>最高点の1役を採用。任意の1組は同じ絵柄3枚で、指定の絵柄でも可。絵柄が2回出てきたら6枚です。</small><table>'+rules.map((r,i)=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'<td><button class=watch onclick="playScene('+i+')">演出</button></td></tr>').join('')+'</table>':`<p><b>一　同じ仏さまを3枚ずつ</b><br>手牌8枚に山から1枚加わります。絵柄を3枚ずつ3組そろえるとアガリです。特殊な形は役一覧で確認できます。</p>
+const rules=[['成仏','同じ絵柄3枚を3組',30],['一心同体','同じ絵柄6枚＋別の絵柄3枚',90],...pairs.map(([name,a,b])=>[name,short[a]+"・"+short[b]+" 各3枚＋任意の1組",90]),...combos.map(([a,b,c])=>[a,[...c].map(i=>short[i]).join('・')+' 各3枚',b]),['六地蔵','地蔵6枚＋別の絵柄3枚',150],['九仏集結','通常9種を1枚ずつ',120],...topNames.map((a,i)=>[a,names[i]+' 9枚',510]),['釈迦の説法','釈迦＋異なる通常8種',120],['四如来','釈迦＋通常の如来3種を3・3・2枚',240],['天上天下唯我独尊','釈迦＋同じ絵柄8枚',510]]
+function info(list){help.innerHTML='<header><b>'+(list?'役一覧　全'+rules.length+'役':'遊び方')+'</b><button onclick="help.close()">閉じる</button></header>'+(list?'<small>成立した役は基本役も含めて各1回加算。任意の1組は同じ絵柄3枚で、指定の絵柄でも可。絵柄が2回出てきたら6枚です。</small><table>'+rules.map((r,i)=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'<td><button class=watch onclick="playScene('+i+')">演出</button></td></tr>').join('')+'</table>':`<p><b>一　同じ仏さまを3枚ずつ</b><br>手牌8枚に山から1枚加わります。絵柄を3枚ずつ3組そろえるとアガリです。特殊な形は役一覧で確認できます。</p>
 <p><b>二　牌を選ぶ</b><br>手牌や捨て牌を押すと拡大できます。右が空海、上が最澄、左が一休です。もう一度押すか「捨てる」で確定。右端が引いた牌です。左上は点数です。金の釈迦如来は好きな絵柄に代用できます。</p>
 <p><b>三　立直とアガリ</b><br>あと1枚にできるときは「立直」を押して金枠の牌を選び、宣言を確定します。以後は手牌を固定し、不要牌を自動で捨てます。立直後だけ他家の捨て牌で「成仏」が可能です。同時なら捨てた人の次の席から優先します。ポンはありません。</p>
-<p>自分で引けば立直なしでも「解脱」。解脱も成仏も、受け取るのは役の点数です。解脱は他の3人で均等に分けて支払います。例えば120点なら1人40点です。基本役「成仏」は牌の合計を30点単位で切り上げます。成仏は捨てた人が全額支払います。立直自体の加点はありません。最高点の1役を採用し、山が尽きれば流局です。</p>
+<p>自分で引けば立直なしでも「解脱」。解脱も成仏も、受け取るのは役の点数です。解脱は他の3人で均等に分けて支払います。例えば120点なら1人40点です。基本役「成仏」は牌の種類にかかわらず一律30点です。成仏は捨てた人が全額支払います。立直自体の加点はありません。成立した役は基本役も含め、同じ役は1回ずつ合算します。例：大日・阿弥・薬師が各3枚なら、三如来120点＋二如来90点＋成仏30点で合計240点です。山が尽きれば流局です。</p>
 <p><b>四　勝敗</b><br>各1,000点、先手交代で全4局。マイナスでも続行します。合計点の首位が勝利。同点首位は共同勝利です。</p><button onclick="info(1)">役一覧へ</button>`);if(!help.open)help.showModal();help.scrollTop=0}
 function count(a){let c=Array(9).fill(0);for(let i of a)c[i]++;return c}
 function judge(h){
 if(h.length!==9)return null
-let wild=h.includes(81),a=h.filter(x=>x!==81),t=a.map(type),c=count(t),distinct=new Set(t).size,best=null
-function add(name,v){if(!best||v>best.v)best={name,v}}
+let wild=h.includes(81),a=h.filter(x=>x!==81),t=a.map(type),c=count(t),distinct=new Set(t).size,items=[]
+function add(name,v){if(!items.some(x=>x.name===name))items.push({name,v})}
+function total(){
+ if(!items.length)return null
+ items.sort((x,y)=>y.v-x.v)
+ return {name:items[0].name,v:sum(items.map(x=>x.v)),items}
+}
 if(distinct===a.length){add(wild?'釈迦の説法':'九仏集結',120)}
 if(distinct===1)add(wild?'天上天下唯我独尊':topNames[t[0]],510)
-if(wild){let i=c.findIndex(x=>x%3===2);if(i<0)return best;c[i]++}
+if(wild){let i=c.findIndex(x=>x%3===2);if(i<0)return total();c[i]++}
 if(c.every(x=>x%3===0)){
 let key=c.map((v,i)=>String(i).repeat(v/3)).join('')
 if(wild&&key==='012')add('四如来',240)
@@ -193,8 +205,8 @@ for(let [name,v,k] of combos)if(key===k)add(name,v)
 if(c[4]===6)add('六地蔵',150)
 for(const [name,i,j] of pairs)if(c[i]>=3&&c[j]>=3)add(name,90)
 if(distinct===2)add('一心同体',90)
-add('成仏',30*Math.ceil(sum(c.map((v,i)=>v*points[i]))/30))
-}return best}
+add('成仏',30)
+}return total()}
 let scores,round,hands,rivers,locked,deck,turn,phase,selected,last,choices,claim,timer,fast=false,declaring=false
 let bg=true,bus,loopId,beat=0
 function gong(f,d,vol,offset,bright=false){
@@ -278,7 +290,7 @@ saveMatch()
 let mine=phase==='choose',ron=phase==='ron',x=selected??(turn===0&&['choose','auto'].includes(phase)?hands[0][8]:last)??81,k=type(x),action=result?'精算済み':mine?(declaring?'金枠の牌を選択':claim?'解脱できます':selected===null?'捨てる牌を選択':'選択中'):ron?'成仏できます':who[turn]+(phase==='auto'?'・立直中':'の手番')
 let w=choices?.get(selected),desc=selected!==null?'選択牌':turn===0&&['choose','auto'].includes(phase)?'引いた牌':last===null?'先手':'直前の捨て牌'
 let buttons=ron?'<button class=primary onclick="finish(0,claim,true,discarder())">成仏</button><button onclick="check(5-discarder())">見送る</button>':mine?((claim&&!declaring?'<button class=primary onclick="finish(0,claim)">解脱</button>':'')+(choices.size?'<button class=red onclick="toggle()">'+(declaring?'取消':'立直')+'</button>':'')+(!locked[0]?'<button '+(selected===null?'disabled':'class=primary')+' onclick="confirmDrop()">'+(declaring?'立直確定':'捨てる')+'</button>':'')):'<small>'+action+'</small>'
-let hint=(mine||ron)&&claim&&!declaring?claim.name+'　'+claim.v+'点':w&&mine?'待ち　'+[...new Set(w.map(v=>short[type(v)]))].join(' '):mine?selected===null?'タップで拡大':'再タップで確定':''
+let hint=(mine||ron)&&claim&&!declaring?(claim.items.length>1?claim.items.length+'役 合計':claim.name)+' '+claim.v+'点':w&&mine?'待ち　'+[...new Set(w.map(v=>short[type(v)]))].join(' '):mine?selected===null?'タップで拡大':'再タップで確定':''
 app.innerHTML=`<div class=meta><b>第${'一二三四'[round-1]}局 <small>／ 全四局</small></b><span>残り <b>${deck.length}</b> 枚</span><div><button onclick="fast=!fast;render()">${fast?'早送り':'通常速'}</button><button onclick="leave()">終了</button></div></div>
 <div class=table>${wheel}${seat(2)}${seat(3)}${seat(1)}${seat(0)}<div class=core>${last===null&&turn!==0?'<strong>配牌</strong>':art(k)+'<div><small>'+desc+'</small><strong>'+names[k]+'</strong><small>'+(k<9?points[k]+'点':'万能牌')+'</small></div>'}</div></div>
 <div class=control><div><strong>${action}</strong><small>${hint}</small></div><div class=commands>${mine||ron?buttons:'<small>残り '+deck.length+' 枚</small>'}</div></div><div class=deckbar>${rack(hands[0],true)}</div>`}
@@ -307,7 +319,7 @@ function finish(p,r,ron=false,from=null){
  }
  clearTimeout(timer)
  const ledger=settle(scores,p,r?.v||0,from)
- result={p,ron,from,tile:ron?last:null,...ledger}
+ result={p,ron,from,tile:ron?last:null,roles:p<0?[]:r.items,...ledger}
  scores=ledger.after.slice()
  phase='end';selected=null;declaring=false;render()
  tone(p===0?330:220,true);if(p>=0){const i=rules.findIndex(a=>a[0]===r.name);return i<0?showResult():playScene(i,showResult,ron?'成仏':'解脱',p,r)}showResult()}
@@ -315,7 +327,10 @@ function showResult(){let {p,ron,d,from=turn,tile=last}=result;
  const before=result.before||scores.map((v,i)=>v-d[i])
  const payment=p<0?'点数の移動なし':ron?who[from]+' → '+who[p]+'　'+d[p]+'点（'+short[type(tile)]+'）':who[p]+'以外の3人が各'+d[p]/3+'点支払い'
  const personal='あなた　'+before[0]+'点 → '+scores[0]+'点（'+(d[0]>0?'+':'')+d[0]+'）'
- let r=p<0?null:judge([...hands[p],...(ron?[last]:[])]);modal.className='result';modal.innerHTML=`<small>第${'一二三四'[round-1]}局　${p<0?'':who[p]}</small><h2 class=big>${p<0?'流局':ron?'成仏':'解脱'}</h2>${p<0?'':('<h3>'+r.name+'　'+r.v+'点</h3>'+rack([...hands[p],...(ron?[last]:[])].sort((a,b)=>a-b)))}<div style="font:14px/1.6 sans-serif;margin:6px auto">${payment}<br><strong style="color:${d[0]<0?'#ffa590':'#ffdf91'}">${personal}</strong></div>${standings(d)}<nav><button onclick="info(1)">役一覧</button><button class=primary onclick="${round===4?'endGame':'deal'}()">${round===4?'最終結果':'次の局へ'}</button></nav>`;modal.showModal()}
+ const winning=p<0?[]:[...hands[p],...(ron?[tile]:[])].sort((a,b)=>a-b)
+ const roles=p<0?[]:result.roles||[{name:judge(winning)?.name||'前回の精算',v:d[p]}]
+ const detail=roles.map(x=>'<div><span>'+x.name+'</span><b>'+x.v+'点</b></div>').join('')
+ modal.className='result';modal.innerHTML=`<small>第${'一二三四'[round-1]}局　${p<0?'':who[p]}</small><h2 class=big>${p<0?'流局':ron?'成仏':'解脱'}</h2>${p<0?'':('<section class=breakdown>'+detail+'<div class=total><span>'+roles.length+'役 合計</span><b>'+d[p]+'点</b></div></section>'+rack(winning))}<div style="font:14px/1.6 sans-serif;margin:6px auto">${payment}<br><strong style="color:${d[0]<0?'#ffa590':'#ffdf91'}">${personal}</strong></div>${standings(d)}<nav><button onclick="info(1)">役一覧</button><button class=primary onclick="${round===4?'endGame':'deal'}()">${round===4?'最終結果':'次の局へ'}</button></nav>`;modal.showModal()}
 function endGame(){phase='final';saveMatch();stopBgm();let win=scores[0]===Math.max(...scores);tone(win?440:180,true);modal.innerHTML='<small>最終結果</small><h2 class=big>'+(win?'勝利':'敗北')+'</h2>'+standings()+'<nav><button onclick="modal.close();home()">表題へ</button><button class=primary onclick="start()">もう一度</button></nav>'}
 const saveKey='buddha-jan:match:1'
 const vision=document.createElement('dialog')
@@ -361,7 +376,7 @@ function playScene(i,done=null,word='解脱',p=0,r=null){
  vision.style.cssText='--hue:'+bgColor+';--gold:'+gold+';--length:'+length+'ms;--fs:'+Math.min(11,42/name.length)+'vw;--big:'+Math.min(20,87/name.length)+'vw'
  const dust=seq(score>=510?74:42).map(k=>'<b style="--x:'+(i*9+k*37)%101+'%;--y:'+(k*57+4*i)%110+'%;--lag:-'+(k*179%length)+'ms;--sz:'+(1+k%4)+'px"></b>').join('')
  const title=[...name].map((c,k)=>'<span style="--lag:'+(80+k*(fast&&!preview?37:62))+'ms">'+c+'</span>').join('')
- vision.innerHTML=haze+'<div class="shrine">'+aureole(n,i)+shrine(ids)+'</div><div class="dust '+['foil','petal','coin','line'][style]+'">'+dust+'</div><div class="edict"><div><span class="owner">'+(preview?'役の演出':who[p])+'</span><span class="seal">'+word+'</span></div><div class="calligraphy">'+title+'</div><div class="award"><span>'+score+' <small>点</small></span></div></div>'+(preview?'<nav class="previewBar"><button data-step="-1">前の役</button><button data-step="0">閉じる</button><button data-step="1">次の役</button></nav>':'')
+ vision.innerHTML=haze+'<div class="shrine">'+aureole(n,i)+shrine(ids)+'</div><div class="dust '+['foil','petal','coin','line'][style]+'">'+dust+'</div><div class="edict"><div><span class="owner">'+(preview?'役の演出':who[p])+'</span><span class="seal">'+word+'</span></div><div class="calligraphy">'+title+'</div><div class="award"><span>'+(r?.items?.length>1?'<small>'+r.items.length+'役 合計 </small>':'')+score+' <small>点</small></span></div></div>'+(preview?'<nav class="previewBar"><button data-step="-1">前の役</button><button data-step="0">閉じる</button><button data-step="1">次の役</button></nav>':'')
  if(!vision.open)vision.showModal()
  if(!preview)chant(word,p)
  let timeout,used=false,at=performance.now()
