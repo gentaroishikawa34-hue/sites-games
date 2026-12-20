@@ -1,8 +1,4 @@
-// The battle clock starts only after this pre-roll.
-export const versusMS=2050,stepMS=680,openingMS=versusMS+3*stepMS
-export function countAt(ms){
- return ms<versusMS?null:Math.max(0,3-Math.floor((ms-versusMS)/stepMS))
-}
+export const openingMS=2050,versusMS=openingMS
 const clamp=x=>Math.min(1,Math.max(0,x))
 const ease=x=>1-(1-clamp(x))**3
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -10,8 +6,8 @@ export function opening(canvas,names,ms){
  const ctx=canvas.getContext('2d'),ratio=canvas.width/1100
  ctx.save()
  ctx.setTransform(ratio,0,0,ratio,0,0)
- const digit=countAt(ms)
- const shade=digit===null?.24+.42*clamp((ms-versusMS+230)/230):.66
+
+ const shade=.24+.42*clamp((ms-versusMS+230)/230)
  ctx.fillStyle='rgba(10,6,4,'+shade+')'
  ctx.fillRect(0,0,1100,640)
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round'
@@ -21,7 +17,7 @@ export function opening(canvas,names,ms){
   ctx.strokeText(text,x,y+6,width);ctx.strokeText(text,x,y,width)
   ctx.fillStyle=color;ctx.fillText(text,x,y,width)
  }
- if(digit===null){
+ {
   const enter=reduced?1:ease(ms/240),exit=reduced?0:ease((ms-versusMS+165)/165)
   for(const side of [0,1]){
    ctx.save()
@@ -44,16 +40,6 @@ export function opening(canvas,names,ms){
   const pop=reduced?1:ease((ms-120)/190)*(1-exit)
   ctx.translate(550,350);ctx.transform(pop,0,-.15*pop,pop,0,0)
   if(pop>0)ink('VS',0,-8,145,152,'#ffcd4e')
- }else if(digit){
-  const t=((ms-versusMS)%stepMS)/stepMS
-  ctx.translate(550,320)
-  ctx.lineWidth=5;ctx.strokeStyle='#ffdd9c57'
-  ctx.beginPath();ctx.arc(0,0,166,0,Math.PI*2);ctx.stroke()
-  ctx.lineWidth=13;ctx.strokeStyle='#ffbe48'
-  ctx.beginPath();ctx.arc(0,0,166,-Math.PI/2,Math.PI*(1.5-2*t));ctx.stroke()
-  const zoom=reduced?1:1+.36*(1-ease(t*3))
-  ctx.scale(zoom,zoom)
-  ink(String(digit),0,-15,223,230,'#fff0c9')
  }
  ctx.restore()
 }

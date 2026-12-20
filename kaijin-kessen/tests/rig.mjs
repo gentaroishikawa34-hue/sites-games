@@ -14,7 +14,7 @@ const g=new Proxy({
 globalThis.document={createElement:()=>({getContext:()=>g})}
 const {draw,load}=await import('../source/stage.js')
 await load(()=>{})
-for(let i=0;i<5;i++)for(let j=0;j<5;j++)for(let actor of [0,1])for(let slot of ['left','right'])
+for(let i=0;i<8;i++)for(let j=0;j<8;j++)for(let actor of [0,1])for(let slot of ['left','right'])
 for(let kind of ['ultimate','attack','finisher','hold'])for(let t of [.15,.22,.43,.5,.88]){
  const f={...suit(j),body:'body'+i}
  labels=arms=0

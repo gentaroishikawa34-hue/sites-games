@@ -1,7 +1,7 @@
 import {tutorial} from './tutorial.js'
 import {episode,sequence,prelude,captionPhase,captionMS} from './serial.js'
 import {reelSound,stopEntrance} from './impact.js'
-import {opening,openingMS,countAt} from './opening.js'
+import {opening,openingMS} from './opening.js'
 import {playSpecial,voiceCue,stopVoice,musicScene,fanfare,stopFanfare} from './impact.js'
 import {rareParts,gear,level,limit,bonus} from './parts.js'
 import {grades,targets,rates,trial,fresh,restore,opponent,equip,collect,settle,owned,canTake} from './league.js'
@@ -32,6 +32,37 @@ function save(){
  try{localStorage.setItem(saveKey,JSON.stringify(g))}
  catch{stored=false;$('mission').textContent='保存できません。ページを閉じると進行が失われます。'}
 }
+let changing=false
+function travel(destination,arrive){
+ if(changing)return
+ changing=true
+ const layer=$('travel')
+ layer.textContent=destination
+ layer.hidden=false
+ document.querySelector('main').inert=true
+ window.scrollTo(0,0)
+ setTimeout(()=>{
+  arrive()
+  paint(performance.now())
+  setTimeout(()=>{
+   layer.hidden=true
+   document.querySelector('main').inert=false
+   changing=false;last=performance.now()
+   if(event?.kind==='episode'){musicScene('fight');reelSound('wind')}
+   if(mode==='edit')showIncident()
+  },510)
+ },235)
+}
+function showIncident(){
+ const ev=g.incident
+ if(!ev||g.pending||!ranked||$('incident').open)return
+ $('eventReason').textContent='秘密基地　／　'+ev.reason
+ $('eventTitle').textContent=ev.title
+ $('eventStory').textContent=ev.story
+ $('eventGain').textContent=ev.gain
+ $('incident').showModal()
+}
+$('incident').onclose=()=>{delete g.incident;save();refit()}
 function pair(){
  fs=ranked?[g.player,g.pending?.enemy||opponent(g)]:freePair
 }
@@ -44,6 +75,10 @@ function dashboard(){
  $('free').setAttribute('aria-pressed',!ranked)
  $('league').hidden=!ranked;$('sides').hidden=ranked;$('match').hidden=ranked
  if(!ranked)return
+ const base=g.player.base||{}
+ const count=g.wins+g.defeats+g.draws
+ $('growth').textContent='基礎強化　HP ＋'+(base.hp||0)+'　攻撃 ＋'+(base.attack||0)+'　防御 ＋'+(base.def||0)+'　移動 ＋'+(base.move||0)
+ $('schedule').textContent='定期イベントまで '+(15-count%15)+' 戦　／　昇格時にも発生'
  const n=targets[g.rank],boss=trial(g)
  $('grade').textContent=grades[g.rank]+'級'
  $('goal').textContent=n?'昇格まで '+(n-g.points)+' 勝':'最高ランク　'+g.points+'勝'
@@ -55,7 +90,7 @@ function dashboard(){
  $('mission').textContent=!stored?'保存できません。進行は今回のみ有効です。':boss?'昇格戦　ボスを倒して'+grades[g.rank+1]+'級へ！':g.level<g.rank?'下位級でパーツ収集中　昇格までの勝ち数は変わりません':g.wins?'勝利で装備を1つ獲得　★装備率 '+rates[g.level]+'％':'初戦は「決戦開始」から。勝利でパーツ獲得！'
 }
 function short(p){
- return (p.rare?'★':'')+(['left','right'].includes(p.slot)?p.name.replace('★',''):['カニ','ミミズク','カマキリ','コウモリ','トラ'][p.index])
+ return (p.rare?'★':'')+(['left','right'].includes(p.slot)?p.name.replace('★',''):['カニ','ミミズク','カマキリ','コウモリ','トラ','蜘蛛男','蜂怪人','機械人間'][p.index])
 }
 function card(p,caption,pressed,fn){
  const b=document.createElement('button'),c=document.createElement('canvas'),small=document.createElement('small')
@@ -100,9 +135,12 @@ function loot(){
  function leave(id){
   if(!collect(g,id))return
   if(id)slot=part(id).slot
+  save()
+  travel('秘密基地　／　帰還',()=>{
   $('loot').hidden=true;$('battle').hidden=false
   pair();idle()
   if(id&&stored)$('mission').textContent=part(id).name+'　'+lvText(id)+(id===g.player[slot]?' に強化！':'　タップで装備')
+  })
  }
  $('claim').onclick=()=>leave(current)
  $('skip').onclick=()=>leave(null)
@@ -150,7 +188,7 @@ function choice(id,rows,index,fn){
  const b=document.createElement('button');
  if(row.id){
   const c=document.createElement('canvas');c.width=152;c.height=112;thumb(c,row);b.append(c);
-  b.append(row.slot==='left'||row.slot==='right'?row.name:['カニ','ミミズク','カマキリ','コウモリ','トラ'][i]||row.name);
+  b.append(row.slot==='left'||row.slot==='right'?row.name:['カニ','ミミズク','カマキリ','コウモリ','トラ','蜘蛛男','蜂怪人','機械人間'][i]||row.name);
   b.setAttribute('aria-label',row.name)
  }else b.textContent=row;
  b.setAttribute('aria-pressed',String(i===index));b.onclick=()=>fn(i);box.append(b)
@@ -218,8 +256,8 @@ function report(){
 }
 function finish(){
  impact=null;
- if(mode==='test'){idle();return}
- stopVoice();musicScene('lab');mode='result';event=null;queue=[];hp=result.hp;bar();
+ if(mode==='test'){travel('秘密基地　／　帰還',idle);return}
+ stopVoice();mode='result';event=null;queue=[];hp=result.hp;bar();
  loser=result.winner===null?-1:1-result.winner;
  report()
  $('take').textContent='決着';$('log').textContent=result.turns+'ターン　'+result.reason;lock(true);
@@ -230,14 +268,14 @@ function finish(){
  }
  emit('result',result)
 }
-const spans={...captionMS,opening:openingMS,attack:900,evade:850,critical:1080,finisher:1120,ko:3420,move:360,start:530,ultimate:1900,missRange:120,cost:165,hold:65,block:135,turn:55};
+const spans={...captionMS,opening:openingMS,attack:900,evade:850,critical:1080,finisher:1120,ko:4250,move:360,start:530,ultimate:1900,missRange:120,cost:165,hold:65,block:135,turn:55};
 function next(){
  const carry=event?.advance&&queue[0]?.kind!=='ko'
  if(event&&!carry)previous=event.distance;
  event=queue.shift();if(mode==='test')display();if(!event){finish();return}
  if(carry)event={...event,carry:true}
  if(prelude(event.kind)){
-  if(event.kind==='episode'){musicScene('fight');reelSound('wind')}
+  if(event.kind==='episode'&&!changing){musicScene('fight');reelSound('wind')}
   if(event.kind==='arrival')reelSound('steam',event.actor?.88:1)
   if(event.kind==='opening')stopEntrance()
   $('speed').hidden=true
@@ -303,7 +341,7 @@ function test(s){
  queue=[{actor:selected,slot:s,kind:'attack',damage,distance:p.range.includes(1)?1:p.range[0],text:(selected?'右側':'左側')+'の'+(s==='right'?'右手':'左手')+'　'+p.name+'　'+damage+' DAMAGE'}];next()
 }
 function battle(){
- if(mode==='result'){if(!g.pending){pair();idle()}return}
+ if(mode==='result'){if(!g.pending)travel('秘密基地　／　帰還',()=>{pair();idle()});return}
  if(mode==='battle'){
   if(prelude(event?.kind)){
    stopEntrance()
@@ -316,12 +354,14 @@ function battle(){
   queue=[{...ko,distance:event?.distance??1}];next();return
  }
  if(mode!=='edit')return;
- stopFanfare();unlock();mode='battle';speed=1;$('speed').textContent='1倍速';lock(true);
+ unlock();travel('石切り場　／　出撃',()=>{
+ stopFanfare();mode='battle';speed=1;$('speed').textContent='1倍速';lock(true);
  result=simulate(...fs.map((f,i)=>({...f,name:label(i)})),Math.floor(Math.random()*4294967296));
  const versus=[label(0),label(1)]
  const number=ranked?g.wins+g.defeats+g.draws+1:1+Math.floor(Math.random()*98)
  const chapter=episode(number,versus[1],fs[1],ranked?grades[g.level]:'無差別',ranked&&trial(g))
  queue=sequence(connectSteps(result.events),versus,result.maxHP,chapter);next();window.scrollTo(0,0)
+ })
 }
 let last=performance.now(),paintTime=0;
 function position(){
@@ -330,17 +370,10 @@ function position(){
 }
 function update(){
  const now=performance.now(),dt=now-last;last=now;
- if(document.hidden)return;
+ if(document.hidden||changing)return;
 
  if(event){
   elapsed+=dt*(mode==='battle'&&event.kind!=='ko'?(['ultimate','finisher'].includes(event.kind)?Math.min(1.6,speed):speed):1);
-  if(event.kind==='opening'){
-   const count=countAt(elapsed)
-   if(count&&event.count!==count){
-    event.count=count
-    $('log').textContent='決戦まで　'+count
-   }
-  }
   const progress=position();
   let cue;
   while(cueIndex<cloth.length&&progress>=cloth[cueIndex][0])cue=cloth[cueIndex++];
@@ -408,6 +441,7 @@ function enter(){
  unlock();musicScene('lab')
  last=performance.now();paint(last)
  window.scrollTo(0,0)
+ if(mode==='edit')showIncident()
  requestAnimationFrame(frame)
 }
 function frame(now){
@@ -428,7 +462,7 @@ load((n,total)=>{if(!$('retry'))$('notice').textContent='読み込み中　'+n+'
  $('sides').querySelectorAll('button').forEach((b,i)=>{if(i<2)b.onclick=()=>{selected=i;refresh()}});
  $('match').onclick=()=>{fs[selected]={...suit(part(active()[slot]).index),name:active().name};refit()};
  $('shuffle').onclick=()=>{for(const s of SLOTS)active()[s]=catalog[s][Math.floor(Math.random()*catalog[s].length)].id;refit()};
- $('preview').onclick=preview;
+ $('preview').onclick=()=>{unlock();travel('石切り場　／　必殺演習',preview)};
  $('testL').onclick=()=>test('left');$('testR').onclick=()=>test('right');$('battle').onclick=battle;
  $('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('speed').textContent=speed+'倍速'};
  field.width=innerWidth<600?770:990;field.height=field.width*640/1100;

@@ -25,4 +25,4 @@ for(const p of [...Object.values(catalog).flat(),...rareParts]){
  assert.deepEqual(stats(f,suit(1)),stats(copy.player,suit(1)))
  for(let seed=0;seed<15;seed++)assert(simulate(f,suit(1),seed).hp.every(Number.isInteger))
 }
-console.log('37 parts, weapon caps, old saves and HP passed')
+console.log('52 parts, weapon caps, old saves and HP passed')

@@ -1,34 +1,47 @@
-import {part,limit,level,gear,SLOTS,rareParts} from './parts.js'
-import {pool} from './pool.js'
-import {simulate} from './engine.js'
-export const grades=['C','B','A','S','SS','SSS'],targets=[5,10,15,20,50],rates=[0,1,3,5,10,15]
+import {catalog,part,limit,level,gear,SLOTS,rareParts} from './parts.js'
+export const grades=['C','B','A','S','SS','SSS'],targets=[5,10,15,20,50],rates=grades.map(()=>5)
 export const trial=g=>g.level===g.rank&&g.points===targets[g.rank]-1
 const build=code=>({...Object.fromEntries(SLOTS.map((s,i)=>[s,s+code[i]])),preferred:+code[5]})
-const bosses=['144401','302010','223440','041230','003220']
 function best(f){
  const hits=[0,1,2].map(d=>[gear(f,f.left),gear(f,f.right)].reduce((n,p)=>n+(p.range.includes(d)?p.atk:0),0))
  return hits.indexOf(Math.max(...hits))
 }
+// All ranks share the same equipment roll. Only the underlying stats vary.
+const ranks=[[-21,-4,-1,-2],[-7,-1,0,-1],[11,2,2,0],[29,5,4,1],[50,9,6,2],[68,13,8,3]]
 export function rival(g,random=Math.random){
- const r=g.level
- if(trial(g))return build(bosses[r])
  const pick=a=>a[Math.floor(random()*a.length)]
- const rare=SLOTS.filter(()=>random()*100<rates[r])
- function draw(){
-  const f=build(pick(pool[r]))
-  for(const s of rare)f[s]=pick(rareParts.filter(p=>p.slot===s)).id
-  f.preferred=best(f)
-  return f
+ const f={},suit=random()<.30?pick(catalog.head).index:null
+ for(const slot of SLOTS){
+  const rare=rareParts.filter(p=>p.slot===slot)
+  f[slot]=(random()*100<rates[g.level]?pick(rare):suit===null?pick(catalog[slot]):catalog[slot][suit]).id
  }
- if(g.losses<2||r!==g.rank)return draw()
- let top=-1,enemy
- for(let j=0;j<5;j++){
-  const f=draw()
-  let wins=0
-  for(let i=0;i<6;i++)wins+=simulate(g.player,f,Math.floor(random()*2**32)).winner===0
-  if(wins>top){top=wins;enemy=f}
+ f.preferred=best(f)
+ const [hp,attack,def,move]=ranks[g.level],boss=trial(g)
+ f.base={hp:hp+(boss?9:0),attack:attack+(boss?1:0),def,move}
+ return f
+}
+export function incident(g,promoted,random=Math.random){
+ const battles=g.wins+g.defeats+g.draws
+ if(!promoted&&(!battles||battles%15))return
+ const f=g.player,base=f.base??={},pick=a=>a[Math.floor(random()*a.length)]
+ const possible=SLOTS.map(s=>f[s]).filter(id=>level(f,id)<limit(id))
+ const choice=pick(['謎の科学者登場','魔改造の夜','鋼鉄の心臓','地下訓練場'])
+ const reward={title:choice,battles,reason:promoted?'昇格記念':battles+'戦突破'}
+ if(choice==='謎の科学者登場'){
+  const id=pick(possible),n=level(f,id)
+  f.levels[id]=n+1
+  reward.story='「こいつの本当の力を見せてやろう」白衣の男が装備に手を加えた。'
+  reward.gain=part(id).name+'　Lv.'+n+' → Lv.'+(n+1)
+ }else{
+  const [story,delta,description]={
+   '魔改造の夜':['雷鳴が響く深夜、眠っていた筋繊維が覚醒した。',{attack:1,def:1},'基礎攻撃 ＋1　基礎防御 ＋1'],
+   '鋼鉄の心臓':['地下格納庫で発見した予備動力炉を胸に埋め込んだ。',{hp:8},'基礎HP ＋8'],
+   '地下訓練場':['降り注ぐ鉄球をかわし、重い扉を打ち破った。',{move:1,attack:1},'基礎移動 ＋1　基礎攻撃 ＋1']
+  }[choice]
+  for(const [k,v] of Object.entries(delta))base[k]=(base[k]||0)+v
+  reward.story=story;reward.gain=description
  }
- return enemy
+ g.incident=reward
 }
 export const fresh=()=>({player:{...build('033040'),levels:{}},rank:0,level:0,points:0,losses:0,stock:{},wins:0,defeats:0,draws:0,pending:null,enemy:{}})
 export function opponent(g){return g.enemy[g.level]??=rival(g)}
@@ -43,6 +56,7 @@ export function settle(g,winner){
   if(won)g.points++
   if(promoted){g.level=++g.rank;g.points=0}
  }
+ incident(g,promoted)
  if(won)g.pending={enemy,promoted}
 }
 export function owned(g,id){
@@ -76,6 +90,7 @@ const valid=f=>f&&SLOTS.every(s=>part(f[s])?.slot===s)&&[0,1,2].includes(f.prefe
 export function restore(g){
  if(!valid(g?.player)||!Number.isInteger(g.rank)||!grades[g.rank]||!grades[g.level]||g.level>g.rank||
  !g.stock||!g.enemy||!Object.values(g.enemy).every(valid)||g.pending&&!valid(g.pending.enemy))return fresh()
+ for(const [r,enemy] of Object.entries(g.enemy))if(!enemy.base)delete g.enemy[r]
  // Convert old spare counts only once, including the equipped copy.
  if(!g.player.levels){
   g.player.levels={}

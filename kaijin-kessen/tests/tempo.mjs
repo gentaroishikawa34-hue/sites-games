@@ -2,9 +2,7 @@ import assert from 'node:assert/strict'
 import {connectSteps,stepPhase,stepCut} from '../source/choreography.js'
 import {simulate,damageFor} from '../source/engine.js'
 import {suit,part} from '../source/parts.js'
-globalThis.matchMedia=()=>({matches:false});const {versusMS,countAt}=await import("../source/opening.js")
-assert.equal(countAt(versusMS-1),null)
-assert.equal(countAt(versusMS),3)
+globalThis.matchMedia=()=>({matches:false})
 const totals={attack:0,critical:0,finisher:0,links:0}
 for(let seed=0;seed<1200;seed++){
  const fs=[suit(2),suit(1)]

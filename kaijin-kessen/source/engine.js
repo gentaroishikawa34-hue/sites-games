@@ -2,7 +2,7 @@ import {positionEvents} from './positions.js';
 import {SLOTS,gear,DIST} from './parts.js';
 export const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
-function effects(f,opponent){const out={};for(const s of SLOTS){let e=gear(f,f[s]).effect;if(s==='head'&&e.copy)e=opponent&&!gear(opponent,opponent.head).effect.copy?gear(opponent,opponent.head).effect:{};for(const[k,v]of Object.entries(e)){if(['right','left'].includes(s))continue;out[k]=typeof v==='number'?(out[k]||0)+v:v;}}return out;}
+function effects(f,opponent){const out={...f.base};for(const s of SLOTS){let e=gear(f,f[s]).effect;if(s==='head'&&e.copy)e=opponent&&!gear(opponent,opponent.head).effect.copy?gear(opponent,opponent.head).effect:{};for(const[k,v]of Object.entries(e)){if(['right','left'].includes(s))continue;out[k]=typeof v==='number'?(out[k]||0)+v:v;}}return out;}
 export function stats(f,opponent){const e=effects(f,opponent),body=gear(f,f.body),leg=gear(f,f.leg);let base=SLOTS.reduce((v,s)=>v+gear(f,f[s]).cost,0);return {maxHP:Math.max(30,Math.round(100+body.hp+(e.hp||0))),cost:Math.max(0,Math.round(base-Math.floor(base*(e.costRatio||0))-(e.costCut||0)+(e.extraCost||0))),baseCost:base,def:Math.max(0,body.def+(e.def||0)),move:Math.max(0,leg.move+(e.move||0)),e};}
 // Apply the multiplier once, after the original hit calculation.
 export function damageFor(raw,ultimate=false){

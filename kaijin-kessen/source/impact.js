@@ -256,14 +256,14 @@ export async function voiceCue(kind,actor=0){
 
 // Short, weapon-specific attack lead-ins. The existing hit cue lands on contact.
 const tones={
- right:[[90,810,'sawtooth'],[240,36,'triangle'],[280,1540,'sine'],[960,154,'sawtooth'],[54,285,'square']],
- left:[[720,92,'triangle'],[1350,360,'sine'],[220,1070,'triangle'],[390,820,'sine'],[95,46,'square']]
+ right:[[90,810,'sawtooth'],[240,36,'triangle'],[280,1540,'sine'],[960,154,'sawtooth'],[54,285,'square'],[840,116,'triangle'],[220,1860,'sine'],[115,990,'sawtooth']],
+ left:[[720,92,'triangle'],[1350,360,'sine'],[220,1070,'triangle'],[390,820,'sine'],[95,46,'square'],[640,195,'sine'],[1430,290,'triangle'],[176,36,'square']]
 }
 export function playSpecial(p){
  if(!enabled||!audio||!master)return
  const [from,to,type]=tones[p.slot][p.index]
  const time=audio.currentTime
- const n=p.slot==='left'?[2,4,1,5,3][p.index]:[3,1,2,3,2][p.index]
+ const n=p.slot==='left'?[2,4,1,5,3,4,3,2][p.index]:[3,1,2,3,2,2,4,1][p.index]
  for(let j=0;j<n;j++){
   const osc=audio.createOscillator(),gain=audio.createGain()
   const start=time+j*.048,end=start+.41-j*.026

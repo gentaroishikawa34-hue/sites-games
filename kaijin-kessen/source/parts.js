@@ -1,5 +1,5 @@
 export const DIST=['近距離','中距離','遠距離'],SLOTS=['head','body','right','left','leg'],labels=['仮面','鎧','右手','左手','靴'];
-export const names=['朱殻ガニ','毒羽ミミズク','斬鉄カマキリ','夜霧コウモリ','雷鳴トラ'];
+export const names=['朱殻ガニ','毒羽ミミズク','斬鉄カマキリ','夜霧コウモリ','雷鳴トラ','蜘蛛男','蜂怪人','機械人間'];
 // Each slot has its own independent equipment catalogue, keyed by a stable ID.
 const mask=(note,effect)=>({note,effect,cost:1});
 const armor=(hp,def,cost)=>({hp,def,cost,note:'体力 +'+hp+'　防御 '+def});
@@ -12,10 +12,20 @@ const rows={
  left:[arm('大バサミ',22,[0,1],3,'pinch'),arm('猛禽爪',21,[0,1],2,'rake'),arm('大鎌',25,[0],2,'slice',{crit:.12}),arm('音波砲',20,[1,2],3,'gun'),arm('剛拳',24,[0,1],3,'punch')],
  leg:[boots(6,4,1,4),boots(9,1,4,1),boots(10,3,0,0),boots(9,0,5,2),boots(8,4,1,2)]
 };
+rows.head.push(mask('回避率 +5%・命中率 +3%',{evade:.05,accuracy:.03}),mask('会心率 +6%・移動 +1',{crit:.06,move:1}),mask('防御 +1・攻撃 +1',{def:1,attack:1}))
+rows.body.push(armor(23,4,2),armor(16,3,1),armor(38,7,5))
+rows.right.push(arm('双毒牙',22,[0,1],3,'pinch',{pierce:2}),arm('毒針槍',26,[0],2,'thrust',{crit:.07}),arm('熱線砲',21,[1,2],3,'gun',{pierce:2}))
+rows.left.push(arm('粘糸砲',18,[1,2],2,'gun',{corrode:1}),arm('蜂裂爪',21,[0,1],2,'rake'),arm('鉄杭拳',27,[0],3,'punch',{pierce:3}))
+rows.leg.push(boots(8,2,3,5),boots(11,4,4,0),boots(6,5,1,5))
+for(const p of [...rows.right.slice(5),...rows.left.slice(5)]){
+ if(p.effect.pierce)p.note+='　貫通 '+p.effect.pierce
+ if(p.effect.crit)p.note+='　会心率 +7%'
+ if(p.effect.corrode)p.note+='　防御低下 1'
+}
 export const catalog=Object.fromEntries(SLOTS.map((s,j)=>[s,rows[s].map((r,i)=>({name:names[i]+'の'+labels[j],effect:{},...r,id:s+i,slot:s,index:i}))]));
 const all=Object.fromEntries(Object.values(catalog).flat().map(p=>[p.id,p]));
 export const part=id=>all[id];
-export const suit=i=>({...Object.fromEntries(SLOTS.map(s=>[s,s+i])),preferred:[1,1,0,1,1][i]});
+export const suit=i=>({...Object.fromEntries(SLOTS.map(s=>[s,s+i])),preferred:[1,1,0,1,1,1,0,1][i]});
 export const rareParts=[]
 for(const [id,note,effect] of [
  ['head1','命中率 +10%・攻撃 +1',{accuracy:.10,attack:1}],
@@ -39,7 +49,7 @@ export function gear(f,id,lv=level(f,id)){
  const p={...base,effect:{}}
  for(const key of ['atk','hp','def','move','hold','escape','approach'])if(key in base)p[key]=scale(base[key])
  for(const [k,v] of Object.entries(base.effect))p.effect[k]=typeof v==='number'?scale(v):v
- const names={def:'防御',accuracy:'命中率',crit:'会心率',evade:'回避率',attack:'攻撃',regen:'毎行動回復',hp:'体力',costCut:'維持費軽減',pierce:'貫通',drain:'吸収',corrode:'防御低下'}
+ const names={move:'移動',def:'防御',accuracy:'命中率',crit:'会心率',evade:'回避率',attack:'攻撃',regen:'毎行動回復',hp:'体力',costCut:'維持費軽減',pierce:'貫通',drain:'吸収',corrode:'防御低下'}
  const effects=Object.entries(p.effect).map(([k,v])=>names[k]+' '+(['accuracy','crit','evade','drain'].includes(k)?+(100*v).toFixed(2)+'%':v))
  const text=p.atk?'攻撃 '+p.atk+'　'+p.range.map(i=>DIST[i][0]).join('・')+'距離':p.slot==='body'?'体力 +'+p.hp+'　防御 '+p.def:p.slot==='leg'?'移動 '+p.move+'　接近 '+p.approach+'　離脱 '+p.escape:''
  p.note=[text,...effects].filter(Boolean).join('　')

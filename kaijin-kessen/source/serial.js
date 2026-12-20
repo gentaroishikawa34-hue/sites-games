@@ -183,7 +183,7 @@ export function labFX(g,atlas,t,side){
 }
 export function eye(g,index,w,h,t){
  if(t<.28||t>1)return
- const points=[[.79,.33],[.54,.51],[.51,.43],[.55,.58],[.6,.37]]
+ const points=[[.79,.33],[.54,.51],[.51,.43],[.55,.58],[.6,.37],[.71,.43],[.45,.47],[.65,.51]]
  const [x,y]=points[index]
  g.save();g.translate(w*(x-.5),h*(y-1)+6)
  g.globalAlpha=Math.sin(Math.PI*(t-.28)/.72);g.globalCompositeOperation='lighter'

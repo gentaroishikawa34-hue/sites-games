@@ -5,10 +5,10 @@ import {cutin} from './cutin.js';
 import {paintHit} from './impact.js';
 import {detonate} from './blast.js';
 import {part} from './parts.js';
-export const sheets={hideout:'assets/hideout.webp',quarry:'assets/quarry.webp',gear:'assets/gear.webp',suit:'assets/suit.webp',base:'assets/base.webp',right:'assets/right.webp'};
+export const sheets={trio:"assets/trio.webp",hideout:'assets/hideout.webp',quarry:'assets/quarry.webp',gear:'assets/gear.webp',suit:'assets/suit.webp',base:'assets/base.webp',right:'assets/right.webp'};
 const images={};
 const blast=new Image();blast.onload=()=>{images.blast=blast};blast.src=window.embedded?.['assets/blast.webp']||'assets/blast.webp';
-const cuffs=[[90,24,83],[85,23,80],[106,22,84],[95,22,84],[89,24,86]];
+const cuffs=[[90,24,83],[85,23,80],[106,22,84],[95,22,84],[89,24,86],[82,34,79],[84,33,77],[96,34,76]];
 const atlas={
  head:['suit',[22,34,416,294],[482,7,279,326],[808,35,360,296],[1228,3,314,330],[1602,47,352,284]],
  body:['suit',[12,410,378,346],[405,404,377,352],[790,404,375,352],[1172,407,407,349],[1586,408,384,349]],
@@ -52,11 +52,22 @@ export async function load(progress){
  }))
 }
 const cache={};
+const extra={
+ head:[[14,19,316,310],[362,29,315,304],[709,8,278,327]],
+ body:[[8,352,322,339],[346,353,324,340],[685,351,322,339]],
+ right:[[5,735,323,169],[337,750,339,141],[679,730,336,165]],
+ left:[[4,971,333,169],[348,959,306,184],[677,966,333,181]],
+ leg:[[42,1199,276,319],[378,1199,265,319],[705,1198,291,313]]
+}
+sockets.push([-63,-102,56,-109],[-62,-105,58,-110],[-61,-100,57,-106])
+sizes.head.push([148,139,13],[156,151,11],[129,148,10])
+sizes.right.push([155,.50],[178,.52],[156,.57])
+sizes.left.push([152,.48],[132,.53],[134,.50])
 function sprite(s,i){
  const key=s+i;
  if(cache[key])return cache[key];
- const [x,y,w,h]=atlas[s][i+1],c=document.createElement('canvas');c.width=w;c.height=h;
- const g=c.getContext('2d');g.drawImage(images[atlas[s][0]],x,y,w,h,0,0,w,h);
+ const [x,y,w,h]=i>=5?extra[s][i-5]:atlas[s][i+1],c=document.createElement('canvas');c.width=w;c.height=h;
+ const g=c.getContext('2d');g.drawImage(images[i>=5?'trio':atlas[s][0]],x,y,w,h,0,0,w,h);
  // Suppress low-alpha matte noise around the cutouts.
  const px=g.getImageData(0,0,w,h),d=px.data;
  for(let j=3;j<d.length;j+=4) d[j]=Math.min(255,Math.max(0,(d[j]-35)*1.22));
@@ -118,6 +129,7 @@ export function draw(canvas,fs,e,t,now,previous,loser,impact,solo=null,lab=false
  if(e?.kind==='arrival'&&(i>actor||i===actor&&t<.25))return
  const defeated=e?.kind==='ko'&&e.hp[i]===0;
  if(defeated&&blastTime(t)>=.18)return;
+ const triumph=loser===1-i?1:e?.kind==='ko'&&e.hp[i]>0?ease(t,.68,.86):0;
  const stagger=defeated?retreat(t):0;
  const fall=defeated?.21*ease(blastTime(t),0,.18):0;
  const a=own?reach:0,p=own?prep:0,h=own?0:hit,d=own?0:dodge;
@@ -130,7 +142,7 @@ export function draw(canvas,fs,e,t,now,previous,loser,impact,solo=null,lab=false
  const stride=move*weight,base=550-dir*(gap/2+85*stagger);
  const x=base+dir*(stride-20*p-32*h-21*d-11*gunKick);
  const ground=582,hip=350+103*fall+13*p+7*weight+12*h+47*d+bob-14*step;
- const tilt=-.24*stagger+.33*fall+.12*weight-.13*p-(heavy?.34:.26)*h-.29*d-.08*gunKick;
+ const tilt=-.09*triumph-.24*stagger+.33*fall+.12*weight-.13*p-(heavy?.34:.26)*h-.29*d-.08*gunKick;
  const put=(s,j,x,y,w,h)=>g.drawImage(sprite(s,j),x,y,w,h);
  function link(index,ax,ay,bx,by,w,extra){
   g.save();g.translate(ax,ay);g.rotate(Math.atan2(ay-by,ax-bx)+Math.PI/2);
@@ -199,6 +211,12 @@ export function draw(canvas,fs,e,t,now,previous,loser,impact,solo=null,lab=false
   }else{
     ex-=front?(rear?62:0)*a:12*a;ey+=front?58*a:-10*a;
     angle+=front?1.43*a:.48*a;
+  }
+  if(triumph){
+   // The inner arm punches skyward while the outer hand braces at the hip.
+   ex=mix(ex,front?158:-125,triumph)
+   ey=mix(ey,front?-192:-61,triumph)
+   angle=mix(angle,front?-.93:1.43,triumph)
   }
   if(defeated){
    ex=mix(ex,front?148:-151,stagger);ey=mix(ey,-144,stagger)

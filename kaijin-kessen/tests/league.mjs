@@ -10,7 +10,7 @@ for(let rank=0;rank<5;rank++){
   assert.equal(trial(g),k===targets[rank])
   const old=JSON.stringify(g.player)
   opponent(g);settle(g,1)
-  assert.equal(JSON.stringify(g.player),old)
+  if(!g.incident)assert.equal(JSON.stringify(g.player),old);g.incident=null
   assert.equal(g.points,k-1)
   const enemy=opponent(g)
   settle(g,0)
@@ -40,5 +40,5 @@ for(let i=0;i<6;i++){
  if(i<5){g.points=targets[i]-1;for(let j=0;j<500;j++)rival(g,rand);g.points=0}
 }
 assert(rareParts.every(p=>seen.has(p.id)))
-assert.equal(seen.size,37)
+assert.equal(seen.size,52)
 console.log('Rank, inventory and save checks passed')
