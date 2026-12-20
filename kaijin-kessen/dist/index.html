@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>怪人決戦</title><link rel="stylesheet" href="type.css"><link rel="stylesheet" href="style.css"></head>
+<body class="atTitle">
+<section id="titleCard" aria-label="怪人決戦 タイトル">
+<div class="poster">
+<canvas width="1800" height="1275" id="poster" aria-hidden="true"></canvas>
+<div class="strap">特撮改造バトル</div>
+<div class="brand"><h1>怪人<span>決戦</span></h1><div>KAIJIN KESSEN</div></div>
+</div>
+<div class="entry"><button id="enter" disabled>読み込み中…</button>
+<button id="newGame" hidden>はじめから</button><div id="saved"></div><button id="titleMusic">▶ タイトル曲を再生</button></div>
+</section>
+<dialog id="training" aria-labelledby="stepTitle">
+<div class="directive"><b id="stepNo"></b><button id="cancelGuide">タイトルへ</button></div>
+<h2 tabindex="-1" id="stepTitle"></h2>
+<canvas id="specimen" width="660" height="384" aria-label="初期装備の怪人"></canvas>
+<div id="lessons">
+<section><p>秘密基地へようこそ。まずは、決戦に送り出す怪人の名前を決めよう。</p>
+<label for="newAlias">怪人名　<span>12文字まで</span></label><input id="newAlias" maxlength="12" placeholder="朱殻ガニ" autocomplete="off" enterkeyhint="done">
+<p>空欄なら仮面の名前を使います。あとから何度でも変更できます。</p></section>
+<section><p>初期装備は固定です。部位をタップして性能を調べよう。</p><div id="study"></div>
+<strong id="partSpec"></strong><p id="partRole"></p><p>勝つと敵のパーツを１つ獲得。改造画面で部位を選び、手持ちのパーツをタップして交換します。</p>
+<p>同じパーツを重ねると基本性能が毎回15％分アップ。武器はLv.5まで強化できます。</p></section>
+<section><p>戦闘は自動で進みます。怪人が移動で狙う間合いを選ぼう。武器の射程に入ると攻撃できます。</p>
+<div id="aim"><button>近距離</button><button>中距離</button><button>遠距離</button></div>
+<strong id="coverage"></strong><p>パーツを交換すると、装備に合わせて得意距離が自動で選び直されます。手動でも変更できます。</p></section>
+<section><p>HPが半分以下になると、攻撃が命中するたびに10％の確率で必殺技が発動。威力は通常の約３倍！</p>
+<label for="newSpecial">必殺技名　<span>12文字まで</span></label><input id="newSpecial" maxlength="12" placeholder="例　地獄の大バサミ" autocomplete="off" enterkeyhint="done">
+<p>名前は左右共通で１つ。空欄なら武器名を使います。改造画面で右手か左手を選び「演出確認」で試せます。</p></section>
+<section><dl><dt>怪人名</dt><dd id="summaryName"></dd><dt>得意距離</dt><dd id="summaryRange"></dd><dt>必殺技</dt><dd id="summaryMove"></dd></dl>
+<p>C級から出撃！ 改造画面で左右の攻撃を試してから「決戦開始」を押そう。５勝目のボスを倒すとB級に昇格します。</p>
+<p id="resetWarn" hidden>上書きすると、これまでのランク・戦績・所持パーツ・未受取の戦利品・名前の設定がリセットされます。元には戻せません。</p></section>
+</div>
+<div class="guideNav"><button id="backGuide">戻る</button><button id="skipGuide">説明をスキップ</button><button id="nextGuide">次へ ▶</button></div>
+</dialog>
+<main hidden>
+<header><h1><button id="home" aria-label="タイトルに戻る">怪人<span>決戦</span></button></h1><div>特撮改造バトル<small>KAIJIN KESSEN</small></div><button id="music">BGM ON</button><button id="sound">効果音 ON</button><button id="help">遊び方</button></header>
+<section id="screen">
+<div class="scores"><div id="p0"></div><em>対</em><div id="p1"></div></div>
+<div class="arena"><canvas id="field" width="1320" height="768" aria-label="採石場で左右に向き合う怪人"></canvas><div id="notice"><span>読み込み中…</span><noscript>ブラウザで開き、JavaScriptを有効にしてください。</noscript></div></div>
+<div id="ticker"><b id="take">改造</b><span id="log" role="status">装備を選んでください</span><button id="speed" hidden>1倍速</button></div>
+</section>
+<section id="controls" inert>
+<nav id="modes"><button id="ranked">ランク戦</button><button id="free">自由対戦</button><button id="book">戦績・図鑑</button></nav>
+<div id="league">
+<div class="standing"><strong id="grade"></strong><span id="goal"></span><select aria-label="対戦級" id="level"></select></div>
+<progress id="gauge" max="5" value="0"></progress>
+<div id="mission"></div></div>
+<nav id="sides"><button>左の怪人</button><button>右の怪人</button><button id="shuffle">おまかせ</button></nav>
+<div class="finishing"><label for="alias">怪人名</label><input id="alias" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="仮面の名前を使う"></div>
+<div id="slots"></div><div id="options"></div>
+<div id="info"></div>
+<div class="finishing"><label for="special">必殺技名</label><input id="special" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="空欄なら武器名"><button id="preview">演出確認</button></div>
+<div class="preference"><span>得意距離</span><div id="range"></div><button id="match">一式装備</button></div>
+</section>
+<section id="loot" hidden><h2 id="victory"></h2><div id="prizes"></div><div id="details"></div><div class="actions"><button id="skip">見送る</button><button id="claim">獲得する</button></div></section>
+<footer inert><button id="testR">右手で攻撃</button><button id="testL">左手で攻撃</button><button id="battle">決戦開始</button></footer>
+<dialog id="records"><h2>戦績・図鑑</h2><p id="stats"></p><div id="list"></div><form method="dialog"><button>閉じる</button></form></dialog>
+<dialog id="helpbox"><h2>遊び方</h2>
+<p>改造中は選択した怪人だけを表示します。怪人名は12文字まで自由に変更でき、空欄で仮面の名前に戻ります。戦闘では左があなたの怪人です。初期装備は固定。まずは「決戦開始」でC級の相手と戦いましょう。勝つと敵の装備を1つ獲得できます。敗北しても装備や勝ち星は失いません。</p>
+<p>改造では部位を選んで手持ちの装備をタップ。同じパーツを獲得するとLv.が1上がり、基本性能が毎回15％分上がります。武器はLv.5（＋60％）まで。維持費と射程は変わりません。外した装備のレベルも残ります。右手と左手はそれぞれ専用です。</p>
+<p>現在の級で5・10・15・20・50勝すると順にB・A・S・SS・SSS級へ昇格。最後の1勝はボス戦です。下位級では戦利品だけを集められます。★は特別仕様のレア装備です。進行はこのブラウザに自動保存されます。</p>
+<h3>自由対戦</h3><p>左か右の怪人を選び、仮面・鎧・右手・左手・靴を交換します。左右の手は怪人本人から見た向きです。</p><p>「一式装備」で、今選んでいるパーツと同系統の装備を一度に着せられます。</p><p>左右の攻撃ボタンで動きを試せます。試し打ちの数字は通常命中時のダメージです。体力は減りません。</p><p>必殺技名は12文字まで。自由対戦では左右共通です。空欄なら攻撃した武器の名前を表示します。「右手」か「左手」を選んで「演出確認」を押すと、その武器の必殺技をカットインから命中まで試せます。ほかの部位を選択中は右手を使います。HPが半分以下のとき、命中した攻撃ごとに10％の確率で必殺技が発動し、通常攻撃の約3倍のダメージを与えます。</p><p>自由対戦はランクと戦績に影響しません。</p><h3>戦闘ルール</h3><p>「決戦開始」で自動対戦。得意距離への移動を試み、射程に入った手で順番に攻撃します。行動後は維持費の分だけ体力が減り、先に体力が尽きた方が敗北します。</p><form method="dialog"><button>閉じる</button></form></dialog>
+</main><script>
+function bootError(){
+const enter=document.getElementById('enter')
+enter.disabled=false;enter.textContent='再読み込み';enter.onclick=()=>location.reload()
+
+const message=document.getElementById('notice');
+message.innerHTML='<span>起動できませんでした</span><button id="retry">再読み込み</button>';
+document.getElementById('retry').onclick=()=>location.reload()
+}
+window.slowTimer=setTimeout(bootError,25000);
+</script><script src="game.js" onerror="bootError()"></script></body></html>

@@ -330,5 +330,63 @@
     "sha256": "c0073de0273d1c9ba0c13a373ac57f115fc4400be2b59831208bd0186b7bcfd7",
     "git_sha": "a6a8a2230168d1f3d3c2e443e6b9b5379c99cb7e",
     "adjusted_files": []
+  },
+  {
+    "slug": "kaijin-kessen",
+    "archive": "kaijin-kessen-public.zip",
+    "bytes": 7825691,
+    "sha256": "5b372494ce79e55a378d5d7961848b1ba4e3264df2c61b4c80023a325b072239",
+    "git_sha": "a601eff3be0ecdb35deb898a5f5992f5aa28fc93",
+    "adjusted_files": [],
+    "parts": [
+      {
+        "name": "kaijin-kessen-public.zip.part1",
+        "git_sha": "744c77e71975c73f2f32bc32223d0dd55da9466f"
+      },
+      {
+        "name": "kaijin-kessen-public.zip.part2",
+        "git_sha": "6d1b25e0a72b0dea6bd910341843edd7c2bb1eea"
+      },
+      {
+        "name": "kaijin-kessen-public.zip.part3",
+        "git_sha": "3450288197d4eed60333fe3142ee394676881006"
+      },
+      {
+        "name": "kaijin-kessen-public.zip.part4",
+        "git_sha": "4242b5ba07e3b834a7a4861edf5b534df6bcc17b"
+      },
+      {
+        "name": "kaijin-kessen-public.zip.part5",
+        "git_sha": "143106476a09c1a75d70c32f132e7e77421e9073"
+      },
+      {
+        "name": "kaijin-kessen-public.zip.part6",
+        "git_sha": "2936799e635c6bd1dddd7eb2bca67c8d07d6aab0"
+      },
+      {
+        "name": "kaijin-kessen-public.zip.part7",
+        "git_sha": "38e4d7cf9337fdf43c59a23dea157e63da346b53"
+      },
+      {
+        "name": "kaijin-kessen-public.zip.part8",
+        "git_sha": "84e560cb2a060e0fe0d8f2253708d12795af5885"
+      },
+      {
+        "name": "kaijin-kessen-public.zip.part9",
+        "git_sha": "aa14b1b68b7f6d8e3fb70652e8ee31632f344293"
+      },
+      {
+        "name": "kaijin-kessen-public.zip.part10",
+        "git_sha": "cce971284447ef09bb5301ae4483bb11c8dd4c87"
+      },
+      {
+        "name": "kaijin-kessen-public.zip.part11",
+        "git_sha": "86ef6e6e205d83dca5a36ee1618ed29a070cb745"
+      },
+      {
+        "name": "kaijin-kessen-public.zip.part12",
+        "git_sha": "ffb727e366ee8ab5109f50dc0c57f3316f6dd2ab"
+      }
+    ]
   }
 ]
