@@ -1,0 +1,7 @@
+CC0 1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Freesound recordings, edited in duration, levels, filtering and encoding.
+horn — 05 Horn.wav, 15HPanska_Ruttner_Jan https://freesound.org/people/15HPanska_Ruttner_Jan/sounds/461679/
+idle — car_idle_loop.wav, AndrewAlexander https://freesound.org/people/AndrewAlexander/sounds/369053/
+diesel — engine big truck diesel combine steady or idle.flac, kyles https://freesound.org/people/kyles/sounds/637514/
+motor — Engine Rev, microman502 https://freesound.org/people/microman502/sounds/818293/
+rev — Muscle Car Revving, FlaxGod https://freesound.org/people/FlaxGod/sounds/653226/

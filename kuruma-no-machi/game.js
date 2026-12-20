@@ -7,12 +7,12 @@ const $=s=>document.querySelector(s),canvas=$('canvas'),menu=$('dialog'),title=$
 const scene=new T.Scene(),camera=new T.OrthographicCamera(),gl=canvas.getContext("webgl2",{antialias:true}),r=gl?new T.WebGLRenderer({canvas,context:gl}):fallback(canvas)
 const pi=Math.PI,rand=Math.random,pick=a=>a[Math.floor(rand()*a.length)],limit=x=>Math.max(0,Math.min(1,x)),V=T.Vector3
 scene.background=new T.Color(0xb5e4ff)
-let quality=Math.min(devicePixelRatio,1.65)
+let dirty=true,quality=Math.min(devicePixelRatio,1.65)
 function resize(){let a=innerWidth/innerHeight,h=Math.max(23,29/Math.max(.87,a)),w=h*a
 Object.assign(camera,{left:-w/2,right:w/2,top:h/2,bottom:-h/2,near:.1,far:180})
 camera.position.set(18,38,50);camera.lookAt(0,0,-6.15);camera.updateProjectionMatrix();camera.updateMatrixWorld()
-r.setPixelRatio(quality);r.setSize(innerWidth,innerHeight,false)}
-onresize=resize;resize()
+if(gl)r.setDrawingBufferSize(innerWidth,innerHeight,quality);else r.setSize(innerWidth,innerHeight,false);dirty=false}
+onresize=()=>{dirty=true};resize()
 scene.add(new T.HemisphereLight(0xfffaff,0xd3dcff,1.72))
 let sun=new T.DirectionalLight(0xffefd5,2.12);sun.position.set(-12,24,11);scene.add(sun);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,far:80});sun.shadow.normalBias=.035
 const white=0xfffcf0,black=0x192332,steel=0x91a4b4,glass=0x224462,red=0xed2525,gold=0xffbe12,blue=0x167de2,green=0x54bc43
@@ -103,7 +103,7 @@ merge(wheel);wheels.push({steering,wheel,front:j>0})}
 merge(tool);merge(body)
 if(models[names[t]])loader.load(models[names[t]],g=>{body.visible=false;wheels.forEach(a=>a.steering.visible=false);root.add(g.scene);root.userData.glb=g.scene})
 return {root,body,tool,wheels,lamp,stop,blink,beacon,L,t}}
-let time=0,playing=false,closed=false,next=[2,2,3,4],convoy=-1
+let time=0,playing=false,closed=false,next=[1,5,9,13],convoy=-1
 // distance s measured from start of arc. heading angles clockwise in XZ.
 function spawn(k,t,s,turn=pick([-1,0,0,0,1])){
 let a=pool[t].pop()||make(t);a.root.visible=true
@@ -115,14 +115,14 @@ function pose(a){
 let {k,s,turn,len,radius}=a,h=k*pi/2,u=Math.max(0,Math.min(len,s)),d=turn*u/radius
 let x=-4+Math.min(s,0)+(turn?radius*Math.sin(u/radius):u)+Math.max(0,s-len)*Math.cos(d),z=-1.77+turn*radius*(1-Math.cos(d))+Math.max(0,s-len)*Math.sin(d)
 a.root.position.set(x*Math.cos(h)-z*Math.sin(h),0,z*Math.cos(h)+x*Math.sin(h));a.root.rotation.y=-h-d}
-spawn(0,4,3,0);cars[0].pass=true;spawn(0,6,-5,0);spawn(1,5,-4.05,0);spawn(2,7,-4,0);spawn(2,10,-10,1);spawn(3,3,-3.64,0);spawn(3,0,-9,0);spawn(2,2,13,0)
+spawn(0,4,3,0);cars[0].pass=true;spawn(0,6,-5,0);spawn(1,5,-4.05,0);spawn(2,7,-4,0);spawn(3,3,-3.64,0);
 function signal(k){let t=(time+9*(k%2))%18;return t<6.5?0:t<7.6?1:2}
 function traffic(dt){
 for(let l of lights)l.m.color.setHex(l.n==signal(l.axis)?[0x00ff96,0xffce01,0xff2412][l.n]:0x39434a)
-for(let k=0;k<4;k++)if(time>next[k]&&!cars.some(a=>a.k==k&&a.s< -25)){
+for(let k=0;k<4;k++)if(time>next[k]&&cars.filter(a=>a.k===k&&a.s<0).length<3&&!cars.some(a=>a.k==k&&a.s< -25)){
 let t=convoy==k?4:pick([0,0,0,1,1,2,3,4,5,6,7,8,9,10,11,12,13,rand()<.2?14:0])
 convoy=convoy==k?-1:t==4&&rand()<.34?k:convoy
-spawn(k,t,-34);next[k]=time+(convoy==k?2.6:8+rand()*12)}
+spawn(k,t,-34);next[k]=time+(convoy==k?2.6:11+rand()*13)}
 for(let a of [...cars]){
 let {s,k,out,L,len,t,turn}=a,e=s-len,half=L/2,gap=90,near=s<0,stopLine=-1.55-half
 let hold=p=>{if(p>=s-.001)gap=Math.min(gap,p-s)}
@@ -131,9 +131,9 @@ if(k==b.k&&b.s>s&&near&&b.s<b.len+1)gap=Math.min(gap,b.s-half-b.L/2-.84-s)
 if(out==b.out&&b.s>=b.len&&b.s-b.len>e)hold(len+b.s-b.len-half-b.L/2-.92)
 }
 if(!a.pass&&near){
-let busy=cars.some(b=>b!=a&&b.pass&&b.s<b.len+b.L/2+.28&&!(b.turn==0&&!turn&&b.k==(k+2)%4))
+let busy=cars.some(b=>b!=a&&b.pass&&b.s<b.len+b.L/2+.28&&!(b.turn<=0&&turn<=0&&b.k==(k+2)%4))
 if(s>=stopLine-.4)a.waiting+=dt
-let yieldTo=cars.some(b=>b.k==(k+2)%4&&b.s<0&&b.s>=-1.95-b.L/2&&b.work<=time&&!b.pass&&!(b.out==3&&closed)&&b.waiting+12*b.priority>a.waiting+12*a.priority+.1)
+let yieldTo=cars.some(b=>(turn>0||b.turn>0)&&b.k==(k+2)%4&&b.s<0&&b.s>=-1.95-b.L/2&&b.work<=time&&!b.pass&&!(b.out==3&&closed)&&b.waiting+12*b.priority>a.waiting+12*a.priority+.1)
 if(signal(k)||busy||yieldTo||(out==3&&closed)||cars.some(b=>b.out==out&&b.s>=b.len&&b.s-b.len<L+b.L/2+1))hold(stopLine)
 else if(s>=stopLine-.32&&gap>.2&&a.work<=time)a.pass=true
 if(!a.pass)hold(stopLine);if(k==1&&s< -9){let line=-12.85-half
@@ -161,14 +161,75 @@ if(t==10)a.tool.rotation.x+=dt*(on?9:1)
 if(a.priority&&s>-9&&!a.called){effect(t,pan(a.root));a.called=true}
 }}
 let ac,master,noise,voices=[],lastTap=-1
+const samples={},running=new Map()
+let lastMix=-1
+async function loadClip(name){
+ try{
+  const res=await fetch('audio/'+name+'.mp3')
+  if(!res.ok)throw Error(res.status)
+  const buf=await ac.decodeAudioData(await res.arrayBuffer())
+  if(name==='idle'||name==='diesel'){
+   // Crossfade the tail into the start of the loop.
+   const data=buf.getChannelData(0),n=Math.floor(buf.sampleRate*.18)
+   for(let i=0;i<n;i++)data[buf.length-n+i]=data[buf.length-n+i]*(1-i/n)+data[i]*i/n
+  }
+  samples[name]=buf
+ }catch(e){console.warn('Audio fallback',name,e)}
+}
+function voice(name,loop=false){
+ let src=ac.createBufferSource(),gain=ac.createGain(),pos=ac.createStereoPanner()
+ src.buffer=samples[name];src.loop=loop
+ if(loop){src.loopStart=.18;src.loopEnd=src.buffer.duration}
+ gain.gain.value=0;src.connect(gain).connect(pos).connect(master)
+ src.onended=()=>{src.disconnect();gain.disconnect();pos.disconnect()}
+ return {src,gain,pos}
+}
+function engines(){
+ if(!ac||time-lastMix<.075)return
+ lastMix=time
+ const now=ac.currentTime,near=[]
+ for(let a of cars){
+  let q=a.root.position.clone();q.y=1;q.project(camera)
+  let strength=limit((1.2-Math.max(Math.abs(q.x),Math.abs(q.y)))*3)
+  if(strength>0)near.push({a,strength,x:q.x,score:strength*(.45+a.v/4)/(1+q.lengthSq())})
+ }
+ near.sort((a,b)=>b.score-a.score);near.length=Math.min(near.length,4)
+ for(let [a,v] of running)if(!near.some(n=>n.a===a)){
+  v.gain.gain.setTargetAtTime(0,now,.065);v.src.stop(now+.32);running.delete(a)
+ }
+ for(let {a,strength,x} of near){
+  let heavy=[4,6,8,9,10,11,13].includes(a.t),name=heavy?'diesel':'idle'
+  if(!samples[name])continue
+  let v=running.get(a)
+  if(!v){v=voice(name,true);v.src.start(now,.25+rand()*4);running.set(a,v)}
+  const speed=limit(a.v/a.speed),rising=limit((speed-(v.old??speed))*12)
+  v.old=speed
+  v.src.playbackRate.setTargetAtTime((a.t==12?1.45:heavy?.86:1)+.56*speed+.19*rising,now,.14)
+  v.gain.gain.setTargetAtTime(strength*(.085+.19*speed+.05*rising)*(heavy?.74:1),now,.11)
+  v.pos.pan.setTargetAtTime(Math.max(-1,Math.min(1,x)),now,.09)
+ }
+}
+function playClip(t,x,now){
+ const name=t===2?'rev':[10,12].includes(t)?'motor':[0,1,6,7,8,9,13,14].includes(t)?'horn':null
+ if(!name||!samples[name])return false
+ const rate=[1,1.21,1,1,1,1,.72,1.07,.65,.59,.69,1,1.3,.52,.88][t]
+ const duration=samples[name].duration/rate
+ if(voices.filter(end=>end>now).length>=5)return true
+ let v=voice(name)
+ v.pos.pan.value=x;v.src.playbackRate.value=rate
+ v.gain.gain.value=(name==='horn'?.64:.47)*(1-.25*Math.abs(x))
+ v.src.start(now);voices.push(now+duration)
+ return true
+}
+
 function audio(){
-if(!ac){ac=new AudioContext();master=ac.createGain();let comp=ac.createDynamicsCompressor();master.connect(comp).connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=rand()*2-1}
+if(!ac){ac=new AudioContext();for(let name of ["idle","diesel","rev","motor","horn"])loadClip(name);master=ac.createGain();let comp=ac.createDynamicsCompressor();master.connect(comp).connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=rand()*2-1}
 master.gain.value=+vol.value;ac.resume()}
 vol.oninput=()=>master.gain.setTargetAtTime(+vol.value,ac.currentTime,.04)
 function pan(o){return Math.max(-1,Math.min(1,o.position.clone().project(camera).x))}
 function effect(t,x=0){
 if(!ac||ac.state!='running')return
-let now=ac.currentTime;voices=voices.filter(v=>v>now);if(voices.length>8)return
+let now=ac.currentTime;voices=voices.filter(v=>v>now);if(voices.length>8||playClip(t,x,now))return
 let p=ac.createStereoPanner();p.pan.value=x;p.connect(master)
 function note(freq,d,v=.14,start=0,type='sine',cut=1400){
 let o=freq?ac.createOscillator():ac.createBufferSource(),g=ac.createGain(),filter=ac.createBiquadFilter(),at=start+now
@@ -204,11 +265,11 @@ if(!j)for(let i of sides)b(lamp,t==3?3.98:2.99,1.08,i*.68,.12,.29,.39)}
 merge(p);p.visible=false;trains.push({p,lamp,n,t,fx:0})}
 for(let i=0;i<5;i++)train(i)
 for(let i=0;i<8;i++){let q=ball(scene,0xe1e5ef,0,0,0,.56);q.visible=false;smoke.push(q)}
-let nextTrain=6,which=0,railcar,gate=0,warn=0,ring=0,road=0,track=0
+let nextTrain=35+rand()*15,which=0,railcar,gate=0,warn=0,ring=0,road=0,track=0
 function railway(dt){
 if(time>=nextTrain&&!railcar){
 let t=which==0?0:which==1?3:pick([0,1,1,2,2,3,3,0,4]);which++
-railcar=trains[t];railcar.whistle=false;railcar.p.position.set(-37,t==3?3.93:.24,t==3?high:rail);closed=t!=3;warn=time;nextTrain=time+21+rand()*23}
+railcar=trains[t];railcar.whistle=false;railcar.p.position.set(-37,t==3?3.93:.24,t==3?high:rail);closed=t!=3;warn=time;nextTrain=time+65+rand()*45}
 let clear=!cars.some(a=>Math.abs(a.root.position.z-rail)<2.1+a.L/2)
 gate=limit(gate+dt*(closed?(clear&&time-warn>1?.72:0):-1))
 for(let {arm,i} of bars)arm.rotation.z=-i*(1-gate)*1.49
@@ -219,7 +280,7 @@ let {p,n,t,fx,lamp}=railcar;p.visible=true;p.position.x+=dt*[8,10,7,14,7][t];lam
 if(t==4&&!railcar.whistle&&p.position.x>-15){effect(19,-.8);railcar.whistle=true}if(time>track){effect('track',pan(p));track=time+.19}
 if(t==4)smoke.forEach((q,i)=>{let u=(time*.63+i/8)%1;q.visible=true;q.position.set(p.position.x+1.6-6*u,3.3+3*u,rail);q.scale.setScalar(.4+u)})
 if(p.position.x>36+n*6.15){p.visible=false;closed=false;railcar=null;smoke.forEach(q=>q.visible=false)}}
-if(time>road){let a=pick(cars.filter(a=>a.v>1&&Math.abs(pan(a.root))<.97));if(a)effect('road',pan(a.root));road=time+.23}}
+if(!samples.idle&&time>road){let a=pick(cars.filter(a=>a.v>1&&Math.abs(pan(a.root))<.97));if(a)effect('road',pan(a.root));road=time+.23}}
 const halo=part(scene,new T.RingGeometry(.93,1,32),new T.MeshBasicMaterial({color:0xffeb62,transparent:true,depthTest:false}),0,0,0);halo.renderOrder=50;halo.visible=false
 let held,focus,hit=-1
 function tap(e){
@@ -235,7 +296,7 @@ hit=lastTap=time;choice.fx=time+2;halo.position.copy(point);halo.quaternion.copy
 effect(choice.p?15+choice.t:choice.t,point.project(camera).x)
 if(!choice.p&&[6,9,11].includes(choice.t))choice.pending=true}
 canvas.onpointerdown=tap;onpointerup=onpointercancel=()=>clearTimeout(held);oncontextmenu=e=>e.preventDefault()
-title.onclick=()=>{audio();playing=true;title.hidden=true;effect(0)}
+title.onclick=()=>{audio();playing=true;if(dirty)resize();r.render(scene,camera);title.hidden=true;effect(0)}
 $('#end').onclick=()=>{playing=false;title.hidden=false;menu.close();ac.suspend()}
 menu.onclose=()=>{if(playing)ac.resume()};$('#back').onclick=()=>menu.close()
 $('#full').hidden=!document.fullscreenEnabled;$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
@@ -244,8 +305,10 @@ let prev=0,count=0,elapsed=0
 function frame(ms){
 requestAnimationFrame(frame);let delta=(ms-prev)/1000;prev=ms
 if(!playing||document.hidden||menu.open)return
-let dt=Math.min(.1,delta);time+=dt;railway(dt);traffic(dt)
+if(delta<.25){elapsed+=delta;if(++count>=100){if(gl&&elapsed>2.8&&quality>.84){quality=Math.max(.82,quality*.8);dirty=true}elapsed=count=0}}
+if(dirty)resize()
+let dt=Math.min(.1,delta);time+=dt;railway(dt);traffic(dt);engines()
 let u=(time-hit)*2.6;halo.visible=u<1;halo.scale.setScalar(.45+1.55*u);halo.material.opacity=1-u
 r.render(scene,camera)
-elapsed+=delta;if(++count>=100){if(gl&&elapsed>2.8&&quality>.84){quality*=.8;resize()}elapsed=count=0}}
+}
 requestAnimationFrame(frame)
