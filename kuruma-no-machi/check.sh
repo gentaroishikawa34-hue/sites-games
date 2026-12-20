@@ -3,8 +3,8 @@ sed '/^const \$=/,/^const pi=/{ /^const pi=/!d; }; /^scene.background/,/^scene.a
 cat >>sim.mjs <<'JS'
 let bad=0,peak=0,tr=0,stuck=0
 for(let j=0;j<18000;j++){
-time+=.05;railway(.05);traffic(.05)
-if(j%50==0)pick(cars).pending=true
+time+=.05;railway(.05);traffic(.05);works.update();sky(.05)
+if(j%50==0&&cars.length)pick(cars).pending=true
 peak=Math.max(peak,cars.length);if(railcar?.p.visible&&gate<1&&railcar.t!=3)tr++
 for(let a of cars){
 if(a.v<.01)a.wait=(a.wait||0)+.05;else a.wait=0

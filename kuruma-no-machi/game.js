@@ -7,12 +7,23 @@ const $=s=>document.querySelector(s),canvas=$('canvas'),menu=$('dialog'),title=$
 const scene=new T.Scene(),camera=new T.OrthographicCamera(),gl=canvas.getContext("webgl2",{antialias:true}),r=gl?new T.WebGLRenderer({canvas,context:gl}):fallback(canvas)
 const pi=Math.PI,rand=Math.random,pick=a=>a[Math.floor(rand()*a.length)],limit=x=>Math.max(0,Math.min(1,x)),V=T.Vector3
 scene.background=new T.Color(0xb5e4ff)
-let dirty=true,quality=Math.min(devicePixelRatio,1.65)
-function resize(){let a=innerWidth/innerHeight,h=Math.max(23,29/Math.max(.87,a)),w=h*a
+let lost=false,viewW=0,viewH=0,dirty=true,quality=Math.min(devicePixelRatio,1.65)
+function resize(){
+let W=canvas.clientWidth,H=canvas.clientHeight
+if(W<2||H<2||lost)return false
+let a=W/H,h=Math.max(23,Math.min(42,29/Math.max(.67,a))),w=h*a
+viewW=W;viewH=H
 Object.assign(camera,{left:-w/2,right:w/2,top:h/2,bottom:-h/2,near:.1,far:180})
 camera.position.set(18,38,50);camera.lookAt(0,0,-6.15);camera.updateProjectionMatrix();camera.updateMatrixWorld()
-if(gl)r.setDrawingBufferSize(innerWidth,innerHeight,quality);else r.setSize(innerWidth,innerHeight,false);dirty=false}
-onresize=()=>{dirty=true};resize()
+if(gl)r.setDrawingBufferSize(W,H,Math.min(quality,Math.sqrt(3200000/(W*H))));else r.setSize(W,H,false)
+dirty=false;return true}
+function reflow(){dirty=true;clearTimeout(held)}
+addEventListener('resize',reflow);addEventListener('orientationchange',reflow)
+addEventListener('pageshow',reflow);window.visualViewport?.addEventListener('resize',reflow)
+if(window.ResizeObserver)new ResizeObserver(reflow).observe(canvas)
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true})
+canvas.addEventListener('webglcontextrestored',()=>{lost=false;reflow()})
+resize()
 scene.add(new T.HemisphereLight(0xfffaff,0xd3dcff,1.72))
 let sun=new T.DirectionalLight(0xffefd5,2.12);sun.position.set(-12,24,11);scene.add(sun);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,far:80});sun.shadow.normalBias=.035
 const white=0xfffcf0,black=0x192332,steel=0x91a4b4,glass=0x224462,red=0xed2525,gold=0xffbe12,blue=0x167de2,green=0x54bc43
@@ -49,8 +60,16 @@ for(let i=-2;i<=2;i++){b(glass,i,1.2,2.51,.91,2.15,.09);b(0x81bee1,i,1.75,2.57,.
 if(h>4)b(glass,i,4,2.51,.74,1.26,.07)}
 for(let j=0;j<13;j++)b(j%2?white:c,j*.46-2.76,2.64,2.86,.46,.17,1.04).rotation.x=.27
 b(white,1,h+.36,0,2,.55,1.45,.07);merge(p)}
-for(let i of sides){for(let j=0;j<5;j++){house(i*(10+j*7),-8,pick([blue,red,0x169a81]),j%2?5.4:3.2);house(i*(14+j*7),10,red,3.2);house(i*(7+j*6.5),-24,blue,4+rand()*6);tree(i*(6+j*6.9),-5.14)}
-if(i==1){tree(6,7);tree(-6,11);tree(10,5);tree(-12,5)}tree(i*5.3,-16)}
+for(let i of sides){for(let j=0;j<5;j++){house(i*(10+j*7),-8,pick([blue,red,0x169a81]),j%2?5.4:3.2);house(i*((i==1?16:14)+j*7),10,red,3.2);house(i*(7+j*6.5),-24,blue,4+rand()*6);tree(i*(6+j*6.9),-5.14)}
+if(i==1){tree(-6,11);tree(-12,5)}tree(i*5.3,-16)}
+// Continue the roadside planting into the portrait crop.
+for(let j=0;j<5;j++){
+ let z=15.8+j*4
+ B(0x86c552,12,.16,z,12,.06,4)
+ tree(6.8,z,.82)
+ tree(-6.8,z,.82)
+ if(j%2===0)tree(12,z+.3,1.13)
+}
 B(0x487b91,-9,2.61,5.25,3.7,.21,1.82,.1);for(let i of sides)cyl(town,steel,-9+i*1.5,1.36,5.92,.08,2.55)
 B(0xaf6634,-9,.67,5.51,3,.18,.7);B(0xaf6634,-9,1,5.85,3,.68,.14);cyl(town,blue,-6.62,1.27,4.58,.07,2.5);cyl(town,blue,-6.62,2.42,4.58,.43,.12).rotation.x=pi/2;B(white,-6.62,2.45,4.66,.52,.26,.04)
 const rail=-14.5,high=-18
@@ -65,10 +84,22 @@ for(let s of sides){for(let j=-3;j<=3;j++)B(j%2?gold:black,x+j*.15,3.48+j*s*.15,
 let m=new T.MeshBasicMaterial();bells.push(m);cyl(town,black,x+s*.28,2.54,z,.28,.32).rotation.x=pi/2;cyl(town,m,x+s*.28,2.54,z,.19,.35).rotation.x=pi/2}
 let arm=group(town,x,1.1,z);bars.push({arm,i});for(let j=0;j<14;j++)box(arm,j%2?black:gold,-i*(j+.5)*.27,0,0,.272,.12,.12);merge(arm)}
 merge(town);town.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial&&!bars.some(b=>b.arm===o.parent))o.fixed=true})
-const names='car kei sport police fire ambulance bus taxi truck dump mixer garbage bike trailer classic'.split(' '),lengths=[3.8,3.15,4,4,4.8,4.6,5.4,3.9,4.9,4.7,5,4.8,2.36,6,3.88],pool=names.map(()=>[]),cars=[],models=globalThis.KURUMA_MODELS||{},loader=new GLTFLoader()
+const names='car kei sport police fire ambulance bus taxi truck dump mixer garbage bike trailer classic formula crane icecream offroad'.split(' '),lengths=[3.8,3.15,4,4,4.8,4.6,5.4,3.9,4.9,4.7,5,4.8,2.36,6,3.88,4.45,4.95,4.28,4.1],pool=names.map(()=>[]),cars=[],models=globalThis.KURUMA_MODELS||{},loader=new GLTFLoader()
 function make(t){
-let root=group(scene),body=group(root),L=lengths[t],f=L/2,w=t==12?.65:L>4.5?1.98:1.76,c=[pick([blue,red,white,0x31baab]),pick([gold,0xff7277,0x61ceef]),0xff4624,white,red,white,white,gold,blue,gold,gold,0x41b788,red,0x2356ba,0x854141][t],b=(...a)=>box(body,...a),wheels=[],lamp=new T.MeshBasicMaterial(),stop=new T.MeshBasicMaterial(),blink=sides.map(()=>new T.MeshBasicMaterial()),beacon=new T.MeshBasicMaterial(),tool=group(body),large=[4,8,9,10,11,13].includes(t),van=t==5||t==6
+let root=group(scene),body=group(root),L=lengths[t],f=L/2,w=t==12?.65:L>4.5?1.98:1.76,c=[pick([blue,red,white,0x31baab]),pick([gold,0xff7277,0x61ceef]),0xff4624,white,red,white,white,gold,blue,gold,gold,0x41b788,red,0x2356ba,0x854141,pick([red,blue,0x08b79e]),gold,0xff86ac,0x689437][t],b=(...a)=>box(body,...a),wheels=[],lamp=new T.MeshBasicMaterial(),stop=new T.MeshBasicMaterial(),blink=sides.map(()=>new T.MeshBasicMaterial()),beacon=new T.MeshBasicMaterial(),tool=group(body),large=[4,8,9,10,11,13,16].includes(t),van=t==5||t==6||t==17
 if(!gl)box(root,0x394154,.14,.045,-.1,L+.14,.02,w+.28);let base=t==12?.42:t==2?.64:.84,roof=t==2?1.2:van?2.48:large?2.34:t==1?1.88:1.62
+if(t==15){
+ b(black,0,.31,0,L-.45,.13,1.43,.04)
+ b(c,-.48,.6,0,2.47,.67,1.42,.21)
+ b(c,1.08,.58,0,2.2,.39,.54,.13).rotation.z=-.136
+ b(white,1.11,.79,0,1.77,.04,.16).rotation.z=-.136
+ b(black,-.17,.93,0,.95,.17,.8,.07)
+ ball(body,gold,-.16,1.13,0,.32);b(glass,.075,1.15,0,.19,.17,.56,.07)
+ b(c,-1.11,1.06,0,.69,.56,.49,.13)
+ b(white,-1.94,1.09,0,.5,.14,1.93)
+ b(black,1.95,.29,0,.53,.13,1.96)
+ for(let i of sides){b(c,-1.93,.88,i*.84,.42,.69,.12);b(c,1.95,.41,i*.93,.5,.35,.09);b(white,-.32,.74,i*.707,.86,.15,.044)}
+}else{
 b(t==3?black:c,0,base/2+.36,0,L,base,w,.16);b(black,0,.39,0,L-.15,.16,w*.9,.05)
 if(t==12){b(black,-.33,1,0,1,.24,.56,.12);b(steel,.7,1.27,0,.13,.18,1);ball(body,blue,0,1.42,0,.47);ball(body,white,.17,2,0,.39);b(glass,.46,2,0,.22,.26,.55,.08)}
 else{
@@ -87,14 +118,25 @@ if(t==14)for(let i of sides)b(black,0,.64,i*.83,L-.22,.35,.36,.16)
 if([3,4,5,7].includes(t)){b(beacon,x,roof+.21,0,.43,.26,t==7?.7:1.34,.11);b(white,x,roof+.08,0,.5,.08,1.35)}
 if(t==6){b(steel,-.7,roof+.13,0,2,.21,1.2,.1);tool.position.set(1.34,1.4,-1);box(tool,glass,0,0,0,.9,1.83,.09);box(tool,white,0,-.49,-.06,.84,.64,.08)}
 if(large){let d=L-1.77,q=-.85
-if(t==10){tool.position.set(q,1.84,0);for(let i of sides){cyl(tool,white,i*.62,0,0,i==1?.65:.49,1.22,1).rotation.z=-i*pi/2}box(tool,blue,0,.85,0,.49,.33,.32);tool.rotation.z=.19}
+if(t==16){
+ tool.position.set(-1.53,1.53,0);b(black,-1.14,1.24,0,1.84,.38,1.46)
+ box(tool,gold,1.65,0,0,3.88,.48,.46,.09)
+ for(let i=0;i<5;i++)box(tool,black,i*.65,0,0,.13,.49,.47)
+ box(tool,steel,3.64,0,0,.34,.34,.35);box(tool,black,3.68,-.39,0,.055,.87,.06);box(tool,red,3.68,-.83,0,.26,.2,.2)
+}else if(t==10){tool.position.set(q,1.84,0);for(let i of sides){cyl(tool,white,i*.62,0,0,i==1?.65:.49,1.22,1).rotation.z=-i*pi/2}box(tool,blue,0,.85,0,.49,.33,.32);tool.rotation.z=.19}
 else if(t==9){tool.position.set(-f,1,0);box(tool,gold,d/2,.53,0,d,1.13,w,.07);box(tool,black,d/2,1.1,0,d-.19,.06,w-.18);for(let i of sides)for(let j=0;j<5;j++)box(tool,0xf29400,.25+j*.56,.5,i,.1,.96,.09)}
 else{b(t==4||t==11?c:0xe8ecf0,q,1.76,0,d,1.94,w,.13)
 for(let i of sides){for(let j=0;j<8;j++)b(steel,-f+.25+j*d/8,1.83,i*.99,.058,1.22,.044)
 if(t==4){b(steel,q,2.89,i*.42,d+.5,.12,.1);b(gold,q,1.14,i,d,.11,.06)}}
 if(t==4)for(let j=0;j<10;j++)b(white,-f+j*.32,2.89,0,.07,.08,.87)
 if(t==11){tool.position.set(-f,2.6,0);box(tool,0x1c786b,0,-.76,0,.26,1.53,w-.16,.09)}}}}
-for(let i of sides){b(lamp,f,.93,i*w*.34,.09,.21,w*.21,.04);b(stop,-f,.88,i*w*.32,.06,.21,w*.24);b(blink[(i+1)/2],f-.13,.9,i*w*.49,.19,.14,.07)}
+if(t==17){
+ for(let i of sides)for(let j=0;j<7;j++)b(j%2?white:0xf34277,j*.4-1.61,2.16,i*.94,.41,.27,.29,.035)
+ tool.position.set(-.5,2.49,0);cyl(tool,0xf89b45,0,.41,0,.43,.86,.14);ball(tool,white,0,.99,0,.51);ball(tool,0xff659f,0,1.4,0,.34)
+}
+if(t==18){b(black,-.2,1.79,0,2.2,.16,1.47);for(let j=0;j<4;j++)b(gold,.76,1.95,j*.36-.54,.21,.2,.24);cyl(body,black,-1.94,1.16,0,.56,.36).rotation.z=pi/2;for(let i of sides)b(black,0,.49,i*.88,3.55,.22,.18)}
+}
+for(let i of sides){b(lamp,f,t==15?.42:.93,i*w*.34,.09,.21,w*.21,.04);b(stop,-f,t==15?.62:.88,i*w*.32,.06,.21,w*.24);b(blink[(i+1)/2],f-.13,t==15?.4:.9,i*w*.49,.19,.14,.07)}
 for(let i of (t==12?[0]:sides))for(let j of (L>=4.7?[-1,-.48,1]:sides)){
 let steering=group(root,j*(f-.72)*(t==12?1.65:1),.39,i*w*.46),wheel=group(steering)
 cyl(wheel,black,0,0,0,.39,.28).rotation.x=pi/2
@@ -107,9 +149,9 @@ let time=0,playing=false,closed=false,next=[1,5,9,13],convoy=-1
 // distance s measured from start of arc. heading angles clockwise in XZ.
 function spawn(k,t,s,turn=pick([-1,0,0,0,1])){
 let a=pool[t].pop()||make(t);a.root.visible=true
-if(t==13)turn=1;if(t==6&&k==2)turn=0
+if(t==15)turn=0;if(t==13)turn=1;if(t==6&&k==2)turn=0
 let radius=4+turn*1.77
-Object.assign(a,{s,k,turn,radius,len:turn?radius*pi/2:8,out:(k+turn+4)%4,v:0,speed:(t==12||t==2?4.8:a.L>4.5?3.16:3.88)+rand()*.54,fx:0,work:0,waiting:0,checked:false,called:false,pending:false,pass:false,priority:[3,4,5].includes(t)&&rand()<.34,bus:t==6,flash:0})
+Object.assign(a,{s,k,turn,radius,len:turn?radius*pi/2:8,out:(k+turn+4)%4,v:0,speed:(t==15?5.42:t==12||t==2?4.8:a.L>4.5?3.16:3.88)+rand()*.54,fx:0,work:0,waiting:0,checked:false,called:false,pending:false,pass:false,priority:[3,4,5].includes(t)&&rand()<.34,bus:t==6,flash:0})
 cars.push(a);pose(a)}
 function pose(a){
 let {k,s,turn,len,radius}=a,h=k*pi/2,u=Math.max(0,Math.min(len,s)),d=turn*u/radius
@@ -117,10 +159,15 @@ let x=-4+Math.min(s,0)+(turn?radius*Math.sin(u/radius):u)+Math.max(0,s-len)*Math
 a.root.position.set(x*Math.cos(h)-z*Math.sin(h),0,z*Math.cos(h)+x*Math.sin(h));a.root.rotation.y=-h-d}
 spawn(0,4,3,0);cars[0].pass=true;spawn(0,6,-5,0);spawn(1,5,-4.05,0);spawn(2,7,-4,0);spawn(3,3,-3.64,0);
 function signal(k){let t=(time+9*(k%2))%18;return t<6.5?0:t<7.6?1:2}
+let rareAt=15+rand()*12,rareBag=[15]
 function traffic(dt){
 for(let l of lights)l.m.color.setHex(l.n==signal(l.axis)?[0x00ff96,0xffce01,0xff2412][l.n]:0x39434a)
 for(let k=0;k<4;k++)if(time>next[k]&&cars.filter(a=>a.k===k&&a.s<0).length<3&&!cars.some(a=>a.k==k&&a.s< -25)){
 let t=convoy==k?4:pick([0,0,0,1,1,2,3,4,5,6,7,8,9,10,11,12,13,rand()<.2?14:0])
+if(time>=rareAt&&convoy!=k){
+ if(!rareBag.length)rareBag=[15,16,17,18]
+ t=rareBag.splice(Math.floor(rand()*rareBag.length),1)[0];rareAt=time+34+rand()*30
+}
 convoy=convoy==k?-1:t==4&&rand()<.34?k:convoy
 spawn(k,t,-34);next[k]=time+(convoy==k?2.6:11+rand()*13)}
 for(let a of [...cars]){
@@ -152,9 +199,11 @@ let on=a.fx>time,run=on||(a.priority&&s>-10&&e<6),work=Math.sin(pi*limit((a.work
 a.lamp.color.setHex(on?0xffff68:0xfff6df);a.stop.color.setHex(brake||a.v<.2?0xff1709:0x9d1718)
 a.beacon.color.setHex(t==7?on?gold:white:run&&Math.sin(time*14)>0?0xffd2bf:0xef0013)
 a.blink.forEach((m,i)=>m.color.setHex(turn==2*i-1&&s>-11&&e<0&&time%1<.5?gold:0xa55018))
-a.body.position.y=on&&[2,12].includes(t)?.048*Math.sin(time*59):0
+a.body.position.y=on&&[2,12,15,18].includes(t)?.048*Math.sin(time*59):0
 a.body.rotation.z+=((brake?-.043:0)-a.body.rotation.z)*.16
 a.wheels.forEach(o=>{o.wheel.rotation.z-=dt*a.v/.39;o.steering.rotation.y=o.front&&s>0&&e<0?-.39*turn:0})
+if(t==16)a.tool.rotation.z=.48+.63*Math.sin(pi*limit((a.fx-time)/2))
+if(t==17)a.tool.rotation.z=on?.32*Math.sin(time*10):0
 if(t==6)a.tool.position.x=1.34-work*.86
 if(t==9||t==11)a.tool.rotation.z=work*(t==9?.64:-1.2)
 if(t==10)a.tool.rotation.x+=dt*(on?9:1)
@@ -228,6 +277,9 @@ master.gain.value=+vol.value;ac.resume()}
 vol.oninput=()=>master.gain.setTargetAtTime(+vol.value,ac.currentTime,.04)
 function pan(o){return Math.max(-1,Math.min(1,o.position.clone().project(camera).x))}
 function effect(t,x=0){
+if(t===25)t=2
+if(t===26)t='work'
+if(t===28)t=10
 if(!ac||ac.state!='running')return
 let now=ac.currentTime;voices=voices.filter(v=>v>now);if(voices.length>8||playClip(t,x,now))return
 let p=ac.createStereoPanner();p.pan.value=x;p.connect(master)
@@ -237,6 +289,9 @@ if(freq){o.type=type;let list=[freq].flat();list.forEach((f,i)=>o.frequency.line
 filter.frequency.value=cut;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v*(1-.34*Math.abs(x)),at+Math.min(.04,d*.2));g.gain.exponentialRampToValueAtTime(.0001,at+d+.04)
 o.connect(filter).connect(g).connect(p);o.start(at);o.stop(at+d+.06)}
 voices.push(now+.55)
+if(t==27){[659,784,988,784].forEach((f,i)=>note(f,.38,.115,i*.15));return}
+if(t==21||t==22){note([77,142,106,70],1.7,.13,0,'sawtooth',440);note(0,1.3,.24,.3,'sine',1250);note(85,.25,.18,1.35);return}
+if(t==23||t==24){note(t==23?[104,161,98]:[320,655,302],1.1,.092,0,'triangle');note(0,.92,.21,0,'sine',1200);return}
 if(t=='bell'||t=='gong'){for(let f of [740,988,1477])note(f,t=='bell'?.85:1.1,.09);return}
 if(t=='road'||t=='track'){note(0,.49,t=='road'?.054:.26,0,'sine',t=='road'?410:900);note(t=='road'?[64,83]:[106,95],.41,.032,0,'triangle');return}
 if(t=='door'||t=='work'){note(0,.9,.26,0,'sine',1800);note([180,90,135],1,.1,.1,'triangle');note(74,.22,.21,.8);return}
@@ -281,33 +336,163 @@ if(t==4&&!railcar.whistle&&p.position.x>-15){effect(19,-.8);railcar.whistle=true
 if(t==4)smoke.forEach((q,i)=>{let u=(time*.63+i/8)%1;q.visible=true;q.position.set(p.position.x+1.6-6*u,3.3+3*u,rail);q.scale.setScalar(.4+u)})
 if(p.position.x>36+n*6.15){p.visible=false;closed=false;railcar=null;smoke.forEach(q=>q.visible=false)}}
 if(!samples.idle&&time>road){let a=pick(cars.filter(a=>a.v>1&&Math.abs(pan(a.root))<.97));if(a)effect('road',pan(a.root));road=time+.23}}
+// Off-road toys occupy the near right block, outside all traffic paths.
+function construction(){
+ let lot=group(scene,8.05,.18,8.7)
+ box(lot,0xd6ac73,0,0,0,6.2,.13,6.6,.06)
+ for(let i=0;i<5;i++){
+  let x=-2.6+i*1.29
+  cyl(lot,0xff641a,x,.39,-3,.055,.64,.23);cyl(lot,white,x,.42,-3,.119,.12,.15)
+  box(lot,black,x,.12,-3,.5,.075,.5)
+ }
+ for(let i=0;i<14;i++)ball(lot,i%2?0xaf7345:0xc58d52,-1.55+rand()*1.7,.12,1.13+rand(),.3+rand()*.38)
+ for(let j=0;j<6;j++)box(lot,j%2?black:gold,2.93,.39,j-2.5,.15,.66,.94)
+ merge(lot)
+ let dig=group(lot,-1.14,.13,-1.26),upper=group(dig,0,.57,0)
+ for(let s of sides){
+  box(dig,black,s*.72,.29,0,.51,.58,2.48,.18)
+  for(let i=-1;i<=1;i++)cyl(dig,steel,s*.96,.29,i*.76,.2,.08).rotation.z=pi/2
+ }
+ box(upper,gold,0,.32,-.19,1.92,.7,1.91,.19)
+ box(upper,glass,.44,1.12,-.13,.9,1.13,1.36,.13)
+ box(upper,gold,.44,1.74,-.13,1,.18,1.49,.07)
+ for(let s of sides)box(upper,gold,.88,1.1,s*.56-.13,.1,1.18,.1)
+ let boom=group(upper,-.46,.64,.37),stick=group(boom,0,0,1.81),bucket=group(stick,0,0,1.46)
+ for(let [joint,L] of [[boom,1.81],[stick,1.46]]){
+  box(joint,gold,0,0,L/2,.37,.38,L+.14,.08)
+  cyl(joint,black,0,0,0,.21,.48).rotation.z=pi/2
+  box(joint,steel,0,.24,L/2,.12,.12,L*.82)
+ }
+ box(bucket,black,0,-.12,.22,.92,.55,.65,.1)
+ for(let i=-1;i<=1;i++)box(bucket,steel,.31*i,-.32,.62,.14,.13,.33)
+ let soil=ball(bucket,0xb47940,0,.08,.36,.38)
+ let truck=group(lot,1.48,.12,.8),bed=group(truck,0,.82,-1.86)
+ box(truck,black,0,.53,0,1.64,.34,4)
+ box(truck,0xff6416,0,1.23,1.3,1.84,1.58,1.46,.14)
+ box(truck,glass,0,1.54,1.39,1.87,.62,1.36,.09)
+ box(truck,black,0,1,2.05,.91,.33,.05)
+ for(let s of sides){
+  box(truck,white,s*.66,1,2.05,.38,.24,.06)
+  for(let i of [-1.4,-.53,1.35]){
+   cyl(truck,black,s*.8,.43,i,.42,.32).rotation.z=pi/2
+   cyl(truck,steel,s*.97,.43,i,.22,.05).rotation.z=pi/2
+  }
+  box(bed,gold,s*.87,.56,1.18,.17,1.1,2.44)
+ }
+ box(bed,gold,0,.11,1.18,1.8,.19,2.45)
+ box(bed,gold,0,.57,2.36,1.88,1.04,.12)
+ for(let i=0;i<12;i++)ball(bed,0x97613c,rand()*1.14-.57,.62,.34+rand()*1.7,.46)
+ for(let p of [dig,upper,boom,stick,bucket,truck,bed])merge(p)
+ const toys=[{obj:dig,fx:0,sound:21},{obj:truck,fx:0,sound:22}]
+ function update(){
+ let u=limit(1-(toys[0].fx-time)/3.6),scoop=Math.sin(pi*limit(u*2)),swing=Math.sin(pi*limit((u-.39)/.61))
+ upper.rotation.y=.22+swing*1.13
+ boom.rotation.x=-1.04+scoop*.63-swing*.13
+ stick.rotation.x=1.93-.18*scoop
+ bucket.rotation.x=-.48-.92*Math.sin(u*pi)
+ soil.visible=u>.27&&u<.71
+ bed.rotation.x=-.88*Math.sin(pi*limit((toys[1].fx-time)/2.8))
+ }
+ update();return {toys,update}
+}
+const works=construction()
+function flying(jet){
+ let obj=group(scene),rotor=group(obj,0,1.18,0),tail=group(obj,-3.04,.56,.12),lamp=new T.MeshBasicMaterial({color:red})
+ let b=(...a)=>box(obj,...a)
+ if(jet){
+  b(white,0,0,0,8.6,1.33,1.47,.64)
+  b(blue,-.1,-.32,0,7.94,.21,1.49,.07)
+  b(glass,3.54,.22,0,.54,.42,1.43,.17)
+  b(blue,-3.59,.89,0,.89,1.93,.22,.09).rotation.z=.38
+  for(let s of sides){
+   b(white,-.24,.02,2.34*s,1.54,.21,4.7,.1).rotation.y=-s*.34
+   b(blue,-3.3,.23,s*1.2,.88,.16,2.14,.06).rotation.y=-s*.3
+   cyl(obj,blue,.52,-.33,s*2.33,.45,1.65).rotation.z=pi/2
+   cyl(obj,black,1.36,-.33,s*2.33,.32,.05).rotation.z=pi/2
+   for(let i=-5;i<=5;i++)b(glass,i*.48,.15,s*.73,.23,.24,.06,.026)
+   b(lamp,-1,.06,s*4.53,.36,.18,.21)
+  }
+ }else{
+  b(0xff5a18,.34,0,0,3.42,1.69,1.69,.68)
+  b(glass,1.11,.19,0,1.99,1.1,1.7,.51)
+  b(white,.1,.2,0,.16,1.16,1.72)
+  b(0xff5a18,-2.05,.31,0,2.66,.42,.43,.12).rotation.z=-.13
+  b(white,-3,.54,0,.5,1.36,.18,.08)
+  b(lamp,-3,1.25,0,.24,.19,.24)
+  for(let s of sides){
+   b(black,.21,-1.04,s*.77,3.12,.11,.14)
+   for(let x of [-.61,1.09])b(steel,x,-.81,s*.69,.11,.57,.12)
+  }
+  cyl(obj,black,0,.95,0,.11,.57)
+  for(let i=0;i<2;i++){box(rotor,black,0,0,0,6.38,.058,.17).rotation.y=i*pi/2;box(tail,black,0,0,0,1.51,.098,.063).rotation.z=i*pi/2}
+ }
+ for(let p of [obj,rotor,tail])merge(p)
+ obj.visible=false
+ return {jet,obj,rotor,tail,lamp,sound:jet?24:23,fx:0}
+}
+const aircraft=[flying(false),flying(true)]
+let heliAt=55+rand()*40,planeAt=160+rand()*100,flight
+function airAudio(a){
+ if(!ac)return
+ let src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain(),pos=ac.createStereoPanner(),tone=ac.createOscillator(),hum=ac.createGain()
+ src.buffer=noise;src.loop=true;filter.frequency.value=a.jet?1700:355;gain.gain.value=0
+ src.connect(filter).connect(gain);tone.type='triangle';tone.frequency.value=a.jet?430:83;hum.gain.value=a.jet?.061:.14;tone.connect(hum).connect(gain)
+ gain.connect(pos).connect(master);src.start();tone.start()
+ if(!a.jet){let beat=ac.createOscillator(),mod=ac.createGain();beat.frequency.value=13;mod.gain.value=240;beat.connect(mod).connect(filter.frequency);beat.start();a.beat=beat}
+ a.voice={gain,pos,tone,src}
+}
+function sky(dt){
+ if(!flight&&time>=Math.min(heliAt,planeAt)){
+  let jet=planeAt<=heliAt
+  flight=aircraft[+jet]
+  Object.assign(flight,{start:time,dir:rand()<.5?-1:1,dur:jet?8:12})
+  flight.obj.visible=true;airAudio(flight)
+  if(jet)planeAt=time+240+rand()*180;else heliAt=time+95+rand()*65
+ }
+ if(!flight)return
+ let {obj,rotor,tail,lamp,jet,fx,dir,start,dur,voice,beat}=flight,u=limit((time-start)/dur),x=(u*2-1)*(camera.right+10)*dir,hit=Math.sin(pi*limit((fx-time)/2))
+ obj.position.set(x*.95-1, (jet?8.3:6.55)+Math.sin(u*10)*.33+hit*.66,1-x*.31+(jet?-1:1)*Math.sin(u*pi)*2)
+ obj.rotation.set((jet?.16:.07)+hit*.43,dir==1?.31:pi+.31,jet?.015:-.064,'YXZ')
+ rotor.rotation.y+=dt*(16+hit*9);tail.rotation.z+=dt*24;lamp.color.setHex(time%1<.5?0xff2222:0xfff5ab)
+ if(voice){let now=ac.currentTime
+ voice.pos.pan.setTargetAtTime(pan(obj),now,.06)
+ voice.gain.gain.setTargetAtTime(Math.sin(pi*u)**2*(jet?.36:.49)*(1+hit*.35),now,.07)
+ voice.tone.frequency.setTargetAtTime((jet?458:92)*(1.12-u*.23+hit*.35),now,.06)}
+ if(u>=1){obj.visible=false;if(voice){voice.src.stop();voice.tone.stop();beat?.stop();voice.pos.disconnect()}flight=null;heliAt=Math.max(heliAt,time+28);planeAt=Math.max(planeAt,time+28)}
+}
+
 const halo=part(scene,new T.RingGeometry(.93,1,32),new T.MeshBasicMaterial({color:0xffeb62,transparent:true,depthTest:false}),0,0,0);halo.renderOrder=50;halo.visible=false
 let held,focus,hit=-1
 function tap(e){
 clearTimeout(held);held=setTimeout(()=>{menu.showModal();ac.suspend()},1550)
 if(time-lastTap<.13)return
 let best=Infinity,choice,point
-function check(o,pos,len){let q=pos.clone().project(camera),d=Math.hypot((q.x+1)*innerWidth/2-e.clientX,(1-q.y)*innerHeight/2-e.clientY)
-if(d<best&&d<Math.max(33,innerHeight*len/(camera.top*2))){best=d;choice=o;point=pos}}
+function check(o,pos,len){let q=pos.clone().project(camera),d=Math.hypot((q.x+1)*viewW/2-e.clientX,(1-q.y)*viewH/2-e.clientY)
+if(d<best&&d<Math.max(33,viewH*len/(camera.top*2))){best=d;choice=o;point=pos}}
 for(let a of cars)for(let j of [-.32,0,.32])check(a,new V(a.L*j,1,0).applyMatrix4(a.root.matrixWorld),1.72)
 if(railcar?.p.visible)for(let j=0;j<railcar.n;j++)for(let i of [-2,0,2])check(railcar,railcar.p.position.clone().add(new V(-j*6.15+i,1.55,0)),2)
+for(let toy of works.toys)for(let p of [[0,1.3,-.78],[0,1.3,.7],[-.25,2.3,.5],[0,1,1.6]])check(toy,new V(...p).applyMatrix4(toy.obj.matrixWorld),1.85)
+if(flight){best=Infinity;for(let j of [-1,0,1])check(flight,new V(j*(flight.jet?2.65:1.3),0,0).applyMatrix4(flight.obj.matrixWorld),2.1);}
 if(!choice)return
-hit=lastTap=time;choice.fx=time+2;halo.position.copy(point);halo.quaternion.copy(camera.quaternion)
-effect(choice.p?15+choice.t:choice.t,point.project(camera).x)
+hit=lastTap=time;choice.fx=time+(choice.sound==21?3.6:choice.sound==22?2.8:2);halo.position.copy(point);halo.quaternion.copy(camera.quaternion)
+effect(choice.sound??(choice.p?15+choice.t:choice.t>=15?choice.t+10:choice.t),point.project(camera).x)
 if(!choice.p&&[6,9,11].includes(choice.t))choice.pending=true}
 canvas.onpointerdown=tap;onpointerup=onpointercancel=()=>clearTimeout(held);oncontextmenu=e=>e.preventDefault()
 title.onclick=()=>{audio();playing=true;if(dirty)resize();r.render(scene,camera);title.hidden=true;effect(0)}
 $('#end').onclick=()=>{playing=false;title.hidden=false;menu.close();ac.suspend()}
 menu.onclose=()=>{if(playing)ac.resume()};$('#back').onclick=()=>menu.close()
 $('#full').hidden=!document.fullscreenEnabled;$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
-document.onvisibilitychange=()=>{clearTimeout(held);if(ac&&playing&&!menu.open)document.hidden?ac.suspend():ac.resume()}
+document.onvisibilitychange=()=>{dirty=true;clearTimeout(held);if(ac&&playing&&!menu.open)document.hidden?ac.suspend():ac.resume()}
 let prev=0,count=0,elapsed=0
 function frame(ms){
 requestAnimationFrame(frame);let delta=(ms-prev)/1000;prev=ms
-if(!playing||document.hidden||menu.open)return
+if(!playing||document.hidden||lost)return
+if(viewW!==canvas.clientWidth||viewH!==canvas.clientHeight)dirty=true
+if(menu.open&&!dirty)return
 if(delta<.25){elapsed+=delta;if(++count>=100){if(gl&&elapsed>2.8&&quality>.84){quality=Math.max(.82,quality*.8);dirty=true}elapsed=count=0}}
-if(dirty)resize()
-let dt=Math.min(.1,delta);time+=dt;railway(dt);traffic(dt);engines()
+if(dirty&&!resize())return
+if(menu.open){r.render(scene,camera);return}
+let dt=Math.min(.1,delta);time+=dt;railway(dt);traffic(dt);engines();works.update();sky(dt)
 let u=(time-hit)*2.6;halo.visible=u<1;halo.scale.setScalar(.45+1.55*u);halo.material.opacity=1-u
 r.render(scene,camera)
 }
