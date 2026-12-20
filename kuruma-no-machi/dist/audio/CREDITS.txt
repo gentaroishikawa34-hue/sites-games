@@ -5,3 +5,8 @@ idle — car_idle_loop.wav, AndrewAlexander https://freesound.org/people/AndrewA
 diesel — engine big truck diesel combine steady or idle.flac, kyles https://freesound.org/people/kyles/sounds/637514/
 motor — Engine Rev, microman502 https://freesound.org/people/microman502/sounds/818293/
 rev — Muscle Car Revving, FlaxGod https://freesound.org/people/FlaxGod/sounds/653226/
+heli — Helicopter good overhead pass 77mel 190918.flac by TRP https://freesound.org/people/TRP/sounds/573942/
+jet — Jet Plane 7 by clif_creates https://freesound.org/people/clif_creates/sounds/251961/
+ferry — Ship Horn - Fog Horn - Cruise Ship Grand Princess by coalcon https://freesound.org/people/coalcon/sounds/636075/
+doors — 27-Puertas_bus.wav by UsuarioLeal https://freesound.org/people/UsuarioLeal/sounds/446458/
+dig — Excavator 4.wav by eZZin https://freesound.org/people/eZZin/sounds/606943/
