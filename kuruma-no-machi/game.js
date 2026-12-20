@@ -86,15 +86,20 @@ for(let s of sides){for(let j=-3;j<=3;j++)B(j%2?gold:black,x+j*.15,3.48+j*s*.15,
 let m=new T.MeshBasicMaterial();bells.push(m);cyl(town,black,x+s*.28,2.54,z,.28,.32).rotation.x=pi/2;cyl(town,m,x+s*.28,2.54,z,.19,.35).rotation.x=pi/2}
 let arm=group(town,x,1.1,z);bars.push({arm,i});for(let j=0;j<14;j++)box(arm,j%2?black:gold,-i*(j+.5)*.27,0,0,.272,.12,.12);merge(arm)}
 merge(town);town.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial&&!bars.some(b=>b.arm===o.parent))o.fixed=true})
-const names='car kei sport police fire ambulance bus taxi truck dump mixer garbage bike trailer classic formula crane icecream offroad doubledecker minivan carrier ladder carriage tank'.split(' '),lengths=[3.8,3.15,4,4,4.8,4.6,5.4,3.9,4.9,4.7,5,4.8,2.36,6,3.88,4.45,4.95,4.28,4.1,5.68,4.34,6,5.4,6,5],pool=names.map(()=>[]),cars=[],models=globalThis.KURUMA_MODELS||{},loader=new GLTFLoader()
+const names='car kei sport police fire ambulance bus taxi truck dump mixer garbage bike trailer classic formula crane icecream offroad doubledecker minivan carrier ladder carriage tank suv coupe'.split(' '),lengths=[3.8,3.15,4,4,4.8,4.6,5.4,3.9,4.9,4.7,5,4.8,2.36,6,3.88,4.45,4.95,4.28,4.1,5.68,4.34,6,5.4,6,5,4.36,4.02],pool=names.map(()=>[]),cars=[],models=globalThis.KURUMA_MODELS||{},loader=new GLTFLoader()
 // Special arrivals replace normal slots. Shuffle without replacement within each class.
 let ultraDue=300+rand()*180,mythDue=600+rand()*300,ultras=[],myths=[],inspection=false
 function specialClock(){
- if(time>=ultraDue&&!ultras.length)ultras=pick([[21,22,25],[22,21,25],[25,22,21],[25,21,22],[21,25,22],[22,25,21]])
- if(time>=mythDue&&!myths.length)myths=rand()<.5?[23,24]:[24,23]
- if(time>=ultraDue&&ultras.at(-1)===25&&!railcar){
-  inspection=true;ultras.pop();ultraDue=time+300+rand()*180;nextTrain=time
+ if(time>=ultraDue&&!ultras.length)ultras=rand()<.5?[21,22]:[22,21]
+ if(time<mythDue)return
+ if(!myths.length){
+  myths=[23,24,'inspection','sail','sub']
+  for(let i=4;i>0;i--){let j=Math.floor(rand()*(i+1));[myths[i],myths[j]]=[myths[j],myths[i]]}
  }
+ let kind=myths.at(-1)
+ if(kind==='inspection'&&!railcar){inspection=true;nextTrain=time}
+ else if(!(kind==='sail'||kind==='sub')||!harbor.arrive(kind))return
+ myths.pop();mythDue=time+600+rand()*300
 }
 function rareToy(t){
  let root=group(scene),body=group(root),tool=group(body),L=lengths[t],f=L/2,wheels=[],legs=[],parts=[]
@@ -182,9 +187,9 @@ function rareToy(t){
  return {root,body,tool,wheels,lamp,stop,blink,beacon,L,t,legs,parts}
 }
 function make(t){
-if(t>=21){let a=rareToy(t);attachModel(a);return a}
-let root=group(scene),body=group(root),L=lengths[t],f=L/2,w=t==12?.65:L>4.5?1.98:1.76,c=[pick([blue,red,white,0x31baab]),pick([gold,0xff7277,0x61ceef]),0xff4624,white,red,white,white,gold,blue,gold,gold,0x41b788,red,0x2356ba,0x854141,pick([red,blue,0x08b79e]),gold,0xff86ac,0x689437,0xd71934,pick([0x6142ad,0x31aeb0,0x86b9eb])][t],b=(...a)=>box(body,...a),wheels=[],lamp=new T.MeshBasicMaterial(),stop=new T.MeshBasicMaterial(),blink=sides.map(()=>new T.MeshBasicMaterial()),beacon=new T.MeshBasicMaterial(),tool=group(body),large=[4,8,9,10,11,13,16].includes(t),van=t==5||t==6||t==17||t==19||t==20
-if(!gl)box(root,0x394154,.14,.045,-.1,L+.14,.02,w+.28);let base=t==12?.42:t==2?.64:.84,roof=t==2?1.2:t==20?1.97:van?2.48:large?2.34:t==1?1.88:1.62
+if(t>=21&&t<=24){let a=rareToy(t);attachModel(a);return a}
+let root=group(scene),body=group(root),L=lengths[t],f=L/2,w=t==12?.65:L>4.5?1.98:1.76,c=[pick([blue,red,white,0x31baab]),pick([gold,0xff7277,0x61ceef]),0xff4624,white,red,white,white,gold,blue,gold,gold,0x41b788,red,0x2356ba,0x854141,pick([red,blue,0x08b79e]),gold,0xff86ac,0x689437,0xd71934,pick([0x6142ad,0x31aeb0,0x86b9eb]),blue,red,white,green,pick([0x32867c,0xff9322,white,blue]),pick([0xb51232,0x55bdeb,gold,white])][t],b=(...a)=>box(body,...a),wheels=[],lamp=new T.MeshBasicMaterial(),stop=new T.MeshBasicMaterial(),blink=sides.map(()=>new T.MeshBasicMaterial()),beacon=new T.MeshBasicMaterial(),tool=group(body),large=[4,8,9,10,11,13,16].includes(t),van=t==5||t==6||t==17||t==19||t==20
+if(!gl)box(root,0x394154,.14,.045,-.1,L+.14,.02,w+.28);let base=t==26?.73:t==12?.42:t==2?.64:.84,roof=t==25?1.95:t==26?1.44:t==2?1.2:t==20?1.97:van?2.48:large?2.34:t==1?1.88:1.62
 if(t==15){
  b(black,0,.31,0,L-.45,.13,1.43,.04)
  b(c,-.48,.6,0,2.47,.67,1.42,.21)
@@ -200,9 +205,24 @@ if(t==15){
 b(t==3?black:c,0,base/2+.36,0,L,base,w,.16);b(black,0,.39,0,L-.15,.16,w*.9,.05)
 if(t==12){b(black,-.33,1,0,1,.24,.56,.12);b(steel,.7,1.27,0,.13,.18,1);ball(body,blue,0,1.42,0,.47);ball(body,white,.17,2,0,.39);b(glass,.46,2,0,.22,.26,.55,.08)}
 else{
-let x=large?f-.83:t==20?-.27:van?-.08:t==14?-.52:-.13,l=large?1.6:t==20?L-.67:van?L-.21:t==1?2.73:t==14?1.87:2.51
+let x=t==25?-.38:t==26?-.29:large?f-.83:t==20?-.27:van?-.08:t==14?-.52:-.13,l=t==25?3.25:t==26?2.12:large?1.6:t==20?L-.67:van?L-.21:t==1?2.73:t==14?1.87:2.51
 b(glass,x,(roof+base+.24)/2,0,l,roof-base-.23,w-.11,.23)
-b(c,x,roof,0,l-.24,.16,w-.12,.08)
+b(t===25?black:c,x,roof,0,t===26?1.57:l-.24,.16,w-.12,.08)
+if(t===25){
+ for(let i of sides){
+  b(steel,x,2.09,i*.62,2.45,.09,.09,.04)
+  b(black,0,.53,i*.88,3.93,.23,.11,.04)
+  for(let j of sides)b(black,j*1.46,.83,i*.884,.99,.15,.07,.05)
+ }
+ b(steel,f,.55,0,.12,.19,1.41)
+ b(black,-1.28,1.56,0,.14,.74,1.68)
+}
+if(t===26){
+ b(glass,-1.4,1.22,0,1.05,.115,1.51,.04).rotation.z=.4
+ b(glass,.74,1.23,0,.89,.11,1.5,.04).rotation.z=-.52
+ b(c,-1.82,1.16,0,.28,.1,1.72,.04)
+ b(black,1.56,1.091,0,.54,.04,.8,.02)
+}
 for(let i of sides){
 b(c,x,base+.22,i*(w/2-.025),l,.29,.1,.04)
 for(let j=0;j<=(t==20?3:van?5:2);j++)b(c,x+(l-.3)*(j/(t==20?3:van?5:2)-.5),(roof+base+.29)/2,i*(w/2-.062),.095,roof-base-.29,.055)
@@ -260,7 +280,7 @@ let time=0,playing=false,closed=false,next=[1,5,9,13],convoy=-1
 // distance s measured from start of arc. heading angles clockwise in XZ.
 function spawn(k,t,s,turn=pick([-1,0,0,0,1])){
 let a=pool[t].pop()||make(t);a.root.visible=true
-if(t>=21||t==15)turn=0;if(t==13)turn=1;if((t==6||t==19)&&k==2)turn=0
+if((t>=21&&t<=24)||t==15)turn=0;if(t==13)turn=1;if((t==6||t==19)&&k==2)turn=0
 let radius=4+turn*1.77
 Object.assign(a,{s,k,turn,radius,len:turn?radius*pi/2:8,out:(k+turn+4)%4,v:0,gait:0,clop:0,speed:(t==23?2.48:t==24?2.8:t==15?5.42:t==12||t==2?4.8:a.L>4.5?3.16:3.88)+rand()*.54,fx:0,work:0,waiting:0,checked:false,called:false,pending:false,pass:false,priority:[3,4,5].includes(t)&&rand()<.34,bus:t==6||t==19,flash:0})
 cars.push(a);pose(a)}
@@ -275,9 +295,9 @@ function traffic(dt){
 specialClock()
 for(let l of lights)l.m.color.setHex(l.n==signal(l.axis)?[0x00ff96,0xffce01,0xff2412][l.n]:0x39434a)
 for(let k=0;k<4;k++)if(time>next[k]&&cars.filter(a=>a.k===k&&a.s<0).length<3&&!cars.some(a=>a.k==k&&a.s< -25)){
-let t=convoy==k?4:pick([0,0,0,1,1,2,3,4,5,6,7,8,9,10,11,12,13,rand()<.2?14:0])
-if(convoy!=k&&k%2===0&&time>=mythDue&&myths.length){t=myths.pop();mythDue=time+600+rand()*300}
-else if(convoy!=k&&k%2===0&&time>=ultraDue&&ultras.length&&ultras.at(-1)!==25){t=ultras.pop();ultraDue=time+300+rand()*180}
+let t=convoy==k?4:pick([0,0,0,25,26,1,1,2,3,4,5,6,7,8,9,10,11,12,13,rand()<.2?14:0])
+if(convoy!=k&&k%2===0&&time>=mythDue&&typeof myths.at(-1)==="number"){t=myths.pop();mythDue=time+600+rand()*300}
+else if(convoy!=k&&k%2===0&&time>=ultraDue&&ultras.length){t=ultras.pop();ultraDue=time+300+rand()*180}
 else if(time>=rareAt&&convoy!=k){
  if(!rareBag.length)rareBag=[15,16,17,18,19,20]
  t=rareBag.splice(Math.floor(rand()*rareBag.length),1)[0];rareAt=time+28+rand()*25
@@ -313,7 +333,7 @@ let on=a.fx>time,run=on||(t===22&&a.work>time)||(a.priority&&s>-10&&e<6),work=Ma
 a.lamp.color.setHex(on?0xffff68:0xfff6df);a.stop.color.setHex(brake||a.v<.2?0xff1709:0x9d1718)
 a.beacon.color.setHex(t===21?(on&&Math.sin(time*12)>0?0xfffa82:0xe98c13):t==7?on?gold:white:run&&Math.sin(time*14)>0?0xffd2bf:0xef0013)
 a.blink.forEach((m,i)=>m.color.setHex(turn==2*i-1&&s>-11&&e<0&&time%1<.5?gold:0xa55018))
-a.body.position.y=on&&[2,12,15,18].includes(t)?.048*Math.sin(time*59):0
+a.body.position.y=on&&[2,12,15,18,26].includes(t)?.048*Math.sin(time*59):0
 a.body.rotation.z+=((brake?-.043:0)-a.body.rotation.z)*.16
 a.wheels.forEach(o=>{o.wheel.rotation.z-=dt*a.v/.39;o.steering.rotation.y=o.front&&s>0&&e<0?-.39*turn:0})
 if(t===22){
@@ -426,6 +446,8 @@ if(t==='hoof'||t===34){
 }
 if(t===35){note([55,86,59],1.6,.14,0,'sawtooth',310);for(let i=0;i<10;i++){note(0,.09,.14,i*.118,'sine',820);note(130+i%2*43,.08,.067,i*.118)}return}
 if(t===36){for(let f of [392,494])note([f*.97,f,f],1.35,.095,0,'triangle');return}
+if(t===37){for(let i=0;i<2;i++)for(let f of [523,780,1060])note(f,1,.064,i*.41);note(0,1,.115,0,'sine',590);return}
+if(t===38){for(let i of [0,.61]){note([760,752],.76,.12,i);note(378,.66,.055,i+.06)}return}
 if(t==31){note(126,2,.14,0,"triangle");note(168,2,.13);return}
 if(t==27){[659,784,988,784].forEach((f,i)=>note(f,.38,.115,i*.15));return}
 if(t==21||t==22){note([77,142,106,70],1.7,.13,0,'sawtooth',440);note(0,1.3,.24,.3,'sine',1250);note(85,.25,.18,1.35);return}
@@ -628,7 +650,8 @@ function port(){
  for(let j of [-17,-23]){
   cyl(sea,red,j,.63,10,.18,.77,.36);cyl(sea,white,j,.73,10,.245,.14);ball(sea,gold,j,1.13,10,.14)
  }
- let hull=(...args)=>box(boat,...args)
+ const ferry=group(boat),sail=group(boat),sub=group(boat),rig=group(sail),scope=group(sub)
+ let hull=(...args)=>box(ferry,...args)
  hull(0x173862,0,.43,0,5.67,.88,2.27,.41)
  hull(red,0,.25,0,5.53,.39,2.21,.18)
  hull(white,0,.91,0,5.84,.39,2.37,.18)
@@ -638,39 +661,81 @@ function port(){
  hull(white,1.01,2.38,0,1.83,.73,1.62,.14)
  hull(glass,1.89,2.46,0,.14,.39,1.43,.05)
  hull(blue,1.02,2.82,0,2.1,.16,1.81,.07)
- cyl(boat,steel,.9,3.25,0,.044,.92);hull(red,.58,3.53,0,.63,.32,.057)
+ cyl(ferry,steel,.9,3.25,0,.044,.92);hull(red,.58,3.53,0,.63,.32,.057)
  for(let s of sides){
   for(let j=-3;j<=3;j++)hull(glass,j*.57,1.63,s*.974,.43,.46,.056,.026)
   for(let j=0;j<3;j++)hull(glass,.47+j*.52,2.46,s*.805,.39,.39,.055)
-  cyl(boat,red,-1.21,2.43,s*.45,.32,.85);cyl(boat,black,-1.21,2.88,s*.45,.34,.18)
+  cyl(ferry,red,-1.21,2.43,s*.45,.32,.85);cyl(ferry,black,-1.21,2.88,s*.45,.34,.18)
   hull(white,-1.21,2.52,s*.45,.63,.13,.61)
   for(let j of [-1.72,1.72]){
-   cyl(boat,0xff6618,j,1.28,s*1.08,.29,.13).rotation.x=pi/2
-   cyl(boat,white,j,1.28,s*1.16,.14,.04).rotation.x=pi/2
+   cyl(ferry,0xff6618,j,1.28,s*1.08,.29,.13).rotation.x=pi/2
+   cyl(ferry,white,j,1.28,s*1.16,.14,.04).rotation.x=pi/2
   }
   for(let j=0;j<7;j++)foam.push(box(boat,0xe4ffff,-2.32-j*.54,.08,s*(.82+j*.14),.43,.055,.16))
  }
- foam.forEach(o=>o.keep=true);merge(sea);merge(boat)
+ foam.forEach(o=>o.keep=true);merge(sea);merge(ferry)
+ // Two curved sails built from tapered horizontal strips.
+ box(sail,0x74351f,0,.44,0,5.6,.95,2.04,.42)
+ box(sail,white,0,.77,0,5.76,.18,2.09,.08)
+ box(sail,0xd88d45,0,.95,0,5.43,.21,1.9,.09)
+ cyl(sail,0x753e21,-.3,3.04,0,.078,4.36)
+ box(sail,red,-.73,5.02,0,.86,.39,.064)
+ for(let i of sides){
+  for(let j=-2;j<=2;j++)cyl(sail,gold,j*.88,.53,i*1.01,.14,.06).rotation.x=pi/2
+  for(let j=0;j<18;j++){
+   let u=j/18,w=(1-u)*(i<0?2.12:2.96)
+   box(rig,j===2||j===3?(i<0?red:blue):0xfff5db,-.3+i*(w/2+.07),1.32+j*.19,.42*Math.sin(pi*u),w,.21,.119)
+  }
+ }
+ merge(sail);merge(rig)
+ let capsule=part(sub,new T.SphereGeometry(1,24,14),0xffb611,0,.43,0);capsule.scale.set(2.8,1,1.09)
+ box(sub,0x183e62,-.22,1.45,0,1.48,1,1.15,.29)
+ box(sub,gold,-.22,1.94,0,1.28,.14,1.07,.06)
+ cyl(scope,steel,0,2.18,0,.105,.69);box(scope,red,.18,2.54,0,.56,.23,.23,.09)
+ box(sub,blue,-2.26,.67,0,.55,1.48,.15,.06)
+ box(sub,blue,-2.22,.56,0,.68,.12,2.54,.04)
+ for(let i of sides)for(let j=-1;j<=1;j++){
+  cyl(sub,white,j*.91,.72,i*.98,.288,.14).rotation.x=pi/2
+  cyl(sub,0x17547e,j*.91,.72,i*1.06,.218,.09).rotation.x=pi/2
+ }
+ merge(sub);merge(scope)
+ let bubbles=Array.from({length:9},()=>ball(boat,0xc4fafa,0,0,0,.11))
  sea.traverse(o=>{if(o.isMesh)o.fixed=true})
  boat.visible=false
  const ship={obj:boat,sound:31,fx:0}
  let arrival=310+rand()*125,start=-1,signal=0
+ function arrive(kind){
+  if(boat.visible)return false
+  start=time;boat.visible=true;signal=0;ship.fx=0
+  ship.sound=kind==='sail'?37:kind==='sub'?38:31
+  ferry.visible=kind==='ferry';sail.visible=kind==='sail';sub.visible=kind==='sub'
+  return true
+ }
  function step(){
   waves.forEach((o,j)=>{o.scale.x=.88+.52*Math.sin(time*1.7+j);o.position.y=.24+.035*Math.cos(time*2+j)})
-  if(!boat.visible&&time>=arrival){start=time;boat.visible=true;signal=0}
+  if(!boat.visible&&time>=arrival)arrive('ferry')
   if(!boat.visible)return
   let t=time-start,u=limit(t/13),v=limit((t-30)/14)
-  if(t>=44){boat.visible=false;arrival=time+510+rand()*270;return}
+  if(t>=44){boat.visible=false;if(ferry.visible)arrival=time+510+rand()*270;return}
   // Approach bow first, then back away and turn to depart.
   let turn=limit((t-32)/7),a=pi*turn
-  let angle=pi*.5*limit((u-.21)/.53)+a*.5
-  let x=-8.84-33*(1-u)**2-33*v*v,z=10.65+Math.min(4.7,14*(1-u)**2)+Math.min(5.9,23*v*v)
+  let dock=ferry.visible?pi*.5:.32,angle=dock*limit((u-.21)/.53)+a*(1-dock/pi)
+  let x=(ferry.visible?-8.84:-10.64)-33*(1-u)**2-33*v*v,z=10.65+Math.min(4.7,14*(1-u)**2)+Math.min(5.9,23*v*v)
   boat.position.set(x,.24+.041*Math.sin(time*2.35),z)
   boat.rotation.set(.026*Math.sin(time*2)+.093*Math.sin(pi*limit((ship.fx-time)/2)),angle,.013*Math.cos(time*2),'YXZ')
+  let pulse=Math.sin(pi*limit((ship.fx-time)/2))
+  rig.rotation.y=.13*Math.sin(time*2)+pulse*.66
+  sub.position.y=-2.86*(1-limit((t-7)/4)+limit((t-31)/4))
+  scope.position.y=.92*pulse;scope.rotation.y=pi*pulse
+  bubbles.forEach((o,j)=>{
+   o.visible=sub.visible&&(pulse>0||t<11||t>31)
+   let u=(j*.23+time*.86)%1
+   o.position.set(Math.sin(j*13)*1.85,u*1.85,1.25+.25*Math.sin(j));o.scale.setScalar(1.28-u)
+  })
   foam.forEach((o,j)=>{o.visible=t<11||t>37;o.scale.x=.7+.55*Math.sin(time*5+j)})
-  if((signal===0&&t>=8)||(signal===1&&t>=29)){effect(31,pan(boat));signal++}
+  if((signal===0&&t>=8)||(signal===1&&t>=29)){effect(ship.sound,pan(boat));signal++}
  }
- return {ship,step}
+ return {ship,step,arrive}
 }
 const harbor=port()
 
@@ -685,11 +750,11 @@ if(d<best&&d<Math.max(33,viewH*len/(camera.top*2))){best=d;choice=o;point=pos}}
 for(let a of cars)for(let j of [-.32,0,.32])check(a,new V(a.L*j,1,0).applyMatrix4(a.root.matrixWorld),1.72)
 if(railcar?.p.visible)for(let j=0;j<railcar.n;j++)for(let i of [-2,0,2])check(railcar,railcar.p.position.clone().add(new V(-j*6.15+i,1.55,0)),2)
 for(let toy of works.toys)for(let p of [[0,1.3,-.78],[0,1.3,.7],[-.25,2.3,.5],[0,1,1.6]])check(toy,new V(...p).applyMatrix4(toy.obj.matrixWorld),1.85)
-if(harbor.ship.obj.visible)for(let j of [-2,0,2])check(harbor.ship,new V(j,1.56,0).applyMatrix4(harbor.ship.obj.matrixWorld),2.06)
+if(harbor.ship.obj.visible)for(let j of [-2,0,2])for(let y of (harbor.ship.sound===37?[1,2.6,4]:[1.2]))check(harbor.ship,new V(j,y,0).applyMatrix4(harbor.ship.obj.matrixWorld),2.06)
 if(flight){best=Infinity;for(let j of [-1,0,1])check(flight,new V(j*(flight.jet?3.74:1.3),0,0).applyMatrix4(flight.obj.matrixWorld),flight.jet?2.58:2.1);if(flight.jet)for(let i of sides)check(flight,new V(-.44,0,2.72*i).applyMatrix4(flight.obj.matrixWorld),2.09);}
 if(!choice)return
 hit=lastTap=time;choice.fx=time+(choice.sound==21?3.6:choice.sound==22?2.8:2);halo.position.copy(point);halo.quaternion.copy(camera.quaternion)
-effect(choice.sound??(choice.p?(choice.t===5?36:15+choice.t):choice.t>=21?choice.t+11:choice.t>=15?choice.t+10:choice.t),point.project(camera).x)
+effect(choice.sound??(choice.p?(choice.t===5?36:15+choice.t):choice.t===25?6:choice.t===26?2:choice.t>=21?choice.t+11:choice.t>=15?choice.t+10:choice.t),point.project(camera).x)
 if(!choice.p&&[6,9,11,19,20,22].includes(choice.t)&&!(choice.t===22&&choice.work>time))choice.pending=true}
 canvas.onpointerdown=tap;onpointerup=onpointercancel=()=>clearTimeout(held);oncontextmenu=e=>e.preventDefault()
 title.onclick=()=>{audio();playing=true;if(dirty)resize();r.render(scene,camera);title.hidden=true;effect(0)}
