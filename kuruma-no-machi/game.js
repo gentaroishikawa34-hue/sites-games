@@ -86,8 +86,103 @@ for(let s of sides){for(let j=-3;j<=3;j++)B(j%2?gold:black,x+j*.15,3.48+j*s*.15,
 let m=new T.MeshBasicMaterial();bells.push(m);cyl(town,black,x+s*.28,2.54,z,.28,.32).rotation.x=pi/2;cyl(town,m,x+s*.28,2.54,z,.19,.35).rotation.x=pi/2}
 let arm=group(town,x,1.1,z);bars.push({arm,i});for(let j=0;j<14;j++)box(arm,j%2?black:gold,-i*(j+.5)*.27,0,0,.272,.12,.12);merge(arm)}
 merge(town);town.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial&&!bars.some(b=>b.arm===o.parent))o.fixed=true})
-const names='car kei sport police fire ambulance bus taxi truck dump mixer garbage bike trailer classic formula crane icecream offroad doubledecker minivan'.split(' '),lengths=[3.8,3.15,4,4,4.8,4.6,5.4,3.9,4.9,4.7,5,4.8,2.36,6,3.88,4.45,4.95,4.28,4.1,5.68,4.34],pool=names.map(()=>[]),cars=[],models=globalThis.KURUMA_MODELS||{},loader=new GLTFLoader()
+const names='car kei sport police fire ambulance bus taxi truck dump mixer garbage bike trailer classic formula crane icecream offroad doubledecker minivan carrier ladder carriage tank'.split(' '),lengths=[3.8,3.15,4,4,4.8,4.6,5.4,3.9,4.9,4.7,5,4.8,2.36,6,3.88,4.45,4.95,4.28,4.1,5.68,4.34,6,5.4,6,5],pool=names.map(()=>[]),cars=[],models=globalThis.KURUMA_MODELS||{},loader=new GLTFLoader()
+// Special arrivals replace normal slots. Shuffle without replacement within each class.
+let ultraDue=300+rand()*180,mythDue=600+rand()*300,ultras=[],myths=[],inspection=false
+function specialClock(){
+ if(time>=ultraDue&&!ultras.length)ultras=pick([[21,22,25],[22,21,25],[25,22,21],[25,21,22],[21,25,22],[22,25,21]])
+ if(time>=mythDue&&!myths.length)myths=rand()<.5?[23,24]:[24,23]
+ if(time>=ultraDue&&ultras.at(-1)===25&&!railcar){
+  inspection=true;ultras.pop();ultraDue=time+300+rand()*180;nextTrain=time
+ }
+}
+function rareToy(t){
+ let root=group(scene),body=group(root),tool=group(body),L=lengths[t],f=L/2,wheels=[],legs=[],parts=[]
+ let lamp=new T.MeshBasicMaterial(),stop=new T.MeshBasicMaterial(),blink=sides.map(()=>new T.MeshBasicMaterial()),beacon=new T.MeshBasicMaterial()
+ let b=(...a)=>box(body,...a),u=(...a)=>box(tool,...a)
+ const olive=0x687745,wood=0x894023,cream=0xffe6a2
+ if(t===21||t===22){
+  const c=t===21?0x1757b5:red
+  b(black,0,.52,0,L,.31,1.77)
+  b(c,f-.76,1.4,0,1.52,1.94,1.91,.16)
+  b(glass,f-.63,1.77,0,1.31,.85,1.94,.11);b(glass,f,1.77,0,.1,.78,1.68,.04)
+  b(steel,f,.74,0,.1,.27,1.82);b(black,f,1,0,.11,.36,.89)
+  for(let s of sides){b(lamp,f+.052,.95,s*.71,.08,.24,.35);b(stop,-f,.64,s*.72,.06,.21,.33)}
+  if(t===21){
+   let palette=[red,white,green,gold,0x6bc8ff,0xff799c]
+   for(let deck=0;deck<2;deck++){
+    let y=.79+deck*1.06
+    b(steel,-.8,y,0,4.38,.13,1.92)
+    for(let j=0;j<3;j++){
+     let x=-2.26+j*1.45,col=palette[j+deck*3]
+     b(col,x,y+.35,0,1.32,.4,.86,.09);b(glass,x-.08,y+.63,0,.82,.3,.79,.08);b(col,x-.08,y+.79,0,.75,.07,.8)
+     for(let s of sides)for(let k of sides)cyl(body,black,x+k*.41,y+.21,s*.416,.15,.12).rotation.x=pi/2
+     b(lamp,x+.66,y+.37,0,.035,.09,.62)
+    }
+   }
+   for(let s of sides)for(let x of [-2.92,-.08,1.32])b(blue,x,1.38,s*.89,.1,1.25,.1)
+   b(beacon,f-.7,2.43,0,.34,.18,1.18)
+  }else{
+   b(red,-.78,1.36,0,3.74,1.65,1.95,.09)
+   for(let s of sides){for(let i=0;i<3;i++)b(steel,-2+i*1.18,1.42,s*.98,1.02,1.03,.045);b(white,-.74,.81,s*.99,3.64,.12,.05)}
+   b(beacon,f-.66,2.52,0,.42,.26,1.48,.08)
+   cyl(body,steel,-1.87,2.44,0,.55,.47);tool.position.set(-1.87,2.68,0)
+   let ext=group(tool);parts.push(ext)
+   for(let [p,w,c] of [[tool,.46,white],[ext,.29,steel]]){
+    for(let s of sides)box(p,c,1.95,.05,s*w,4.25,.16,.1)
+    for(let i=0;i<13;i++)box(p,c,i*.33,.05,0,.086,.092,w*2)
+   }
+   box(ext,red,4.16,.17,0,.48,.59,1.03);merge(ext)
+  }
+ }else if(t===23){
+  b(0x852344,-1.52,.93,0,2.49,.52,1.57,.15);b(gold,-1.51,.76,0,2.48,.12,1.63)
+  b(0x772049,-1.56,2.45,0,2.56,.32,1.84,.15);b(gold,-1.56,2.29,0,2.61,.09,1.86)
+  for(let s of sides){
+   for(let x of [-2.55,-.5])b(wood,x,1.73,s*.71,.1,1.2,.1)
+   b(cream,-1.55,1.36,s*.71,2.05,.4,.09);b(0xb22843,-2.27,1.91,s*.71,.46,.79,.13)
+   b(wood,.55,.94,s*.52,2.22,.1,.1);b(lamp,-.43,1.78,s*.77,.18,.34,.19)
+  }
+  b(0x472648,-1.9,1.55,0,.3,.83,1.3)
+  b(wood,1.42,1.18,0,1.69,.75,.76,.32);b(black,1.55,1.19,0,.17,.79,.79)
+  b(black,.55,.99,0,.23,.96,.22,.08).rotation.z=-.32
+  tool.position.set(1.99,1.4,0)
+  u(wood,.14,.28,0,.52,.99,.54,.18).rotation.z=-.35
+  u(black,-.09,.39,0,.17,.95,.47,.06).rotation.z=-.37
+  u(wood,.53,.74,0,.91,.52,.52,.16).rotation.z=-.24
+  u(0x47271d,.88,.62,0,.28,.38,.5,.09)
+  for(let s of sides){
+   u(wood,.3,1.09,s*.18,.14,.34,.14,.05);u(black,.55,.81,s*.26,.1,.1,.06)
+   for(let j of sides){let leg=group(body,1.42+j*.54,.99,s*.24);box(leg,wood,0,-.42,0,.19,.9,.18);box(leg,black,.04,-.89,0,.26,.17,.2);merge(leg);legs.push({leg,phase:s*j})}
+  }
+ }else{
+  b(olive,-.19,1,0,4.22,.76,1.9,.21)
+  for(let s of sides){
+   b(black,-.22,.54,s*.81,4.03,.91,.51,.26)
+   b(olive,-.19,1.03,s*.84,4.22,.17,.54)
+   b(lamp,1.94,1.13,s*.65,.08,.2,.29)
+   for(let j=0;j<10;j++)b(0x515947,-1.96+j*.39,.94,s*1.065,.22,.11,.045)
+  }
+  tool.position.set(-.46,1.44,0)
+  u(0x566b3e,0,.23,0,2.03,.79,1.44,.3);cyl(tool,olive,-.27,.67,0,.43,.2)
+  cyl(tool,olive,1.78,.29,0,.13,2.05).rotation.z=pi/2
+  u(black,2.76,.29,0,.26,.32,.32,.04)
+  u(steel,-.68,1.14,.36,.037,1.09,.037);u(0xff8536,-.96,1.53,.36,.55,.32,.044)
+ }
+ for(let s of sides)for(let x of t===23?[-2.27,-.65]:t===24?[-1.69,-.96,-.23,.5,1.23]:[-f+.65,-f+1.56,f-.7]){
+  let rad=t===23?.59:t===24?.35:.4,steering=group(root,x,rad+(t===24?.11:0),s*(t===24?1.04:.89)),wheel=group(steering)
+  if(t===23){
+   part(wheel,new T.TorusGeometry(.54,.058,6,20),wood,0,0,0)
+   for(let j=0;j<5;j++)box(wheel,gold,0,0,0,1.04,.044,.06).rotation.z=j*pi/5
+  }else cyl(wheel,t===24?olive:black,0,0,0,rad,t===24?.075:.22).rotation.x=pi/2
+  cyl(wheel,t===23?wood:steel,0,0,s*.08,.16,.12).rotation.x=pi/2
+  box(wheel,black,0,0,s*.15,.21,.058,.04)
+  merge(wheel);wheels.push({wheel,steering,front:false})
+ }
+ merge(tool);merge(body)
+ return {root,body,tool,wheels,lamp,stop,blink,beacon,L,t,legs,parts}
+}
 function make(t){
+if(t>=21){let a=rareToy(t);attachModel(a);return a}
 let root=group(scene),body=group(root),L=lengths[t],f=L/2,w=t==12?.65:L>4.5?1.98:1.76,c=[pick([blue,red,white,0x31baab]),pick([gold,0xff7277,0x61ceef]),0xff4624,white,red,white,white,gold,blue,gold,gold,0x41b788,red,0x2356ba,0x854141,pick([red,blue,0x08b79e]),gold,0xff86ac,0x689437,0xd71934,pick([0x6142ad,0x31aeb0,0x86b9eb])][t],b=(...a)=>box(body,...a),wheels=[],lamp=new T.MeshBasicMaterial(),stop=new T.MeshBasicMaterial(),blink=sides.map(()=>new T.MeshBasicMaterial()),beacon=new T.MeshBasicMaterial(),tool=group(body),large=[4,8,9,10,11,13,16].includes(t),van=t==5||t==6||t==17||t==19||t==20
 if(!gl)box(root,0x394154,.14,.045,-.1,L+.14,.02,w+.28);let base=t==12?.42:t==2?.64:.84,roof=t==2?1.2:t==20?1.97:van?2.48:large?2.34:t==1?1.88:1.62
 if(t==15){
@@ -156,15 +251,18 @@ cyl(wheel,black,0,0,0,.39,.28).rotation.x=pi/2
 for(let a of i?[i]:sides){cyl(wheel,steel,0,0,a*.15,.244,.034).rotation.x=pi/2;box(wheel,black,0,0,a*.176,.28,.079,.04)}
 merge(wheel);wheels.push({steering,wheel,front:j>0})}
 merge(tool);merge(body)
+let a={root,body,tool,wheels,lamp,stop,blink,beacon,L,t}
+attachModel(a);return a}
+function attachModel({root,body,wheels,t}){
 if(models[names[t]])loader.load(models[names[t]],g=>{body.visible=false;wheels.forEach(a=>a.steering.visible=false);root.add(g.scene);root.userData.glb=g.scene})
-return {root,body,tool,wheels,lamp,stop,blink,beacon,L,t}}
+}
 let time=0,playing=false,closed=false,next=[1,5,9,13],convoy=-1
 // distance s measured from start of arc. heading angles clockwise in XZ.
 function spawn(k,t,s,turn=pick([-1,0,0,0,1])){
 let a=pool[t].pop()||make(t);a.root.visible=true
-if(t==15)turn=0;if(t==13)turn=1;if((t==6||t==19)&&k==2)turn=0
+if(t>=21||t==15)turn=0;if(t==13)turn=1;if((t==6||t==19)&&k==2)turn=0
 let radius=4+turn*1.77
-Object.assign(a,{s,k,turn,radius,len:turn?radius*pi/2:8,out:(k+turn+4)%4,v:0,speed:(t==15?5.42:t==12||t==2?4.8:a.L>4.5?3.16:3.88)+rand()*.54,fx:0,work:0,waiting:0,checked:false,called:false,pending:false,pass:false,priority:[3,4,5].includes(t)&&rand()<.34,bus:t==6||t==19,flash:0})
+Object.assign(a,{s,k,turn,radius,len:turn?radius*pi/2:8,out:(k+turn+4)%4,v:0,gait:0,clop:0,speed:(t==23?2.48:t==24?2.8:t==15?5.42:t==12||t==2?4.8:a.L>4.5?3.16:3.88)+rand()*.54,fx:0,work:0,waiting:0,checked:false,called:false,pending:false,pass:false,priority:[3,4,5].includes(t)&&rand()<.34,bus:t==6||t==19,flash:0})
 cars.push(a);pose(a)}
 function pose(a){
 let {k,s,turn,len,radius}=a,h=k*pi/2,u=Math.max(0,Math.min(len,s)),d=turn*u/radius
@@ -174,10 +272,13 @@ spawn(0,4,3,0);cars[0].pass=true;spawn(0,6,-5,0);spawn(1,5,-4.05,0);spawn(2,7,-4
 function signal(k){let t=(time+9*(k%2))%18;return t<6.5?0:t<7.6?1:2}
 let rareAt=15+rand()*12,rareBag=[15,19,20]
 function traffic(dt){
+specialClock()
 for(let l of lights)l.m.color.setHex(l.n==signal(l.axis)?[0x00ff96,0xffce01,0xff2412][l.n]:0x39434a)
 for(let k=0;k<4;k++)if(time>next[k]&&cars.filter(a=>a.k===k&&a.s<0).length<3&&!cars.some(a=>a.k==k&&a.s< -25)){
 let t=convoy==k?4:pick([0,0,0,1,1,2,3,4,5,6,7,8,9,10,11,12,13,rand()<.2?14:0])
-if(time>=rareAt&&convoy!=k){
+if(convoy!=k&&k%2===0&&time>=mythDue&&myths.length){t=myths.pop();mythDue=time+600+rand()*300}
+else if(convoy!=k&&k%2===0&&time>=ultraDue&&ultras.length&&ultras.at(-1)!==25){t=ultras.pop();ultraDue=time+300+rand()*180}
+else if(time>=rareAt&&convoy!=k){
  if(!rareBag.length)rareBag=[15,16,17,18,19,20]
  t=rareBag.splice(Math.floor(rand()*rareBag.length),1)[0];rareAt=time+28+rand()*25
 }
@@ -203,18 +304,29 @@ if(!a.checked&&s<=line+.01){hold(line);if(s>line-.04)a.checked=true}}
 if(out==3&&e>=0){let line=len+8.25-half;if(closed||!a.checked){hold(line);if(s>line-.04)a.checked=true}}
 if(a.bus&&out==2&&e>0&&e<5.1){hold(len+5);if(e>4.94){a.bus=false;a.pending=true}}
 if(a.pending&&((!a.pass&&s<stopLine+.1&&(k!=1||s< -18||s>=stopLine-.15))||(e>half+.4&&(out!=3||e>13+half)))){
-a.pending=false;a.work=time+1.9;effect([6,19,20].includes(t)?'door':'work',pan(a.root))}
+a.pending=false;a.work=time+(t===22?4.4:1.9);effect([6,19,20].includes(t)?'door':'work',pan(a.root))}
 let target=a.work>time?0:Math.min(a.speed,Math.sqrt(8*Math.max(0,gap)),turn&&s>-2&&e<0?2.55:10)
 let brake=target<a.v-.02
 a.v+=Math.max(-6*dt,Math.min(3*dt,target-a.v));a.s+=Math.max(0,Math.min(gap,a.v*dt));pose(a)
 if(e>36){a.root.visible=false;pool[t].push(a);cars.splice(cars.indexOf(a),1);continue}
-let on=a.fx>time,run=on||(a.priority&&s>-10&&e<6),work=Math.sin(pi*limit((a.work-time)/1.9))
+let on=a.fx>time,run=on||(t===22&&a.work>time)||(a.priority&&s>-10&&e<6),work=Math.sin(pi*limit((a.work-time)/1.9))
 a.lamp.color.setHex(on?0xffff68:0xfff6df);a.stop.color.setHex(brake||a.v<.2?0xff1709:0x9d1718)
-a.beacon.color.setHex(t==7?on?gold:white:run&&Math.sin(time*14)>0?0xffd2bf:0xef0013)
+a.beacon.color.setHex(t===21?(on&&Math.sin(time*12)>0?0xfffa82:0xe98c13):t==7?on?gold:white:run&&Math.sin(time*14)>0?0xffd2bf:0xef0013)
 a.blink.forEach((m,i)=>m.color.setHex(turn==2*i-1&&s>-11&&e<0&&time%1<.5?gold:0xa55018))
 a.body.position.y=on&&[2,12,15,18].includes(t)?.048*Math.sin(time*59):0
 a.body.rotation.z+=((brake?-.043:0)-a.body.rotation.z)*.16
 a.wheels.forEach(o=>{o.wheel.rotation.z-=dt*a.v/.39;o.steering.rotation.y=o.front&&s>0&&e<0?-.39*turn:0})
+if(t===22){
+ let lift=Math.sin(pi*limit((a.work-time)/3.7))**2
+ a.tool.rotation.z=.85*lift;a.parts[0].position.x=2.65*lift
+}
+if(t===23){
+ a.gait+=dt*a.v*3.8
+ for(let {leg,phase} of a.legs)leg.rotation.z=phase*.48*Math.sin(a.gait)
+ a.tool.rotation.z=.08*Math.sin(a.gait)+(on?.16*Math.sin(time*7):0)
+ if(a.v>.5&&a.gait>=a.clop&&Math.abs(a.root.position.x)<12){effect('hoof',pan(a.root));a.clop=a.gait+2*pi}
+}
+if(t===24)a.tool.rotation.y=on?.7*Math.sin(pi*(a.fx-time)):0
 if(t==16)a.tool.rotation.z=.48+.63*Math.sin(pi*limit((a.fx-time)/2))
 if(t==17)a.tool.rotation.z=on?.32*Math.sin(time*10):0
 if(t==6||t==19||t==20)a.tool.position.x=(t==20?-.19:1.34)-work*(t==20?1.12:.86)
@@ -251,6 +363,7 @@ function engines(){
  lastMix=time
  const now=ac.currentTime,near=[]
  for(let a of cars){
+  if(a.t===23)continue
   let q=a.root.position.clone();q.y=1;q.project(camera)
   let strength=limit((1.2-Math.max(Math.abs(q.x),Math.abs(q.y)))*3)
   if(strength>0)near.push({a,strength,x:q.x,score:strength*(.45+a.v/4)/(1+q.lengthSq())})
@@ -260,7 +373,7 @@ function engines(){
   v.gain.gain.setTargetAtTime(0,now,.065);v.src.stop(now+.32);running.delete(a)
  }
  for(let {a,strength,x} of near){
-  let heavy=[4,6,8,9,10,11,13,19].includes(a.t),name=heavy?'diesel':'idle'
+  let heavy=[4,6,8,9,10,11,13,19,21,22,24].includes(a.t),name=heavy?'diesel':'idle'
   if(!samples[name])continue
   let v=running.get(a)
   if(!v){v=voice(name,true);v.src.start(now,.25+rand()*4);running.set(a,v)}
@@ -290,6 +403,8 @@ master.gain.value=+vol.value;ac.resume()}
 vol.oninput=()=>master.gain.setTargetAtTime(+vol.value,ac.currentTime,.04)
 function pan(o){return Math.max(-1,Math.min(1,o.position.clone().project(camera).x))}
 function effect(t,x=0){
+if(t===32)t=8
+if(t===33)t=4
 if(t===29)t=6
 if(t===30)t=7
 if(t===25)t=2
@@ -304,6 +419,13 @@ if(freq){o.type=type;let list=[freq].flat();list.forEach((f,i)=>o.frequency.line
 filter.frequency.value=cut;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v*(1-.34*Math.abs(x)),at+Math.min(.04,d*.2));g.gain.exponentialRampToValueAtTime(.0001,at+d+.04)
 o.connect(filter).connect(g).connect(p);o.start(at);o.stop(at+d+.06)}
 voices.push(now+.55)
+if(t==='hoof'||t===34){
+ for(let i=0;i<2;i++){note([238-i*34,80],.085,.106,i*.132,'triangle');note(0,.055,.075,i*.132,'sine',880)}
+ if(t===34)for(let i=0;i<3;i++){note(830,.48,.09,i*.24);note(1244,.32,.044,i*.24)}
+ return
+}
+if(t===35){note([55,86,59],1.6,.14,0,'sawtooth',310);for(let i=0;i<10;i++){note(0,.09,.14,i*.118,'sine',820);note(130+i%2*43,.08,.067,i*.118)}return}
+if(t===36){for(let f of [392,494])note([f*.97,f,f],1.35,.095,0,'triangle');return}
 if(t==31){note(126,2,.14,0,"triangle");note(168,2,.13);return}
 if(t==27){[659,784,988,784].forEach((f,i)=>note(f,.38,.115,i*.15));return}
 if(t==21||t==22){note([77,142,106,70],1.7,.13,0,'sawtooth',440);note(0,1.3,.24,.3,'sine',1250);note(85,.25,.18,1.35);return}
@@ -319,39 +441,40 @@ for(let j=0;j<(t>=15?1:2);j++)for(let h of [1,1.22,2.006])note([f*h*.91,f*h,f*h,
 if(t==19||t==11)note(0,1.4,.24,0,'sine',1700)}
 const trains=[],smoke=[]
 function train(t){
-let p=group(scene),n=[4,4,8,5,4][t],color=[green,red,blue,blue,gold][t],lamp=new T.MeshBasicMaterial()
+let p=group(scene),n=[4,4,8,5,4,5][t],color=[green,red,blue,blue,gold,blue][t],lamp=new T.MeshBasicMaterial()
 for(let j=0;j<n;j++){let x=-j*6.15,b=(c,u,y,z,...a)=>box(p,c,x+u,y,z,...a)
 b(black,0,.41,0,5.86,.44,2)
 if(t==4&&!j){cyl(p,black,x,1.45,0,.92,4.68).rotation.z=pi/2;cyl(p,black,x+1.62,2.59,0,.49,.92,.33);b(black,-2,1.68,0,1.66,2.54,2.3);b(red,0,.56,0,5.94,.22,2.32)
 for(let k=-2;k<3;k++)cyl(p,steel,x+k,.56,0,.48,2.26).rotation.x=pi/2}
 else if(t==2&&j){b(pick([0xb43156,blue,green]),0,1.57,0,5.84,2.24,2.15,.08);for(let i=-5;i<=5;i++)b(steel,i*.51,1.63,1.08,.06,2.1,.04)}
-else{let nose=t==3&&!j,l=nose?4:6,u=nose?-1:0
-b(t==0?0xd0d7da:t==4?0x61402e:white,u,1.62,0,l,2.38,2.29,.28)
+else{let nose=(t==3||t==5)&&!j,l=nose?4:6,u=nose?-1:0
+b(t==0?0xd0d7da:t==4?0x61402e:t==5?0xffdc10:white,u,1.62,0,l,2.38,2.29,.28)
 b(color,u,1.13,0,l+.01,.26,2.31)
 for(let m=0;m<(nose?4:6);m++)b(glass,-2.41+m*.94,1.95,0,.71,.71,2.32,.08)
 b(glass,u+l/2,2,0,.12,.86,1.94,.07)
-if(nose){b(white,1.74,1.05,0,4.65,1.25,2.24,.57);b(white,1.86,1.79,0,3.64,.56,2.13,.27).rotation.z=-.37}
+if(nose){b(t==5?0xffdc10:white,1.74,1.05,0,4.65,1.25,2.24,.57);b(t==5?0xffdc10:white,1.86,1.79,0,3.64,.56,2.13,.27).rotation.z=-.37}
 else b(steel,0,2.86,0,2.4,.21,1.31,.1)}
-if(!j)for(let i of sides)b(lamp,t==3?3.98:2.99,1.08,i*.68,.12,.29,.39)}
+if(t==5&&j)for(let i of sides)b(lamp,i*.84,3.04,0,.58,.21,1.21,.08)
+if(!j)for(let i of sides)b(lamp,t==3||t==5?3.98:2.99,1.08,i*.68,.12,.29,.39)}
 merge(p);p.visible=false;trains.push({p,lamp,n,t,fx:0})}
-for(let i=0;i<5;i++)train(i)
+for(let i=0;i<6;i++)train(i)
 for(let i=0;i<8;i++){let q=ball(scene,0xe1e5ef,0,0,0,.56);q.visible=false;smoke.push(q)}
 let nextTrain=35+rand()*15,which=0,railcar,gate=0,warn=0,ring=0,road=0,track=0
 function railway(dt){
 if(time>=nextTrain&&!railcar){
-let t=which==0?0:which==1?3:pick([0,1,1,2,2,3,3,0,4]);which++
-railcar=trains[t];railcar.whistle=false;railcar.p.position.set(-37,t==3?3.93:.24,t==3?high:rail);closed=t!=3;warn=time;nextTrain=time+65+rand()*45}
+let t=inspection?5:which==0?0:which==1?3:pick([0,1,1,2,2,3,3,0,4]);which++;inspection=false;let elevated=t===3||t===5
+railcar=trains[t];railcar.whistle=false;railcar.p.position.set(-37,elevated?3.93:.24,elevated?high:rail);closed=!elevated;warn=time;nextTrain=time+65+rand()*45}
 let clear=!cars.some(a=>Math.abs(a.root.position.z-rail)<2.1+a.L/2)
 gate=limit(gate+dt*(closed?(clear&&time-warn>1?.72:0):-1))
 for(let {arm,i} of bars)arm.rotation.z=-i*(1-gate)*1.49
 bells.forEach((m,j)=>m.color.setHex(closed&&j%2==Math.floor(time*3)%2?0xff2011:0x581119))
 if(closed&&time>ring){effect('bell',.16);ring=time+.55}
 if(railcar&&(gate==1||!closed)){
-let {p,n,t,fx,lamp}=railcar;p.visible=true;p.position.x+=dt*[8,10,7,14,7][t];lamp.color.setHex(time<fx?gold:white)
+let {p,n,t,fx,lamp}=railcar;p.visible=true;p.position.x+=dt*[8,10,7,14,7,9.5][t];lamp.color.setHex(t===5?(time<fx?(Math.sin(time*12)>0?0x72ffff:0xffffff):0x54678a):time<fx?gold:white)
 if(t==4&&!railcar.whistle&&p.position.x>-15){effect(19,-.8);railcar.whistle=true}if(time>track){effect('track',pan(p));track=time+.19}
 if(t==4)smoke.forEach((q,i)=>{let u=(time*.63+i/8)%1;q.visible=true;q.position.set(p.position.x+1.6-6*u,3.3+3*u,rail);q.scale.setScalar(.4+u)})
 if(p.position.x>36+n*6.15){p.visible=false;closed=false;railcar=null;smoke.forEach(q=>q.visible=false)}}
-if(!samples.idle&&time>road){let a=pick(cars.filter(a=>a.v>1&&Math.abs(pan(a.root))<.97));if(a)effect('road',pan(a.root));road=time+.23}}
+if(!samples.idle&&time>road){let a=pick(cars.filter(a=>a.t!==23&&a.v>1&&Math.abs(pan(a.root))<.97));if(a)effect('road',pan(a.root));road=time+.23}}
 // Off-road toys occupy the near right block, outside all traffic paths.
 function construction(){
  let lot=group(scene,8.05,.18,8.7)
@@ -566,8 +689,8 @@ if(harbor.ship.obj.visible)for(let j of [-2,0,2])check(harbor.ship,new V(j,1.56,
 if(flight){best=Infinity;for(let j of [-1,0,1])check(flight,new V(j*(flight.jet?3.74:1.3),0,0).applyMatrix4(flight.obj.matrixWorld),flight.jet?2.58:2.1);if(flight.jet)for(let i of sides)check(flight,new V(-.44,0,2.72*i).applyMatrix4(flight.obj.matrixWorld),2.09);}
 if(!choice)return
 hit=lastTap=time;choice.fx=time+(choice.sound==21?3.6:choice.sound==22?2.8:2);halo.position.copy(point);halo.quaternion.copy(camera.quaternion)
-effect(choice.sound??(choice.p?15+choice.t:choice.t>=15?choice.t+10:choice.t),point.project(camera).x)
-if(!choice.p&&[6,9,11,19,20].includes(choice.t))choice.pending=true}
+effect(choice.sound??(choice.p?(choice.t===5?36:15+choice.t):choice.t>=21?choice.t+11:choice.t>=15?choice.t+10:choice.t),point.project(camera).x)
+if(!choice.p&&[6,9,11,19,20,22].includes(choice.t)&&!(choice.t===22&&choice.work>time))choice.pending=true}
 canvas.onpointerdown=tap;onpointerup=onpointercancel=()=>clearTimeout(held);oncontextmenu=e=>e.preventDefault()
 title.onclick=()=>{audio();playing=true;if(dirty)resize();r.render(scene,camera);title.hidden=true;effect(0)}
 $('#end').onclick=()=>{playing=false;title.hidden=false;menu.close();ac.suspend()}

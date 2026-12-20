@@ -396,38 +396,38 @@
   {
     "slug": "kuruma-no-machi",
     "archive": "kuruma-no-machi-public.zip",
-    "bytes": 2257137,
-    "sha256": "0b0b383f8ddbc361f3a41322cbdf828cd9f72b93c850e20aea6baad48beac049",
-    "git_sha": "3412da95470b1f525e915017c4d7cc4c03e41367",
+    "bytes": 2259535,
+    "sha256": "4d7694219b2980f92ca76332ca98a6f2eb2810e09a8c93cdec3c674f4636fbd9",
+    "git_sha": "239c43f747c67cfcb33c102780186cab7a4a99ea",
     "adjusted_files": [],
     "parts": [
       {
         "name": "kuruma-no-machi-public.zip.part1",
-        "git_sha": "d6718b5f0a8b5cb1dbb826e0e98c87ba4b980c1d"
+        "git_sha": "02394634886638db857742f42a76737c07da7ecf"
       },
       {
         "name": "kuruma-no-machi-public.zip.part2",
-        "git_sha": "772ec5d368c4b0b62ffd8b09cc8ba0f2d141e12b"
+        "git_sha": "acf1421f249244bc9318420e13966fcd1ea8315d"
       },
       {
         "name": "kuruma-no-machi-public.zip.part3",
-        "git_sha": "36aabe884b47c37f85c705b943195b93d92e15cd"
+        "git_sha": "af9a6e09775ffb76c81b6fa4c3747320a3531469"
       },
       {
         "name": "kuruma-no-machi-public.zip.part4",
-        "git_sha": "5ae3ede102f9be01d711c52071044c67a6a5e27f"
+        "git_sha": "c70b5f183a93c1e84196f49bad9440c67c6a2c0e"
       },
       {
         "name": "kuruma-no-machi-public.zip.part5",
-        "git_sha": "9f92bc457203a2acd674fc14ebdc29549928433b"
+        "git_sha": "d2e59c3220205f3def44641fc6e495ae96dd4de8"
       },
       {
         "name": "kuruma-no-machi-public.zip.part6",
-        "git_sha": "168b7cbc1dde4fa029503d0a2c831db9e937d7eb"
+        "git_sha": "f70b8e84f2ab0f5a018f8ac71a3b1226ef53a361"
       },
       {
         "name": "kuruma-no-machi-public.zip.part7",
-        "git_sha": "c35ed6e31fc92e6091ff4133cc998144768efb9d"
+        "git_sha": "3ccc5ef653280ff6835e75c942c187dfeb7b7b24"
       }
     ]
   }
