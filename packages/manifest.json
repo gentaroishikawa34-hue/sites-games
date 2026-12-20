@@ -388,5 +388,39 @@
         "git_sha": "ffb727e366ee8ab5109f50dc0c57f3316f6dd2ab"
       }
     ]
+  },
+  {
+    "slug": "kuruma-no-machi",
+    "archive": "kuruma-no-machi-public.zip",
+    "bytes": 1758556,
+    "sha256": "1e37ebac5034e5c336b466cdac973c39198535bd8b6127922b5002691a7c01a7",
+    "git_sha": "560a4f63819eda0ebe42698f67a685ed02add9bf",
+    "adjusted_files": [],
+    "parts": [
+      {
+        "name": "kuruma-no-machi-public.zip.part1",
+        "git_sha": "d09f0e212c734fc04eb7808f83bd9835601f050c"
+      },
+      {
+        "name": "kuruma-no-machi-public.zip.part2",
+        "git_sha": "2ec2ffe0819becac12ebe22d443bd86fcd59519c"
+      },
+      {
+        "name": "kuruma-no-machi-public.zip.part3",
+        "git_sha": "6db76a744587223b9d3963131db4aa369248927f"
+      },
+      {
+        "name": "kuruma-no-machi-public.zip.part4",
+        "git_sha": "58b0ae91937e172c9af2d5cebdf4bda628ada6d7"
+      },
+      {
+        "name": "kuruma-no-machi-public.zip.part5",
+        "git_sha": "fc13fcbb3cf39b48f2d0db1099dfac2f86a28612"
+      },
+      {
+        "name": "kuruma-no-machi-public.zip.part6",
+        "git_sha": "08fe910e9e744c30464baf6540cabd8a48a74328"
+      }
+    ]
   }
 ]

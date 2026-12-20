@@ -1,0 +1,19 @@
+<!doctype html><html lang="ja"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>くるまのまち</title>
+<style>
+@font-face{font-family:toy;src:url(head.woff)}
+*{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#bde9ff;font-family:system-ui;color:#173d55}
+canvas,main{position:fixed;inset:0;width:100%;height:100%}
+main{background:linear-gradient(#10487926,transparent 47%,#082e421e),url(town.webp) center/cover;display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer}
+h1{display:flex;margin:0;position:absolute;top:11%;font: min(14.6vw,24vh)/1 toy,sans-serif;filter:drop-shadow(0 .055em #205073) drop-shadow(0 .045em .025em #12243855);transform:rotate(-4deg)}
+b{font-weight:400;paint-order:stroke fill;-webkit-text-stroke:.135em white;color:#f64030;transform:rotate(-8deg)}
+b:nth-child(2){color:#ffac09;transform:translateY(-9%) rotate(6deg)}b:nth-child(3){color:#009ee4;transform:rotate(-4deg)}b:nth-child(4){color:#22b969;transform:translateY(13%) rotate(11deg);font-size:.8em}b:nth-child(5){color:#ff6235;transform:rotate(-5deg)}b:last-child{color:#009ee4;transform:rotate(9deg)}
+button{cursor:pointer;border:0;border-radius:100px;background:#ffd637;color:#193850;font:bold 18px system-ui;padding:12px 22px}
+#go{position:absolute;bottom:11%;font-size:min(8vh,9vw);height:2em;width:4.2em;padding:0;border:.105em solid white;background:linear-gradient(#fff277,#ffbd04);box-shadow:0 .1em #da7800,0 .18em .17em #4d22087a;display:flex;align-items:center;justify-content:center;gap:.42em}
+#go:active{transform:translateY(5px)}i{width:1.87em;height:.66em;background:linear-gradient(#ff5d46,#df1b15);border-radius:.25em .38em .18em .18em;position:relative;box-shadow:inset 0 -.08em #ac251b;transform:translateY(.06em)}
+i:before{content:'';position:absolute;width:.87em;height:.36em;left:.26em;bottom:88%;border:.09em solid #f42e24;border-radius:.33em .38em 0 0;background:linear-gradient(90deg,#c7f5ff 42%,red 42% 50%,#bcf3ff 50%)}
+i:after{content:'';position:absolute;width:.48em;height:.48em;background:radial-gradient(circle,#eee 33%,#233548 36%);border-radius:50%;left:.19em;bottom:-.17em;box-shadow:1em 0 #233548}
+em{width:.68em;height:.84em;background:#824116;clip-path:polygon(0 0,100% 50%,0 100%);border-radius:.12em}
+dialog{border:0;border-radius:25px;padding:26px;color:inherit;text-align:center}dialog::backdrop{background:#13253280}input{width:180px;vertical-align:middle} [hidden]{display:none}
+</style><body><canvas></canvas><main><h1><b>く</b><b>る</b><b>ま</b><b>の</b><b>ま</b><b>ち</b></h1><button id="go" aria-label="あそぶ"><i></i><em></em></button></main>
+<dialog><label>音量　<input type="range" min="0" max="1" step=".01" value=".45"></label><p><button id="full">全画面</button></p><button id="end">おわる</button> <button id="back">つづける</button></dialog><script src="models.js"></script><script src="game.js"></script></body></html>
