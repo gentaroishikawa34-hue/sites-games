@@ -5,7 +5,7 @@ import {cutin} from './cutin.js';
 import {paintHit} from './impact.js';
 import {detonate} from './blast.js';
 import {part} from './parts.js';
-export const sheets={trio:"assets/trio.webp",hideout:'assets/hideout.webp',quarry:'assets/quarry.webp',gear:'assets/gear.webp',suit:'assets/suit.webp',base:'assets/base.webp',right:'assets/right.webp'};
+export const sheets={arenas:'assets/arenas.webp',trio:"assets/trio.webp",hideout:'assets/hideout.webp',quarry:'assets/quarry.webp',gear:'assets/gear.webp',suit:'assets/suit.webp',base:'assets/base.webp',right:'assets/right.webp'};
 const images={};
 const blast=new Image();blast.onload=()=>{images.blast=blast};blast.src=window.embedded?.['assets/blast.webp']||'assets/blast.webp';
 const cuffs=[[90,24,83],[85,23,80],[106,22,84],[95,22,84],[89,24,86],[82,34,79],[84,33,77],[96,34,76]];
@@ -34,8 +34,18 @@ export async function load(progress){
  await new Promise((ok,fail)=>{
   im.onload=ok;im.onerror=()=>fail(Error(path));im.src=window.embedded?.[path]||path;
  });
- // Soften both backgrounds once. Keep the ground sharp where the boots meet it.
- if(key==='quarry'||key==='hideout'){
+ if(key==='arenas'){
+  const w=Math.floor(im.width/2),h=Math.floor(im.height/2)
+  for(const [j,id] of ['dam','tunnel','roof','boss'].entries()){
+   const plate=document.createElement('canvas')
+   plate.width=w-6;plate.height=h-6
+   plate.getContext('2d').drawImage(im,(j%2)*w+3,Math.floor(j/2)*h+3,w-6,h-6,0,0,w-6,h-6)
+   soften(id,plate)
+  }
+ }
+ // Soften the backdrop once while retaining texture at the fighters' feet.
+ function soften(key,im){
+
   const far=document.createElement('canvas'),back=document.createElement('canvas')
   far.width=250;far.height=Math.round(far.width*640/1100);back.width=1100;back.height=640
   far.getContext('2d').drawImage(im,0,0,far.width,far.height)
@@ -47,7 +57,9 @@ export async function load(progress){
   ctx.globalCompositeOperation='destination-over';ctx.drawImage(im,0,0,1100,640)
   ctx.globalCompositeOperation='source-over';ctx.fillStyle=key==='hideout'?'rgba(6,10,17,.29)':'rgba(20,24,32,.16)';ctx.fillRect(0,0,1100,640)
   images[key]=back
- }else images[key]=im;
+ }
+ if(key==='quarry'||key==='hideout')soften(key,im)
+ else if(key!=='arenas')images[key]=im;
  progress(++completed,Object.keys(sheets).length);
  }))
 }
@@ -98,7 +110,7 @@ const motions={
 import {contact,stepPhase} from './choreography.js';
 const isAttack=e=>['attack','critical','finisher','evade'].includes(e?.kind);
 const gaps=[519,594,646];
-export function draw(canvas,fs,e,t,now,previous,loser,impact,solo=null,lab=false,fit=-1){
+export function draw(canvas,fs,e,t,now,previous,loser,impact,solo=null,lab=false,fit=-1,venue='quarry'){
  const g=canvas.getContext('2d');const ratio=canvas.width/1100;g.setTransform(ratio,0,0,ratio,0,0);
  const attack=isAttack(e),actor=e?.actor??0,miss=e?.kind==='evade',heavy=['critical','finisher'].includes(e?.kind);
  const finisher=e?.kind==='finisher'
@@ -106,7 +118,7 @@ export function draw(canvas,fs,e,t,now,previous,loser,impact,solo=null,lab=false
  const gap=mix(gaps[previous],gaps[e?.distance??previous],ease(walk,0,.96))
  g.save()
  camera(g,e,t,gap,impact)
- g.drawImage(lab?images.hideout:images.quarry,0,0,1100,640)
+ g.drawImage(lab?images.hideout:images[venue],0,0,1100,640)
  if(finisher){
   g.save();g.fillStyle='rgba(14,6,24,'+(.46*ease(t,0,.16)*(1-ease(t,.56,.97)))+')'
   g.fillRect(0,0,1100,640);g.restore()

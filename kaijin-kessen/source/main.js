@@ -1,3 +1,5 @@
+import {venues,destination,recordVenue} from './venues.js'
+import {prepareTrack} from './impact.js'
 import {tutorial} from './tutorial.js'
 import {episode,sequence,prelude,captionPhase,captionMS} from './serial.js'
 import {reelSound,stopEntrance} from './impact.js'
@@ -28,6 +30,9 @@ try{
 const saveKey='kaijin-kessen:league:1'
 let g=fresh(),ranked=true,freePair=fs,stored=true
 try{g=restore(JSON.parse(localStorage.getItem(saveKey)))}catch{}
+let venue=venues[g.pending?.venue]?g.pending.venue:'quarry'
+const song=()=>venue==='quarry'?'fight':venue
+for(const [id,label] of Object.entries(venues))$('venue').add(new Option(label,id))
 function save(){
  try{localStorage.setItem(saveKey,JSON.stringify(g))}
  catch{stored=false;$('mission').textContent='保存できません。ページを閉じると進行が失われます。'}
@@ -48,7 +53,7 @@ function travel(destination,arrive){
    layer.hidden=true
    document.querySelector('main').inert=false
    changing=false;last=performance.now()
-   if(event?.kind==='episode'){musicScene('fight');reelSound('wind')}
+   if(event?.kind==='episode'){musicScene(song());reelSound('wind')}
    if(mode==='edit')showIncident()
   },510)
  },235)
@@ -73,12 +78,12 @@ function switchMode(value){
 function dashboard(){
  $('ranked').setAttribute('aria-pressed',ranked)
  $('free').setAttribute('aria-pressed',!ranked)
- $('league').hidden=!ranked;$('sides').hidden=ranked;$('match').hidden=ranked
+ $('venueLine').hidden=ranked; $('league').hidden=!ranked;$('sides').hidden=ranked;$('match').hidden=ranked
  if(!ranked)return
  const base=g.player.base||{}
  const count=g.wins+g.defeats+g.draws
  $('growth').textContent='基礎強化　HP ＋'+(base.hp||0)+'　攻撃 ＋'+(base.attack||0)+'　防御 ＋'+(base.def||0)+'　接近 ＋'+(base.approach||0)+'　離脱 ＋'+(base.escape||0)
- $('schedule').textContent='定期イベントまで '+(15-count%15)+' 戦　／　昇格時にも発生'
+ $('schedule').textContent='定期イベントまで '+(15-count%15)+' 戦　／　次の戦場　'+venues[destination(g)]
  const n=targets[g.rank],boss=trial(g)
  $('grade').textContent=grades[g.rank]+'級'
  $('goal').textContent=n?'昇格まで '+(n-g.points)+' 勝':'最高ランク　'+g.points+'勝'
@@ -202,7 +207,7 @@ function display(){
  const i=solo()
  document.body.classList.toggle('single',i!==null)
  for(let j=0;j<2;j++)document.body.classList.toggle('solo'+j,j===i)
- field.setAttribute('aria-label',i===null?'採石場で左右に向き合う怪人':label(i)+'の改造画面')
+ field.setAttribute('aria-label',i===null?venues[venue]+'で左右に向き合う怪人':label(i)+'の改造画面')
 }
 $('alias').oninput=()=>{
  active().name=$('alias').value
@@ -262,7 +267,7 @@ function finish(){
  report()
  $('take').textContent='決着';$('log').textContent=result.turns+'ターン　'+result.reason;lock(true);
  if(ranked){
-  settle(g,result.winner);save()
+  recordVenue(g,venue);settle(g,result.winner);if(g.pending)g.pending.venue=venue;save()
   if(g.pending)loot()
   else $('battle').textContent='次の対戦へ'
  }
@@ -275,7 +280,7 @@ function next(){
  event=queue.shift();if(mode==='test')display();if(!event){finish();return}
  if(carry)event={...event,carry:true}
  if(prelude(event.kind)){
-  if(event.kind==='episode'&&!changing){musicScene('fight');reelSound('wind')}
+  if(event.kind==='episode'&&!changing){musicScene(song());reelSound('wind')}
   if(event.kind==='arrival')reelSound('steam',event.actor?.88:1)
   if(event.kind==='opening')stopEntrance()
   $('speed').hidden=true
@@ -354,7 +359,9 @@ function battle(){
   queue=[{...ko,distance:event?.distance??1}];next();return
  }
  if(mode!=='edit')return;
- unlock();travel('石切り場　／　出撃',()=>{
+ if(changing)return
+ venue=ranked?destination(g):$('venue').value
+ unlock();prepareTrack(song());travel(venues[venue]+'　／　出撃',()=>{
  stopFanfare();mode='battle';speed=1;$('speed').textContent='1倍速';lock(true);
  result=simulate(...fs.map((f,i)=>({...f,name:label(i)})),Math.floor(Math.random()*4294967296));
  const versus=[label(0),label(1)]
@@ -404,7 +411,7 @@ function paint(now,pose=event?position():0){
   impact.u=Math.max(0,(now-impact.start)/impact.lifetime);
   if(impact.u>=1)impact=null
  }
- draw(field,fs,event,pose,now,previous,loser,impact,solo(),mode==='edit'||mode==='test',mode==='edit'?(now-fittedAt)/930:-1)
+ draw(field,fs,event,pose,now,previous,loser,impact,solo(),mode==='edit'||(mode==='test'&&event?.kind==='attack'),mode==='edit'?(now-fittedAt)/930:-1,venue)
  if(event?.kind==='opening')opening(field,event.versus,elapsed)
 }
 let atTitle=true
@@ -462,11 +469,11 @@ load((n,total)=>{if(!$('retry'))$('notice').textContent='読み込み中　'+n+'
  $('sides').querySelectorAll('button').forEach((b,i)=>{if(i<2)b.onclick=()=>{selected=i;refresh()}});
  $('match').onclick=()=>{fs[selected]={...suit(part(active()[slot]).index),name:active().name};refit()};
  $('shuffle').onclick=()=>{for(const s of SLOTS)active()[s]=catalog[s][Math.floor(Math.random()*catalog[s].length)].id;refit()};
- $('preview').onclick=()=>{unlock();travel('石切り場　／　必殺演習',preview)};
+ $('preview').onclick=()=>{venue=ranked?destination(g):$('venue').value;unlock();travel(venues[venue]+'　／　必殺演習',preview)};
  $('testL').onclick=()=>test('left');$('testR').onclick=()=>test('right');$('battle').onclick=battle;
  $('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('speed').textContent=speed+'倍速'};
  field.width=innerWidth<600?770:990;field.height=field.width*640/1100;
  document.addEventListener('visibilitychange',()=>{last=performance.now()});
  window.setInterval(()=>{if(!event||!clock||performance.now()-last>45)update()},25);
- idle();if(g.pending){loot();$("notice").textContent="戦利品を受け取ってください"}draw(field,fs,null,0,performance.now(),1,-1,null,solo(),mode==='edit');clearTimeout(window.slowTimer);document.querySelector("footer").removeAttribute("inert");showTitle()
+ idle();if(g.pending){loot();$("notice").textContent="戦利品を受け取ってください"}draw(field,fs,null,0,performance.now(),1,-1,null,solo(),mode==='edit',-1,venue);clearTimeout(window.slowTimer);document.querySelector("footer").removeAttribute("inert");showTitle()
 }).catch(err=>{clearTimeout(window.slowTimer);window.bootError();console.error(err)});

@@ -112,8 +112,23 @@ function musicLevel(){
 }
 let scene='lab'
 const musicBuffers={}
+const durations={dam:38.4,tunnel:45,roof:40,boss:36}
+let pendingTrack=null,extraTrack=null
+// Hold only one additional decoded stage loop on phones.
+export function prepareTrack(id){
+ if(!audio||!Object.hasOwnProperty.call(durations,id)||musicBuffers[id]||pendingTrack===id)return
+ pendingTrack=id
+ loadTrack('assets/'+id+'.mp3').then(data=>data&&audio.decodeAudioData(data)).then(buf=>{
+  if(pendingTrack!==id)return
+  pendingTrack=null
+  if(extraTrack)delete musicBuffers[extraTrack]
+  extraTrack=id
+  musicBuffers[id]=buf||musicBuffers.fight
+  if(scene===id)musicScene(id)
+ }).catch(()=>{if(pendingTrack===id){pendingTrack=null;if(scene===id)musicScene('fight')}})
+}
 export function musicScene(next){
- scene=next;musicLevel()
+ scene=next;musicLevel();prepareTrack(next)
  if(!audio||!musicBuffers[next]||theme?.buffer===musicBuffers[next])return
  const now=audio.currentTime
  if(theme){
@@ -123,7 +138,7 @@ export function musicScene(next){
  }
  theme=audio.createBufferSource()
  theme.buffer=musicBuffers[next];theme.loop=true
- theme.loopEnd=Math.min(theme.buffer.duration,next==='title'?30:next==='lab'?48:51.2)
+ theme.loopEnd=Math.min(theme.buffer.duration,next==='title'?30:next==='lab'?48:(durations[next]||51.2))
  theme.volume=audio.createGain()
  theme.volume.gain.value=0
  theme.volume.gain.setTargetAtTime(next==='lab'?.76:1,now,.08)

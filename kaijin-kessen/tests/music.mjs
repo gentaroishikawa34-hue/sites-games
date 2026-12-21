@@ -57,3 +57,12 @@ const wait=voiceCue('ultimate',1);stopVoice();await wait
 button.onclick();await voiceCue('critical',1)
 assert.equal(plays.length,begin+8)
 console.log('Enemy and player critical and ultimate voices, mute and cancellation passed')
+for(const [id,duration] of Object.entries({dam:38.4,tunnel:45,roof:40,boss:36})){
+ musicScene(id)
+ for(let i=0;i<80&&plays.at(-1)!=='assets/'+id+'.mp3';i++)await new Promise(r=>setTimeout(r,10))
+ assert.equal(plays.at(-1),'assets/'+id+'.mp3')
+ assert.equal(lengths.at(-1),duration)
+ musicScene('lab')
+ assert.equal(plays.at(-1),'assets/lab.mp3')
+}
+console.log('Stage songs, loop endpoints and return to lab OK')
