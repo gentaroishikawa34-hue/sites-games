@@ -5,7 +5,7 @@ import {SLOTS,level} from '../source/parts.js'
 for(let seed=1;seed<=500;seed++){
  let last
  for(let r=0;r<6;r++){
-  const g=fresh();g.level=g.rank=r
+  const g=fresh();g.heroDefeated=true;g.level=g.rank=r
   const e=rival(g,rng(seed))
   if(last){
    for(const key of SLOTS)assert.equal(last[key],e[key])

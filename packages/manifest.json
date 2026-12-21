@@ -334,78 +334,86 @@
   {
     "slug": "kaijin-kessen",
     "archive": "kaijin-kessen-public.zip",
-    "bytes": 11392533,
-    "sha256": "4e935ce3a6005a7f1ab73fda47ac071457aa2ee1fb363bcb23746d2738c37ceb",
-    "git_sha": "6666560997fb306aedd5af5cf65fc0c773f5db21",
+    "bytes": 12643431,
+    "sha256": "ac040d6a78ffe8a43dc686778ba1d3acd190485582fad42bbc4e28333b6ddc07",
+    "git_sha": "ee71842b1460f90c61f91104498c3db356b45cce",
     "adjusted_files": [],
     "parts": [
       {
         "name": "kaijin-kessen-public.zip.part1",
-        "git_sha": "acfbca1a22d3e41dacf5bbe49550501ff8f79daa"
+        "git_sha": "1e09b6b51a5fa6d79caded5691ba41b8a7e05e26"
       },
       {
         "name": "kaijin-kessen-public.zip.part2",
-        "git_sha": "53d4f47a71d2019b593d5c636461617dbab78c28"
+        "git_sha": "c21a4327afa4a253e46e2b92131ff05cea7fd84b"
       },
       {
         "name": "kaijin-kessen-public.zip.part3",
-        "git_sha": "12c17a077eb728f9aaa6d9f2fbb288095e6d887f"
+        "git_sha": "3594ac4a450ebd0723e10bfdc5dbb8ea23c6dad5"
       },
       {
         "name": "kaijin-kessen-public.zip.part4",
-        "git_sha": "7a942d79c141b5df525a8c1180e48695b4c2efdd"
+        "git_sha": "2793144ee19d103119ccbcf4cee79270e73f7d91"
       },
       {
         "name": "kaijin-kessen-public.zip.part5",
-        "git_sha": "41bdd8b73bf7138462bba9ce4bb24c859462ae83"
+        "git_sha": "63884d78f8ecaeed1558502910e2ca8c0832b647"
       },
       {
         "name": "kaijin-kessen-public.zip.part6",
-        "git_sha": "209f6492e2c76eef00b39a3f29ea2792a9f9e2b7"
+        "git_sha": "65fa9e8f48d279757fcc1b63f019106ec16b527c"
       },
       {
         "name": "kaijin-kessen-public.zip.part7",
-        "git_sha": "124a4e2408cc08eaa43698e45b4f96ee240eac2e"
+        "git_sha": "9672fbfbb85393c8d9c8badeb0862fe87e727020"
       },
       {
         "name": "kaijin-kessen-public.zip.part8",
-        "git_sha": "268190aebb27b1b971cef662ac24db627dbc11f0"
+        "git_sha": "ae6fe54e8f1ff7a8161d873364c00da113191718"
       },
       {
         "name": "kaijin-kessen-public.zip.part9",
-        "git_sha": "7d2956dfff0f30945550112ac7df412b2d090523"
+        "git_sha": "e6b3bd8244eba52d38fa638c5a090d26fefc8a72"
       },
       {
         "name": "kaijin-kessen-public.zip.part10",
-        "git_sha": "64ee49c38617df9f8a0c5a3d8826dd5c716617b9"
+        "git_sha": "5b207f6d58fee969be992cf0ed1991569954ac67"
       },
       {
         "name": "kaijin-kessen-public.zip.part11",
-        "git_sha": "ab3e95fb92986d41bee7d17847942f5aa929181a"
+        "git_sha": "6ad9179b3eb0bc5a951d23e7f3861e0d400c23af"
       },
       {
         "name": "kaijin-kessen-public.zip.part12",
-        "git_sha": "c67c084308695d8d540497f5d361817d0b5b771f"
+        "git_sha": "e638e5a3c2e4dd93bd1cdaf66e557a243f984cf7"
       },
       {
         "name": "kaijin-kessen-public.zip.part13",
-        "git_sha": "2f9bd495842c16165b21029f180a4335c8d9c091"
+        "git_sha": "8319bbef6322dbc8d818198fc0e3d34d322f9b59"
       },
       {
         "name": "kaijin-kessen-public.zip.part14",
-        "git_sha": "b352c7be4bf726ddb67b94aea68b1279fdb52833"
+        "git_sha": "84811dd4fd379ac6d5f770b06b84b8ed1290419c"
       },
       {
         "name": "kaijin-kessen-public.zip.part15",
-        "git_sha": "b952127944ebd450f80b88ae09a8c16f27918787"
+        "git_sha": "4eb0a0eb37ccc7369f326fd9133c46cb437ee65c"
       },
       {
         "name": "kaijin-kessen-public.zip.part16",
-        "git_sha": "b3efdf5b1c308ecf8764951298893ac428d8ee9a"
+        "git_sha": "7bdc572d614435530d63fb9d82b7c0f9a906c35b"
       },
       {
         "name": "kaijin-kessen-public.zip.part17",
-        "git_sha": "b3d18036fd8ae3cdd7fdb98e62908245ed004c0e"
+        "git_sha": "d4c35a8563756fdecd2c94a8839df251f455deb1"
+      },
+      {
+        "name": "kaijin-kessen-public.zip.part18",
+        "git_sha": "eb2e2b600033900bc27b9da3ebca0ce7611492db"
+      },
+      {
+        "name": "kaijin-kessen-public.zip.part19",
+        "git_sha": "4c62bc884693e971f7b627cf8c9cb10db08d8103"
       }
     ]
   },

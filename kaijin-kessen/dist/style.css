@@ -126,3 +126,15 @@ header #sound{margin-left:0}
 #incident h2{font-size:clamp(20px,6vw,29px);color:#fff2c9;margin:9px 0;border-bottom:3px solid #da4128;padding-bottom:8px}
 #incident strong{display:block;text-align:center;color:#ffd168;background:#090502ab;padding:13px 5px;margin:18px 0}
 #incident button{background:#ab2a12;border:1px solid #faba6b;font:16px var(--face);min-height:46px}
+
+#finale{width:min(96vw,740px);padding:0 0 1em;text-align:center;background:#090705;color:#ffebc4;border:1px solid #a87234;font:clamp(14px,4.4vw,29px)/1.8 "Dela Gothic One",sans-serif}
+#finale::backdrop{background:#050403f7}
+#skyline{width:100%;max-height:46vh;object-fit:cover;filter:sepia(.55);mask-image:linear-gradient(black 67%,transparent)}
+#finale h2{color:#ed4927;letter-spacing:.16em;margin:.6em 0}
+@media(prefers-reduced-motion:no-preference){
+ #finale[open]>*{animation:revealEnd 1.3s both}
+ #finale[open] div+div{animation-delay:2s}
+ #finale[open] h2{animation-delay:4.3s}
+ #finale[open] form{animation-delay:5s}
+}
+@keyframes revealEnd{from{opacity:0}to{opacity:1}}

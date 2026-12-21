@@ -30,11 +30,11 @@ export function simulate(a,b,seed=1,rulesVersion=2){
    let evade=(oe.evade||0)+(st[j].turns===0?(oe.firstEvade||0):0);let hit=clamp(.93+(e.accuracy||0)+(ae.accuracy||0)+(distance===2?(e.farAccuracy||0):0)-evade,.25,.99);
    if(rand()>hit){add('evade',`${label}・${arm.name}！ ${g.name}が回避！`,i,{slot});continue;}
    let attack=arm.atk+(e.attack||0)+(distance===0?(e.nearAttack||0)+(ae.nearBonus||0):distance===1?(e.midAttack||0):(e.farAttack||0))+(distance===f.preferred?(e.preferredAttack||0):0)+(hp[i]<=s[i].maxHP*.35?(e.lowAttack||0):0)+Math.min(12,Math.floor((s[i].maxHP-hp[i])*(e.revenge||0)))+(e.alternating&&st[i].turns%2===1?6:0);
-   let crit=rand()<clamp(.05+(e.crit||0)+(ae.crit||0)+(distance===0?(e.nearCrit||0):0),0,.65);const ultimate=rulesVersion>=2&&hp[i]<=s[i].maxHP*.5&&rand()<.1;if(ultimate){crit=false;add('ultimate',`${f.name}：必殺！ ${arm.name}・限界突破！`,i,{weapon:arm.index});}if(crit)attack*=1.5;if(e.gamble)attack*=rand()<.5?.7:1.4;
+   let crit=rand()<clamp(.05+(e.crit||0)+(ae.crit||0)+(distance===0?(e.nearCrit||0):0),0,.65);const ultimate=rulesVersion>=2&&hp[i]<=s[i].maxHP*.5&&rand()<Math.min(.45,.1+(e.ultimate||0));if(ultimate){crit=false;add('ultimate',`${f.name}：必殺！ ${arm.name}・限界突破！`,i,{weapon:arm.index});}if(crit)attack*=1.5;if(e.gamble)attack*=rand()<.5?.7:1.4;
    let defense=Math.max(0,s[j].def-st[j].corrode+(distance===0?(oe.nearDef||0):distance===2?(oe.farDef||0):0)+(oe.alternating&&st[j].turns%2===0&&st[j].turns>0?6:0)-(ae.pierce||0)-(e.pierce||0));let damage=Math.max(2,Math.round(attack-defense))+(ae.splash||0);
    if(ae.type==='heat')damage*=1-(oe.heatResist||0)+(oe.heatWeak||0);if(ae.type==='cold')damage*=1-(oe.coldResist||0);if(ae.type==='beam')damage*=1-(oe.beamResist||0);if(/電撃|電磁|電気/.test(arm.combatName||arm.name))damage*=1-(oe.electricResist||0);if(distance===0)damage*=1-(oe.meleeResist||0);
    if(oe.firstShield&&!st[j].shield){damage-=oe.firstShield;st[j].shield=true;}
-   damage=Math.max(1,Math.round(damage));const baseDamage=damage;damage=damageFor(baseDamage,ultimate);const actual=Math.min(hp[j],damage);hp[j]-=damage;
+   damage=Math.max(1,Math.round(damage*(1-Math.min(.4,oe.guard||0))));const baseDamage=damage;damage=damageFor(baseDamage,ultimate);const actual=Math.min(hp[j],damage);hp[j]-=damage;
    const survived=hp[j]<=0&&oe.survive&&!st[j].survived;if(survived){hp[j]=1;st[j].survived=true;}
    add(ultimate?'finisher':crit?'critical':'attack',`${label}・${arm.name}！ ${ultimate?'必殺！ ':crit?'会心！ ':''}${damage} DAMAGE！`,i,{slot,damage,weapon:arm.index,critical:crit,...(ultimate?{baseDamage,ultimate:true}: {})});
    if(survived)add('special',`${g.name}：不死身ボディがHP1で耐えた！`,j);

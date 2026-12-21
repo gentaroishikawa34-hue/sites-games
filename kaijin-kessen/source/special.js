@@ -7,7 +7,7 @@ const styles={
  right:[['drill','#24bfff'],['meteor','#ff6720'],['lance','#ffe235'],['curse','#cf45ff'],['flame','#ff4909'],['shears','#d449ff'],['lance','#ffa600'],['flame','#ff284b']],
  left:[['shears','#ff233b'],['talon','#65eaff'],['moon','#46ff90'],['sonic','#6596ff'],['thunder','#ffbb19'],['sonic','#c38aff'],['talon','#ffc519'],['thunder','#65e8ff']]
 }
-export const styleFor=p=>styles[p.slot][p.index]
+export const styleFor=p=>p.hero?['thunder','#ffcb45']:styles[p.slot][p.index]
 export function special(g,p,actor,t,tip,x,y){
  const [fx,color]=styleFor(p),dir=actor?-1:1
  const u=clamp((t-contact)/(1-contact))

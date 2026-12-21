@@ -6,7 +6,7 @@ import {reelSound,stopEntrance} from './impact.js'
 import {opening,openingMS} from './opening.js'
 import {playSpecial,voiceCue,stopVoice,musicScene,fanfare,stopFanfare} from './impact.js'
 import {rareParts,gear,level,limit,bonus} from './parts.js'
-import {grades,targets,rates,trial,fresh,restore,opponent,equip,collect,settle,owned,canTake} from './league.js'
+import {heroTrial,bossFor,grades,targets,rates,trial,fresh,restore,opponent,equip,collect,settle,owned,canTake} from './league.js'
 import {titleFor} from './cutin.js';
 import {movementCues,playCloth,setupMusic,playBurst,setupSound,unlock,playHit} from './impact.js';
 let impact=null,cloth=[],cueIndex=0;
@@ -31,8 +31,9 @@ const saveKey='kaijin-kessen:league:1'
 let g=fresh(),ranked=true,freePair=fs,stored=true
 try{g=restore(JSON.parse(localStorage.getItem(saveKey)))}catch{}
 let venue=venues[g.pending?.venue]?g.pending.venue:'quarry'
-const song=()=>venue==='quarry'?'fight':venue
+const song=()=>fs[1]?.hero?'hero':venue==='quarry'?'fight':venue
 for(const [id,label] of Object.entries(venues))$('venue').add(new Option(label,id))
+$('venue').add(new Option('最終決戦・バッタ男','hero'))
 function save(){
  try{localStorage.setItem(saveKey,JSON.stringify(g))}
  catch{stored=false;$('mission').textContent='保存できません。ページを閉じると進行が失われます。'}
@@ -58,7 +59,12 @@ function travel(destination,arrive){
   },510)
  },235)
 }
+$('finale').onclose=()=>{g.ending=false;save();musicScene('lab');showIncident()}
 function showIncident(){
+ if(ranked&&g.ending&&!g.pending){
+  draw($('skyline'),fs,null,0,performance.now(),1,1,null,0,false,-1,'roof')
+  musicScene('title');$('finale').showModal();return
+ }
  const ev=g.incident
  if(!ev||g.pending||!ranked||$('incident').open)return
  $('eventReason').textContent='秘密基地　／　'+ev.reason
@@ -86,16 +92,17 @@ function dashboard(){
  $('schedule').textContent='定期イベントまで '+(15-count%15)+' 戦　／　次の戦場　'+venues[destination(g)]
  const n=targets[g.rank],boss=trial(g)
  $('grade').textContent=grades[g.rank]+'級'
- $('goal').textContent=n?'昇格まで '+(n-g.points)+' 勝':'最高ランク　'+g.points+'勝'
+ $('goal').textContent=heroTrial(g)?'最終決戦':n?(g.rank===4?'制覇まで ':'昇格まで ')+(n-g.points)+' 勝':'最高ランク　'+g.points+'勝'
  $('gauge').max=n||1;$('gauge').value=n?g.points:1
  $('level').replaceChildren(...grades.map((title,i)=>{
   const opt=new Option(title+'級と対戦',i,false,i===g.level)
   opt.disabled=i>g.rank;return opt
  }))
- $('mission').textContent=!stored?'保存できません。進行は今回のみ有効です。':boss?'昇格戦　ボスを倒して'+grades[g.rank+1]+'級へ！':g.level<g.rank?'下位級でパーツ収集中　昇格までの勝ち数は変わりません':g.wins?'勝利で装備を1つ獲得　★装備率 '+rates[g.level]+'％':'初戦は「決戦開始」から。勝利でパーツ獲得！'
+ $('mission').textContent=!stored?'保存できません。進行は今回のみ有効です。':heroTrial(g)?'正義のヒーロー・バッタ男を倒せ！':boss&&g.rank===4?'SS級最終戦　機械人間を倒せ！':boss?'昇格戦　ボスを倒して'+grades[g.rank+1]+'級へ！':g.level<g.rank?'下位級でパーツ収集中　昇格までの勝ち数は変わりません':g.wins?'勝利で装備を1つ獲得　★装備率 '+rates[g.level]+'％':'初戦は「決戦開始」から。勝利でパーツ獲得！'
 }
 function short(p){
- return (p.rare?'★':'')+(['left','right'].includes(p.slot)?p.name.replace('★',''):['カニ','ミミズク','カマキリ','コウモリ','トラ','蜘蛛男','蜂怪人','機械人間'][p.index])
+ if(p.rare)return p.name
+ return (['left','right'].includes(p.slot)?p.name.replace('★',''):['カニ','ミミズク','カマキリ','コウモリ','トラ','蜘蛛男','蜂怪人','機械人間'][p.index])
 }
 function card(p,caption,pressed,fn){
  const b=document.createElement('button'),c=document.createElement('canvas'),small=document.createElement('small')
@@ -121,7 +128,7 @@ function loot(){
  const win=g.pending
  if(!win)return
  mode='result';lock(true);$('battle').hidden=true;$('loot').hidden=false
- $('victory').textContent=(win.promoted?grades[g.rank]+'級に昇格！　':'')+'戦利品を1つ選択'
+ $('victory').textContent=(win.enemy.hero?'バッタ男撃破！　':win.cleared?'SS級制覇！　':win.promoted?grades[g.rank]+'級に昇格！　':'')+'戦利品を1つ選択'
  const ids=SLOTS.map(s=>win.enemy[s])
  const available=id=>canTake(g,id)
  let current=ids.find(id=>available(id)&&!g.stock[id]&&g.player[part(id).slot]!==id)||ids.find(available)||ids[0]
@@ -273,7 +280,7 @@ function finish(){
  }
  emit('result',result)
 }
-const spans={...captionMS,opening:openingMS,attack:900,evade:850,critical:1080,finisher:1120,ko:4250,move:360,start:530,ultimate:1900,missRange:120,cost:165,hold:65,block:135,turn:55};
+const spans={hero:6700,...captionMS,opening:openingMS,attack:900,evade:850,critical:1080,finisher:1120,ko:4250,move:360,start:530,ultimate:1900,missRange:120,cost:165,hold:65,block:135,turn:55};
 function next(){
  const carry=event?.advance&&queue[0]?.kind!=='ko'
  if(event&&!carry)previous=event.distance;
@@ -282,7 +289,7 @@ function next(){
  if(prelude(event.kind)){
   if(event.kind==='episode'&&!changing){musicScene(song());reelSound('wind')}
   if(event.kind==='arrival')reelSound('steam',event.actor?.88:1)
-  if(event.kind==='opening')stopEntrance()
+  if(event.kind==='opening'){stopVoice();stopEntrance()}
   $('speed').hidden=true
   $('battle').textContent='開幕演出をスキップ'
  }else if(event.kind==='start'){
@@ -296,7 +303,7 @@ function next(){
    event.slot=event.slot||queue[0].slot
   }
   const arm=part(fs[event.actor][event.slot]);
-  event.title=titleFor(ranked&&event.actor===1?'':special.value,arm);
+  event.title=fs[event.actor].technique||titleFor(ranked&&event.actor===1?'':special.value,arm);
   event.text='必殺！ '+event.title+(intro?'':'　'+event.damage+' DAMAGE！')
  }
  if(event.kind==='ko'){
@@ -349,7 +356,7 @@ function battle(){
  if(mode==='result'){if(!g.pending)travel('秘密基地　／　帰還',()=>{pair();idle()});return}
  if(mode==='battle'){
   if(prelude(event?.kind)){
-   stopEntrance()
+   stopEntrance();stopVoice()
    while(prelude(queue[0]?.kind))queue.shift()
    next();return
   }
@@ -361,13 +368,21 @@ function battle(){
  if(mode!=='edit')return;
  if(changing)return
  venue=ranked?destination(g):$('venue').value
+ if(venue==='hero'){
+  venue='boss';selected=0;fs=[freePair[0],bossFor({rank:4,level:4,points:targets[4]})];resetHP()
+ }
  unlock();prepareTrack(song());travel(venues[venue]+'　／　出撃',()=>{
  stopFanfare();mode='battle';speed=1;$('speed').textContent='1倍速';lock(true);
  result=simulate(...fs.map((f,i)=>({...f,name:label(i)})),Math.floor(Math.random()*4294967296));
  const versus=[label(0),label(1)]
  const number=ranked?g.wins+g.defeats+g.draws+1:1+Math.floor(Math.random()*98)
  const chapter=episode(number,versus[1],fs[1],ranked?grades[g.level]:'無差別',ranked&&trial(g))
- queue=sequence(connectSteps(result.events),versus,result.maxHP,chapter);next();window.scrollTo(0,0)
+ queue=sequence(connectSteps(result.events),versus,result.maxHP,chapter)
+ if(fs[1].hero){
+  chapter.text='最後の刺客！　正義のバッタ男'
+  queue[2]={kind:'hero',text:'お前たちの思うようにはさせない…！！',actor:1,distance:1}
+ }
+ next();window.scrollTo(0,0)
  })
 }
 let last=performance.now(),paintTime=0;
@@ -382,6 +397,10 @@ function update(){
  if(event){
   elapsed+=dt*(mode==='battle'&&event.kind!=='ko'?(['ultimate','finisher'].includes(event.kind)?Math.min(1.6,speed):speed):1);
   const progress=position();
+  if(event.kind==='hero'){
+   if(!event.jump&&elapsed>=3350){event.jump=true;voiceCue('leap');reelSound('wind');$('log').textContent='トォゥ！'}
+   if(!event.land&&elapsed>=4320){event.land=true;reelSound('bass');reelSound('steam');$('log').textContent='正義のヒーロー　バッタ男'}
+  }
   let cue;
   while(cueIndex<cloth.length&&progress>=cloth[cueIndex][0])cue=cloth[cueIndex++];
   if(cue&&progress-cue[0]<.15)playCloth(cue,mode==='test'?1:speed,event.slot);
@@ -469,7 +488,7 @@ load((n,total)=>{if(!$('retry'))$('notice').textContent='読み込み中　'+n+'
  $('sides').querySelectorAll('button').forEach((b,i)=>{if(i<2)b.onclick=()=>{selected=i;refresh()}});
  $('match').onclick=()=>{fs[selected]={...suit(part(active()[slot]).index),name:active().name};refit()};
  $('shuffle').onclick=()=>{for(const s of SLOTS)active()[s]=catalog[s][Math.floor(Math.random()*catalog[s].length)].id;refit()};
- $('preview').onclick=()=>{venue=ranked?destination(g):$('venue').value;unlock();travel(venues[venue]+'　／　必殺演習',preview)};
+ $('preview').onclick=()=>{venue=ranked?destination(g):$('venue').value==='hero'?'boss':$('venue').value;unlock();travel(venues[venue]+'　／　必殺演習',preview)};
  $('testL').onclick=()=>test('left');$('testR').onclick=()=>test('right');$('battle').onclick=battle;
  $('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('speed').textContent=speed+'倍速'};
  field.width=innerWidth<600?770:990;field.height=field.width*640/1100;

@@ -21,6 +21,11 @@ import sys
 name=sys.argv[1]
 # Tempo, tonic, solo, answer, rhythmic comping, bass, harmonic sequence and phrases.
 tempo,root,lead,echo,rhythm,bass,chords,riffs={
+ 'hero':(150,52,56,29,27,34,'icbVibcVfbvcbviVicbVvbiV',[
+ [(0,0,1.5),(2,7,1.5),(4,12,3),(8,12,1.5),(10,15,1.5),(12,14,3)],
+ [(0,12,5),(6,7,2),(9,5,2),(12,3,3)],
+ [(0,7,2),(3,12,3),(7,15,2),(10,19,5)],
+ [(0,14,3),(4,12,2),(6,10,2),(8,7,6)]]),
  'dam':(150,50,56,60,27,34,'iibVibcViivcbcvVvciibcvV',[
  [(0,0,2),(3,7,2),(6,12,3),(10,10,2),(13,7,2)],[(0,3,5),(6,7,2),(10,5,4)],
  [(0,12,4),(4,15,3),(8,14,2),(11,12,4)],[(0,10,2),(3,7,2),(6,5,2),(8,7,6)]]),
@@ -52,13 +57,13 @@ for bar,k in enumerate(chords):
  if bar%4==0:note(9,0,49,4,93)
  if fill:
   for x,n in enumerate([47,45,43,41]):note(9,12+x,n,.8,89+x*6)
- pattern={'dam':[0,0,7,12,0,7,12,7],'tunnel':[0,12,0,7,0,12],'roof':[0,7,12,7,0,third,7,12],'boss':[0,0,12,0,7,0,12,0]}[name]
+ pattern={'hero':[0,7,12,7,0,0,7,12],'dam':[0,0,7,12,0,7,12,7],'tunnel':[0,12,0,7,0,12],'roof':[0,7,12,7,0,third,7,12],'boss':[0,0,12,0,7,0,12,0]}[name]
  for x,n in zip([0,3,6,8,11,14] if name=='tunnel' else range(0,16,2),pattern):note(2,x,r-12+n,1.65,100)
- for x in {'dam':[2,6,10,14],'tunnel':[3,9,14],'roof':[0,6,10],'boss':[0,3,6,8,11,14]}[name]:
+ for x in {'hero':[0,3,6,10,14],'dam':[2,6,10,14],'tunnel':[3,9,14],'roof':[0,6,10],'boss':[0,3,6,8,11,14]}[name]:
   for n in [0,7,12 if name=='boss' else third]:note(3,x,r+n,1.25 if name!='roof' else 3,72)
  if bridge or name in ('roof','boss'):
   for n in [0,third,7]:note(4,0,r+12+n,15.75,62 if not bridge else 78)
- if name=='boss':
+ if name in ('boss','hero'):
   for x in [0,6,8,14]:note(6,x,r-12,1.5,98)
  if bar%4 in (1,3):
   for x in [10,13]:
@@ -67,7 +72,7 @@ for bar,k in enumerate(chords):
   if n in (3,15) and third==4:n+=1
   i=1 if bridge or (name=='tunnel' and bar%2) else 0
   note(i,x,r+n+(0 if name=='boss' and not bridge else 12),d-.12,103)
-  if bar>=16:note(1-i,x,r+n,d-.17,69)
+  if bar>=16 or name=='hero' and bar<4:note(1-i,x,r+n,d-.17,69)
 stepSize=R*15/tempo
 end=len(chords)*16
 L=round(end*stepSize)

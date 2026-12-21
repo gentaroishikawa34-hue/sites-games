@@ -5,7 +5,7 @@ import {cutin} from './cutin.js';
 import {paintHit} from './impact.js';
 import {detonate} from './blast.js';
 import {part} from './parts.js';
-export const sheets={arenas:'assets/arenas.webp',trio:"assets/trio.webp",hideout:'assets/hideout.webp',quarry:'assets/quarry.webp',gear:'assets/gear.webp',suit:'assets/suit.webp',base:'assets/base.webp',right:'assets/right.webp'};
+export const sheets={justice:'assets/justice.webp',arenas:'assets/arenas.webp',trio:"assets/trio.webp",hideout:'assets/hideout.webp',quarry:'assets/quarry.webp',gear:'assets/gear.webp',suit:'assets/suit.webp',base:'assets/base.webp',right:'assets/right.webp'};
 const images={};
 const blast=new Image();blast.onload=()=>{images.blast=blast};blast.src=window.embedded?.['assets/blast.webp']||'assets/blast.webp';
 const cuffs=[[90,24,83],[85,23,80],[106,22,84],[95,22,84],[89,24,86],[82,34,79],[84,33,77],[96,34,76]];
@@ -75,11 +75,21 @@ sockets.push([-63,-102,56,-109],[-62,-105,58,-110],[-61,-100,57,-106])
 sizes.head.push([148,139,13],[156,151,11],[129,148,10])
 sizes.right.push([155,.50],[178,.52],[156,.57])
 sizes.left.push([152,.48],[132,.53],[134,.50])
+extra.head.push([40,2,484,444])
+extra.body.push([637,2,389,455])
+extra.right.push([1122,138,545,210])
+extra.left.push([13,585,539,226])
+extra.leg.push([702,470,338,463])
+cuffs.push([101,32,98])
+sockets.push([-62,-102,55,-108])
+sizes.head.push([159,147,11])
+sizes.right.push([148,.54])
+sizes.left.push([142,.52])
 function sprite(s,i){
  const key=s+i;
  if(cache[key])return cache[key];
  const [x,y,w,h]=i>=5?extra[s][i-5]:atlas[s][i+1],c=document.createElement('canvas');c.width=w;c.height=h;
- const g=c.getContext('2d');g.drawImage(images[i>=5?'trio':atlas[s][0]],x,y,w,h,0,0,w,h);
+ const g=c.getContext('2d');g.drawImage(images[i===8?'justice':i>=5?'trio':atlas[s][0]],x,y,w,h,0,0,w,h);
  // Suppress low-alpha matte noise around the cutouts.
  const px=g.getImageData(0,0,w,h),d=px.data;
  for(let j=3;j<d.length;j+=4) d[j]=Math.min(255,Math.max(0,(d[j]-35)*1.22));
@@ -141,15 +151,16 @@ export function draw(canvas,fs,e,t,now,previous,loser,impact,solo=null,lab=false
  if(e?.kind==='arrival'&&(i>actor||i===actor&&t<.25))return
  const defeated=e?.kind==='ko'&&e.hp[i]===0;
  if(defeated&&blastTime(t)>=.18)return;
- const triumph=loser===1-i?1:e?.kind==='ko'&&e.hp[i]>0?ease(t,.68,.86):0;
+ const kick=finisher&&own&&f.hero&&!portrait
+ const triumph=e?.kind==='hero'&&i===1?ease(t,.63,.71):loser===1-i?1:e?.kind==='ko'&&e.hp[i]>0?ease(t,.68,.86):0;
  const stagger=defeated?retreat(t):0;
  const fall=defeated?.21*ease(blastTime(t),0,.18):0;
  const a=own?reach:0,p=own?prep:0,h=own?0:hit,d=own?0:dodge;
  const gunKick=gun&&own?hit:0;
  const bob=Math.sin((defeated?0:now)/370+i*2.7)*2.3;
- const armed=own&&attack?e.slot:null;
+ const armed=own&&attack&&!kick?e.slot:null;
  const rear=armed==='right',weapon=armed?sizes[armed][swing.index][0]:0;
- const move=gun?0:Math.max(0,gap-weapon-237+5*ease(t,.22,.4));
+ const move=gun&&!kick?0:Math.max(0,gap-weapon-237+5*ease(t,.22,.4));
  const weight=own?drive:0;
  const stride=move*weight,base=550-dir*(gap/2+85*stagger);
  const x=base+dir*(stride-20*p-32*h-21*d-11*gunKick);
@@ -167,9 +178,17 @@ export function draw(canvas,fs,e,t,now,previous,loser,impact,solo=null,lab=false
  }
  g.save();
  if(portrait)g.translate(0,20-hip);
- else{g.translate(x,0);g.scale(dir,1)}
+ else{g.translate(x,kick?-142*weight:0);g.scale(dir,1)}
  const leg=side('leg');
  for(const front of [1,-1]){
+  if(kick&&front===1){
+   const kneeX=98+63*a,kneeY=hip+100-128*a
+   link(2,26,hip+5,kneeX,kneeY,69,19)
+   g.save();g.translate(kneeX,kneeY);g.rotate(-1.32*a)
+   put('leg',leg,-32,-9,109,137)
+   const foot=g.getTransform().transformPoint({x:39,y:118})
+   muzzle=[foot.x/ratio,foot.y/ratio];g.restore();continue
+  }
   const stepping=armed&&!gun;
   let lift=Math.max(0,front*Math.sin(walk*2*Math.PI))*38+(stepping?Math.max(0,front*Math.sin(t*2*Math.PI))*26:0);
   let plant=0;
@@ -274,6 +293,52 @@ export function draw(canvas,fs,e,t,now,previous,loser,impact,solo=null,lab=false
  }
  if(solo!==null){
   g.save();g.translate((solo?-1:1)*gap/2,0);player(fs[solo],solo);g.restore()
+ }else if(e?.kind==='hero'){
+  g.save()
+  g.textAlign='center';g.lineJoin='round'
+  function title(str,x,y,size,color,width){
+   g.font=size+'px "Dela Gothic One",sans-serif'
+   g.lineWidth=11;g.strokeStyle='#100b07';g.strokeText(str,x,y,width)
+   g.fillStyle=color;g.fillText(str,x,y,width)
+  }
+  if(t<.5){
+   g.fillStyle='#011511ec';g.fillRect(0,0,1100,640)
+   const z=830+250*t
+   g.save();g.translate(546,236);g.scale(-1,1)
+   g.globalAlpha=.16+.84*ease(t,.02,.25)
+   g.drawImage(sprite('head',8),-z/2,-z*.46,z,z*.92)
+   g.restore()
+   g.globalCompositeOperation='lighter'
+   const glint=g.createRadialGradient(437,222,0,437,222,192)
+   glint.addColorStop(0,'#ffb731');glint.addColorStop(1,'#e34d0000')
+   g.fillStyle=glint;g.globalAlpha=Math.sin(Math.PI*t*2)
+   g.fillRect(200,0,470,460);g.fillRect(0,219,1100,5)
+   g.globalCompositeOperation='source-over';g.globalAlpha=1
+   g.fillStyle='#030707';g.fillRect(0,0,1100,42);g.fillRect(0,507,1100,133)
+   title(e.text,550,590,51,'#fff6df',1030)
+  }else{
+   const drop=Math.min(1,(t-.5)/.145),u=ease(t,.645,.83)
+   player(fs[0],0)
+   g.save();g.translate(165*(1-drop),-620*(1-drop*drop)+24*Math.sin(Math.PI*u))
+   player(fs[1],1);g.restore()
+   if(t<.68)title('トォゥ！',481,254,112,'#ffdf75',605)
+   if(t>=.645){
+    g.save();g.translate(847,566);g.globalAlpha=1-u
+    for(let j=0;j<46;j++){
+     g.rotate(2.4);g.fillStyle=j%2?'#fff9be':'#ffa421'
+     g.fillRect(20+u*(230+j*9),0,135*(1-u),3+j%6)
+    }
+    g.restore()
+   }
+   if(t>.68){
+    g.globalAlpha=ease(t,.68,.72)*(1-ease(t,.94,1))
+    g.fillStyle='#021a16d4';g.fillRect(0,366,636,173)
+    g.fillStyle='#ebb855';g.fillRect(0,536,636,4)
+    title('正 義 の ヒ ー ロ ー',318,411,32,'#ffdb78',575)
+    title('バッタ男',318,515,105,'#fffbec',575)
+   }
+  }
+  g.restore()
  }else{player(fs[1-actor],1-actor);player(fs[actor],actor)}
  effects(g,e,t,gap,impact,images.blast)
  if(lab&&fit>=0)labFX(g,images.blast,fit,solo)

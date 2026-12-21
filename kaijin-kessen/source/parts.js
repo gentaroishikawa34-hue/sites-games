@@ -1,5 +1,5 @@
 export const DIST=['近距離','中距離','遠距離'],SLOTS=['head','body','right','left','leg'],labels=['仮面','鎧','右手','左手','靴'];
-export const names=['朱殻ガニ','毒羽ミミズク','斬鉄カマキリ','夜霧コウモリ','雷鳴トラ','蜘蛛男','蜂怪人','機械人間'];
+export const names=['朱殻ガニ','毒羽ミミズク','斬鉄カマキリ','夜霧コウモリ','雷鳴トラ','蜘蛛男','蜂怪人','機械人間','バッタ男'];
 // Each slot has its own independent equipment catalogue, keyed by a stable ID.
 const mask=(note,effect)=>({note,effect,cost:1});
 const armor=(hp,def,cost)=>({hp,def,cost,note:'体力 +'+hp+'　防御 '+def});
@@ -39,22 +39,38 @@ for(const [id,note,effect] of [
  rareParts.push(r);all[r.id]=r
 }
 
+function relic(id,slot,index,name,p,hero=false){
+ const item={effect:{},...p,id,slot,index,name:'★'+name,rare:true,hero}
+ rareParts.push(item);all[id]=item
+}
+relic('evilEye','head',5,'魔眼の仮面',mask('会心率 +20%',{crit:.20}))
+relic('awake','head',6,'覚醒の仮面',mask('必殺率 +10%',{ultimate:.10}))
+relic('immortal','body',0,'不死身の鎧',{...armor(34,7,3),effect:{regen:4}})
+relic('alloy','body',7,'超合金の鎧',{...armor(36,8,4),effect:{guard:.20}})
+relic('hell','right',3,'地獄の鉄爪',arm('',35,[0],2,'rake',{pierce:7}))
+relic('ruin','left',3,'破滅の光線砲',arm('',43,[2],3,'gun',{crit:.22}))
+relic('gale','leg',6,'疾風の靴',boots(13,13))
+relic('heroMask','head',8,'超感覚マスク',mask('',{accuracy:.09,crit:.16}),true)
+relic('heroPlate','body',8,'正義の強化装甲',{...armor(40,9,3),effect:{guard:.12}},true)
+relic('heroFist','right',8,'必殺拳',arm('',30,[0,1],2,'punch',{pierce:4}),true)
+relic('heroVolt','left',8,'電撃グローブ',arm('',32,[0],2,'punch',{crit:.18}),true)
+relic('heroBoot','leg',8,'超跳躍ブーツ',boots(15,12),true)
 export const limit=id=>['right','left'].includes(part(id).slot)?5:Infinity
 export const level=(f,id)=>Math.min(limit(id),f.levels?.[id]||1)
 export const bonus=lv=>15*(lv-1)
 export function gear(f,id,lv=level(f,id)){
  const base=part(id)
- if(lv===1&&!base.atk)return base
+ if(lv===1&&!base.atk&&!base.hero&&!['immortal','alloy'].includes(id))return base
  const scale=n=>Math.round(n*(100+bonus(lv))*10000)/1000000
  const p={...base,effect:{}}
  for(const key of ['atk','hp','def','escape','approach'])if(key in base)p[key]=scale(base[key])
  for(const [k,v] of Object.entries(base.effect))p.effect[k]=typeof v==='number'?scale(v):v
- const names={approach:'接近',escape:'離脱',def:'防御',accuracy:'命中率',crit:'会心率',evade:'回避率',attack:'攻撃',regen:'毎行動回復',hp:'体力',costCut:'維持費軽減',pierce:'貫通',drain:'吸収',corrode:'防御低下'}
- const effects=Object.entries(p.effect).map(([k,v])=>names[k]+' '+(['accuracy','crit','evade','drain'].includes(k)?(v>0?'+':'')+Number((100*v).toFixed(2))+'%':v))
+ const names={ultimate:'必殺率',guard:'被ダメージ軽減',approach:'接近',escape:'離脱',def:'防御',accuracy:'命中率',crit:'会心率',evade:'回避率',attack:'攻撃',regen:'毎行動回復',hp:'体力',costCut:'維持費軽減',pierce:'貫通',drain:'吸収',corrode:'防御低下'}
+ const effects=Object.entries(p.effect).map(([k,v])=>names[k]+' '+(['accuracy','crit','evade','drain','guard','ultimate'].includes(k)?(v>0?'+':'')+Number((100*v).toFixed(2))+'%':v))
  const text=p.atk?'攻撃 '+p.atk+'　'+p.range.map(i=>DIST[i][0]).join('・')+'距離':p.slot==='body'?'体力 +'+p.hp+'　防御 '+p.def:p.slot==='leg'?'接近 '+p.approach+'　離脱 '+p.escape:''
  p.note=[text,...effects].filter(Boolean).join('　')
  return p
 }
 
 // Use the actual equipped effects for Lv.1, rare and upgraded descriptions alike.
-for(const p of Object.values(all))if(p.atk)p.note=gear({},p.id,1).note
+for(const p of Object.values(all))if(p.atk||p.hero||!p.note||p.effect.guard||p.id==="immortal")p.note=gear({},p.id,1).note

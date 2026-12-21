@@ -112,7 +112,7 @@ function musicLevel(){
 }
 let scene='lab'
 const musicBuffers={}
-const durations={dam:38.4,tunnel:45,roof:40,boss:36}
+const durations={hero:38.4,dam:38.4,tunnel:45,roof:40,boss:36}
 let pendingTrack=null,extraTrack=null
 // Hold only one additional decoded stage loop on phones.
 export function prepareTrack(id){
@@ -244,7 +244,7 @@ export function stopFanfare(){
 }
 
 // Fetch before the first gesture, then decode with the unlocked audio context.
-const voiceFiles=new Map(['start','critical','ultimate','enemy-critical','enemy-ultimate'].map(kind=>[kind,loadTrack('assets/voice-'+kind+'.wav')]))
+const voiceFiles=new Map(['hero','leap','start','critical','ultimate','enemy-critical','enemy-ultimate'].map(kind=>[kind,loadTrack('assets/voice-'+kind+'.wav')]))
 const voiceBuffers=new Map()
 let voice=null,sequence=0
 export function stopVoice(){
@@ -276,9 +276,9 @@ const tones={
 }
 export function playSpecial(p){
  if(!enabled||!audio||!master)return
- const [from,to,type]=tones[p.slot][p.index]
+ const [from,to,type]=tones[p.slot][p.hero?7:p.index]
  const time=audio.currentTime
- const n=p.slot==='left'?[2,4,1,5,3,4,3,2][p.index]:[3,1,2,3,2,2,4,1][p.index]
+ const n=p.slot==='left'?[2,4,1,5,3,4,3,2][p.hero?7:p.index]:[3,1,2,3,2,2,4,1][p.hero?7:p.index]
  for(let j=0;j<n;j++){
   const osc=audio.createOscillator(),gain=audio.createGain()
   const start=time+j*.048,end=start+.41-j*.026
