@@ -77,7 +77,7 @@ function dashboard(){
  if(!ranked)return
  const base=g.player.base||{}
  const count=g.wins+g.defeats+g.draws
- $('growth').textContent='基礎強化　HP ＋'+(base.hp||0)+'　攻撃 ＋'+(base.attack||0)+'　防御 ＋'+(base.def||0)+'　移動 ＋'+(base.move||0)
+ $('growth').textContent='基礎強化　HP ＋'+(base.hp||0)+'　攻撃 ＋'+(base.attack||0)+'　防御 ＋'+(base.def||0)+'　接近 ＋'+(base.approach||0)+'　離脱 ＋'+(base.escape||0)
  $('schedule').textContent='定期イベントまで '+(15-count%15)+' 戦　／　昇格時にも発生'
  const n=targets[g.rank],boss=trial(g)
  $('grade').textContent=grades[g.rank]+'級'
@@ -222,10 +222,10 @@ function refresh(){
  display();$('alias').value=f.name||'';dashboard();if(ranked)save();else try{localStorage.setItem(key,JSON.stringify(fs))}catch{}
  $('sides').querySelectorAll('button').forEach((b,i)=>{if(i<2)b.setAttribute('aria-pressed',String(i===selected))});
  choice('slots',labels,SLOTS.indexOf(slot),i=>{slot=SLOTS[i];refresh()});
- if(ranked)inventory(f);else choice('options',catalog[slot],p.index,i=>{if(f[slot]!==catalog[slot][i].id){f[slot]=catalog[slot][i].id;refit()}});
+ if(ranked)inventory(f);else choice('options',catalog[slot],catalog[slot].findIndex(item=>item.id===p.id),i=>{if(f[slot]!==catalog[slot][i].id){f[slot]=catalog[slot][i].id;refit()}});
  choice('range',['近','中','遠'],f.preferred,i=>{f.preferred=i;refresh()});
  $('info').innerHTML='<b>'+p.name+(ranked?' '+lvText(p.id):'')+'</b>　'+p.note+'　維持 '+p.cost;
- $('take').textContent=ranked?'改造':selected?'右側':'左側';$('log').textContent='防御 '+s.def+'　移動 '+s.move+'　維持費 '+s.cost+' HP／行動';
+ $('take').textContent=ranked?'改造':selected?'右側':'左側';$('log').textContent='防御 '+s.def+'　接近 '+Number(s.approach.toFixed(2))+'　離脱 '+Number(s.escape.toFixed(2))+'　維持費 '+s.cost+' HP／行動';
  resetHP();emit('equipment',{side:selected,slot,id:p.id})
 }
 function lock(b){

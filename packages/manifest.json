@@ -334,62 +334,62 @@
   {
     "slug": "kaijin-kessen",
     "archive": "kaijin-kessen-public.zip",
-    "bytes": 8463004,
-    "sha256": "abbba60228a2640c6207542586f21aaf42a15b5353694b404a2d01d336e705c7",
-    "git_sha": "79934150df89ff6eacfc29c0ad016c31a85677f9",
+    "bytes": 8463371,
+    "sha256": "01d6a9bef888d8329cd178a7c1957e2e4aa04a48d8bb85e005f00144fe9d5786",
+    "git_sha": "0f3fa21d9e43f5c79c6fff79db2515dc3c0e945b",
     "adjusted_files": [],
     "parts": [
       {
         "name": "kaijin-kessen-public.zip.part1",
-        "git_sha": "06dbd545998a3244d6d76f2b4c40ee4fe4e2ea83"
+        "git_sha": "a5c47fe160c9aaad6ae14ba3449aeb4c3c8825dd"
       },
       {
         "name": "kaijin-kessen-public.zip.part2",
-        "git_sha": "1d6a1b627e8a1d3fbccb451313db138c879a834f"
+        "git_sha": "b140d0dad3185c33b0fe4a245c393c72aef570b6"
       },
       {
         "name": "kaijin-kessen-public.zip.part3",
-        "git_sha": "999d187b0e2f1c86f5014ba9215809453013ec9e"
+        "git_sha": "047d1d22073bdf13d3789601f38eb4eecbadbf61"
       },
       {
         "name": "kaijin-kessen-public.zip.part4",
-        "git_sha": "c2132d97b80d357843cb64c41f803b8592633958"
+        "git_sha": "ef1f1c20b0986bb49184dcfb1b475963f835a289"
       },
       {
         "name": "kaijin-kessen-public.zip.part5",
-        "git_sha": "fd63bc81facb8fab6e1a770a4b4280ff1c659fe9"
+        "git_sha": "2fdf767bf4998dc1689df8cef451f0257af54287"
       },
       {
         "name": "kaijin-kessen-public.zip.part6",
-        "git_sha": "172995915a436a93d0972886352647f033e9e365"
+        "git_sha": "f14bba0c0677dfa4dfeadd231d62d5d743286a90"
       },
       {
         "name": "kaijin-kessen-public.zip.part7",
-        "git_sha": "2aad41c8d028ca2a3a03945936b09a53bab87dce"
+        "git_sha": "7455a626589a43fc24e868c22b73724f38f61a6e"
       },
       {
         "name": "kaijin-kessen-public.zip.part8",
-        "git_sha": "1f8c99b30ad2c09e4e076d17f84c5ceea9d62b42"
+        "git_sha": "2ec7d2472ba8bfecff375ead3a041028e336841d"
       },
       {
         "name": "kaijin-kessen-public.zip.part9",
-        "git_sha": "df10612f40e19f80a7a32eb165f66d6ce7bbd6ea"
+        "git_sha": "e4ab1196c2570af6a26ad1bcebf0f4e55386d8d7"
       },
       {
         "name": "kaijin-kessen-public.zip.part10",
-        "git_sha": "382267a98d519f8166a827a2def04f946a3d9ec9"
+        "git_sha": "2a2b0deb561e8f3474737a67d70942079ce7bdbd"
       },
       {
         "name": "kaijin-kessen-public.zip.part11",
-        "git_sha": "a6ae268cee8cdcab669147dda76de7a101d91f98"
+        "git_sha": "325fcf552b49dfa6ccaa22ea9855657cd51a8234"
       },
       {
         "name": "kaijin-kessen-public.zip.part12",
-        "git_sha": "fb2cb12eb11617b7d945db50bb370468d9bdcd85"
+        "git_sha": "6c12686e605e5ae939cbb6296fb8b98f1b194baf"
       },
       {
         "name": "kaijin-kessen-public.zip.part13",
-        "git_sha": "e6204b0b72ad21213daaad5b3e29fa81266186d3"
+        "git_sha": "3126bbe56e1a66a4ef9b8443d88cd10a5f1f0985"
       }
     ]
   },

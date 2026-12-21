@@ -16,8 +16,8 @@ export function rival(g,random=Math.random){
   f[slot]=(random()*100<rates[g.level]?pick(rare):suit===null?pick(catalog[slot]):catalog[slot][suit]).id
  }
  f.preferred=best(f)
- const [hp,attack,def,move]=ranks[g.level],boss=trial(g)
- f.base={hp:hp+(boss?9:0),attack:attack+(boss?1:0),def,move}
+ const [hp,attack,def,footwork]=ranks[g.level],boss=trial(g)
+ f.base={hp:hp+(boss?9:0),attack:attack+(boss?1:0),def,approach:footwork,escape:footwork}
  return f
 }
 export function incident(g,promoted,random=Math.random){
@@ -36,7 +36,7 @@ export function incident(g,promoted,random=Math.random){
   const [story,delta,description]={
    '魔改造の夜':['雷鳴が響く深夜、眠っていた筋繊維が覚醒した。',{attack:1,def:1},'基礎攻撃 ＋1　基礎防御 ＋1'],
    '鋼鉄の心臓':['地下格納庫で発見した予備動力炉を胸に埋め込んだ。',{hp:8},'基礎HP ＋8'],
-   '地下訓練場':['降り注ぐ鉄球をかわし、重い扉を打ち破った。',{move:1,attack:1},'基礎移動 ＋1　基礎攻撃 ＋1']
+   '地下訓練場':['降り注ぐ鉄球をかわし、重い扉を打ち破った。',{approach:1,escape:1,attack:1},'接近・離脱 各＋1　基礎攻撃 ＋1']
   }[choice]
   for(const [k,v] of Object.entries(delta))base[k]=(base[k]||0)+v
   reward.story=story;reward.gain=description
@@ -91,6 +91,14 @@ export function restore(g){
  if(!valid(g?.player)||!Number.isInteger(g.rank)||!grades[g.rank]||!grades[g.level]||g.level>g.rank||
  !g.stock||!g.enemy||!Object.values(g.enemy).every(valid)||g.pending&&!valid(g.pending.enemy))return fresh()
  for(const [r,enemy] of Object.entries(g.enemy))if(!enemy.base)delete g.enemy[r]
+ for(const f of [g.player,...Object.values(g.enemy),g.pending?.enemy]){
+  const b=f?.base
+  if(!Number.isFinite(b?.move))continue
+  b.approach=(b.approach||0)+b.move
+  b.escape=(b.escape||0)+b.move
+  delete b.move
+ }
+ if(g.incident?.title==='地下訓練場')g.incident.gain='接近・離脱 各＋1　基礎攻撃 ＋1'
  // Convert old spare counts only once, including the equipped copy.
  if(!g.player.levels){
   g.player.levels={}

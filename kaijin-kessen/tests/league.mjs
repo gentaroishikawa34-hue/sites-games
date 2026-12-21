@@ -40,5 +40,5 @@ for(let i=0;i<6;i++){
  if(i<5){g.points=targets[i]-1;for(let j=0;j<500;j++)rival(g,rand);g.points=0}
 }
 assert(rareParts.every(p=>seen.has(p.id)))
-assert.equal(seen.size,52)
+assert.equal(seen.size,54)
 console.log('Rank, inventory and save checks passed')
