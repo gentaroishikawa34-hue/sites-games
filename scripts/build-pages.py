@@ -40,3 +40,5 @@ shutil.copyfile(root/'buddha-jan/index.html',output/'buddha-jan/index.html')
 shutil.copyfile(root/'index.html',output/'index.html')
 (output/'.nojekyll').touch()
 print(f'Prepared {len(manifest)+15} websites')
+
+shutil.copytree(root/'where-is-the-ninja',output/'where-is-the-ninja',dirs_exist_ok=True)
