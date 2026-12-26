@@ -958,13 +958,10 @@ function drawFX(){
  let u=(time*3.2+i*.29)%1;dot(...screen(new V(-a.L*.36-u*.68,.18+u*(1-u)*1.33,(i%2?1:-1)*(.92+.55*u)).applyMatrix4(a.root.matrixWorld)),k*.074,'#bceaffae')
  }}
  let on=a.fx>time
- if(night>.15||on){
+ // Headlights are depth-tested meshes. Only emergency and water effects use the overlay.
+ if(on){
  let [x,y]=screen(new V(a.L/2,1,0).applyMatrix4(a.root.matrixWorld))
  if(x< -90||x>w+90||y< -90||y>h+90)continue
- if(night>.15)for(let i of sides){
- let [lx,ly]=screen(new V(a.L/2,.92,i*(a.t===12?.19:.64)).applyMatrix4(a.root.matrixWorld))
- glow(lx,ly,k*.92,'rgba(255,225,116,'+.69*night+')');dot(lx,ly,.105*k,'#fffac2')
- }
  if(on&&[3,4,5,22].includes(a.t))glow(...screen(new V(.5,a.t===3?2:2.94,0).applyMatrix4(a.root.matrixWorld)),k*(1.44+.32*Math.sin(time*12)),'#ff3229dd')
  if(on&&(a.t===4||a.t===22)){
  let start=new V(a.t===4?3.27:5.2,.14,0).applyMatrix4(a.tool.matrixWorld)
@@ -990,10 +987,7 @@ function drawFX(){
  }else if(weather===3){
  ctx.lineWidth=h*.014;['#f65751aa','#ffb43daa','#fff970aa','#51e999aa','#60beffaa','#9160f3aa'].forEach((c,i)=>{ctx.strokeStyle=c;ctx.beginPath();ctx.arc(w*.49,h*.68,h*(.64-.014*i),pi,pi*2);ctx.stroke()})
  }
- if(night>.72)for(let j=0;j<3;j++){
- let u=(time+j*1.28)%9;if(u>1.55)continue
- ctx.globalAlpha=limit(1.55-u);for(let i=0;i<32;i++){let f=i*2.4,r=h*.15*(1-Math.exp(-u*4))*(1-i%3*.11);dot(w*(.25+.24*j)+Math.sin(f)*r,h*(.2+.031*u*u)+Math.cos(f)*r,2.1,['#ffe56e','#ff91bb','#7fffee'][j])}ctx.globalAlpha=1
- }
+
 }
 
 oncontextmenu=e=>e.preventDefault()
