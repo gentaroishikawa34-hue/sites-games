@@ -10,6 +10,16 @@
     ending:     {bpm:124, chords:[[53,57,60],[60,64,67],[55,59,62],[57,60,64]], bass:1,drums:1,lead:1},
     quiet:      {bpm:82,  chords:[[57,60,64],[53,57,60],[50,53,57],[52,56,59]], bass:0,drums:0,lead:.35}
   };
+  TRACKS.alarm={bpm:120,chords:[[36],[36],[36],[36]],bass:0,drums:0,lead:0};
+  [
+   [94,[45,41,48,43],'021-2-1-0---1-2-',.38,'sine'],
+   [108,[48,43,45,41],'0-1-2--12-1-0-1-',.58,'triangle'],
+   [120,[41,43,40,45],'2--12-0--12-1-0-',.78,'square'],
+   [132,[46,48,45,50],'0-22-1-02--12-10',.95,'triangle'],
+   [146,[47,43,50,45],'21-02-1-012-21-2',1,'square']
+  ].forEach(([bpm,roots,hook,drums,wave],i)=>{
+    TRACKS['pop'+i]={bpm,hook,drums,wave,bass:i>0,lead:0, chords:roots.map(x=>[x+12,x+([40,45,47,50].includes(x)&&!(i===4&&x!==47)?15:16),x+19])};
+  });
   const LEAD = [0,-1,1,-1,2,-1,1,0,-1,2,1,-1,0,-1,2,-1];
   let ctx=null, master=null, bus=null, noise=null, timer=null, enabled=false, scene='title', cursor=0, step=0;
   const freq = midi => 440 * Math.pow(2,(midi-69)/12);
@@ -53,6 +63,12 @@
   }
   function playStep(at){
     const track=TRACKS[scene],pos=step%64,part=pos%16,chord=track.chords[Math.floor(pos/16)];
+    if(track.hook){
+      const k=track.hook[part],beat=60/track.bpm;
+      if(k!=='-')note(chord[+k]+12,at,beat*.82,track.wave,track.wave==='square'?.016:.055);
+      if(track.drums>.9&&part%2)note(chord[(part>>1)%3],at,beat*.47,'sine',.035);
+      if(track.drums===1&&part%4===2)note(chord[2]-12,at,beat*.42,'triangle',.058);
+    }
     if(part%8===0){
       const dur=(60/track.bpm)*1.5;
       chord.forEach((m,i)=>note(m,at+i*.012,dur,scene==='confession'||scene==='quiet'?'sine':'triangle',.020));
@@ -87,7 +103,7 @@
   }
   function start(){
     stop();
-    if(!enabled || document.hidden || !ready())return;
+    if(scene==="alarm" || !enabled || document.hidden || !ready())return;
     bus=ctx.createGain();bus.gain.setValueAtTime(.0001,ctx.currentTime);
     bus.gain.linearRampToValueAtTime(.48,ctx.currentTime+.24);bus.connect(master);
     cursor=ctx.currentTime+.05;step=0;schedule();timer=setInterval(schedule,90);
@@ -100,11 +116,17 @@
   }
   function enable(value){
     enabled=!!value && !!AudioClass;
-    if(enabled)start();else stop();
+    if(enabled){start();if(master)master.gain.value=.65;}else{stop();if(master)master.gain.value=0;}
     return enabled;
   }
   function cue(type){
     if(!enabled || !ready())return;
+    if(['covered','alert','leave','up'].includes(type)){
+      const seq={covered:[76,83,54,42,35],alert:[83,77,83,77,83,77],leave:[64,60,57,52],up:[72,76,79,84,88,91]}[type];
+      const t=ctx.currentTime;
+      if(bus&&type!=='up'){bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(.04,t,.04);bus.gain.setTargetAtTime(.48,t+2,.25)}
+      seq.forEach((v,i)=>note(v,t+(type==='covered'?[.8,.97,1.23,1.54,1.85][i]:i*(type==='leave'?.33:.14)),type==='alert'?.2:.6,type==='alert'?'square':'triangle',type==='alert'?.034:.105,master));return;
+    }
     const seq=type==='win'?[72,76,79,84]:type==='lose'?[52,49,45]:type==='heart'?[72,76,79,84,88]:
               type==='covered'?[69,66,62]:type==='draw'?[64,67]:[76,79];
     seq.forEach((m,i)=>note(m,ctx.currentTime+.04+i*(type==='heart'?.105:.075),
