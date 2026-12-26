@@ -846,8 +846,8 @@ canvas.onpointerup=e=>{
 function cancel(){clearTimeout(held);press=null;fingers.clear()}
 canvas.onpointercancel=cancel;window.addEventListener('resize',cancel);window.addEventListener('blur',cancel)
 $('#reset').onclick=()=>{reset();menu.close()}
-$('#day').onclick=()=>{phase=([62,105,164,0][day]-time+3600)%180;menu.close()}
-$('#sky').onclick=()=>{weather=(weather+1)%4;nextWeather=time+36;menu.close()}
+$('#day').onclick=()=>{phase=([62,105,164,0][day]-time%180+180)%180;menu.close()}
+$('#sky').onclick=()=>{setWeather((weather+1)%3,true);menu.close()}
 $('#end').addEventListener('click',()=>{reset();ctx.clearRect(0,0,viewW,viewH)})
 let flock=[],lanterns=[],morning=-1
 for(let a of targets)if(a.kind==='home'&&a.pos.z<0&&Math.abs(a.pos.x)<21){
@@ -897,7 +897,7 @@ function ambience(){
  if(!rainGain){let src=ac.createBufferSource(),filter=ac.createBiquadFilter()
  src.buffer=noise;src.loop=true;filter.frequency.value=4300;rainGain=ac.createGain();rainGain.gain.value=0
  src.connect(filter).connect(rainGain).connect(master);src.start()}
- let value=weather===1?.055:0
+ let value=.052*easeWeather(rain)
  if(value!==rainGain.target){rainGain.target=value;rainGain.gain.setTargetAtTime(value,ac.currentTime,.4)}
 }
 const pet=group(scene),tailPet=group(pet,-.43,.51,0)
@@ -918,13 +918,13 @@ function stroll(){
 }
 
 function events(dt){
- ambience();stroll()
+ weatherTick(dt);ambience();stroll()
  let t=(time+phase)%180
  day=t<48?0:t<87?1:t<147?2:3
  night=limit(Math.min((t-64)/24,(162-t)/19));twilight=Math.max(0,1-Math.abs(t-66)/23,1-Math.abs(t-156)/18)
- if(time>=nextWeather){weather=([1,3,0,2,0])[weatherStep++%5];nextWeather=time+[60,26,30,14][weather]}
+
  ambient.intensity=1.72-.97*night
- sun.intensity=(2.12-1.78*night)*(weather===1||weather===2?.58:1)
+ sun.intensity=(2.12-1.78*night)*(1-.42*easeWeather(cloud))
  sun.color.setRGB(1-.46*night,.86-.39*twilight-.23*night,.73-.46*twilight+.27*night)
  ambient.color.setRGB(1-.58*night,.95-.4*night,1)
  for(let a of lanterns)a.windows.visible=night>.28||a.fx>time
@@ -939,24 +939,82 @@ function events(dt){
  balloon.visible=pass<22;balloon.position.set(pass*2.24-25,balloon.visible?8+.55*Math.sin(time*2):120,-9)
  balloon.rotation.z=airTarget.fx>time?.2*Math.sin(time*6):.03*Math.sin(time)
 }
-let weatherStep=0
+// Normalized coordinates survive rotation. Each particle has an independent
+// depth, speed, phase and visibility threshold. Re-seed on exit only.
+let rain=0,snow=0,cloud=0,wet=0,nextKind=1,changeAt=0
+const easeWeather=x=>{let u=limit(x);return u*u*(3-2*u)}
+const drops=[],flakes=[]
+function setWeather(kind,manual=false){
+ weather=kind
+ changeAt=time
+ if(kind)nextKind=kind===1?2:1
+ nextWeather=time+(manual?36:kind?34+rand()*12:48+rand()*24)
+}
+function weatherTick(dt){
+ if(time>=nextWeather)setWeather(weather?0:nextKind)
+ // Let the previous shower die down before changing precipitation type.
+ const approach=(v,target,rise,fall)=>v<target?Math.min(target,v+dt/rise):Math.max(target,v-dt/fall)
+ cloud=approach(cloud,weather?1:0,6,11)
+ rain=approach(rain,weather===1&&snow<.09&&time-changeAt>.5?1:0,5.5,5)
+ snow=approach(snow,weather===2&&rain<.09&&time-changeAt>.5?1:0,7,6)
+ wet=approach(wet,easeWeather(rain),5,9)
+}
+function seedParticle(p,initial){
+ p.x=rand();p.y=initial?rand()*1.08-.04:-.04
+ p.depth=rand();p.speed=.84+rand()*.32;p.phase=rand()*pi*2
+ p.wave=.65+rand()*1.33;p.threshold=.82*rand()
+ return p
+}
+function precipitation(pool,isSnow,amount,dt,w,h){
+ if(amount<=0)return
+ const scale=Math.max(.8,Math.min(1.65,Math.min(w,h)/390))
+ const count=Math.min(430,Math.round((isSnow?158:184)*w*h/(330000*scale*scale)))
+ while(pool.length<count)pool.push(seedParticle({},true))
+ const wind=-.125+.056*Math.sin(time*.52)+.029*Math.sin(time*1.37)
+ const strength=easeWeather(amount)*(.95+.035*Math.sin(time*1.21)+.015*Math.cos(time*2.32))
+ ctx.save();ctx.lineCap='round';ctx.strokeStyle='#c3e4fa';ctx.fillStyle='#f6fbff'
+ for(let j=0;j<count;j++){
+  let p=pool[j],z=p.depth
+  let speed=(isSnow?26+58*z:320+380*z)*scale*p.speed
+  let vx=isSnow?scale*(wind*92+(10+17*z)*Math.sin(time*p.wave+p.phase)+5*Math.cos(time*2.4+p.phase)):speed*(wind+.024*Math.cos(p.phase))
+  p.x+=vx*dt/w;p.y+=speed*dt/h
+  if(p.y>1.04){seedParticle(p,false);continue}
+  if(p.x<-.01)p.x+=1.02
+  if(p.x>1.01)p.x-=1.02
+  const fade=easeWeather((strength-p.threshold)/.15)
+  if(fade<=0)continue
+  let x=p.x*w,y=p.y*h
+  ctx.beginPath()
+  if(isSnow){
+   ctx.globalAlpha=fade*(.38+.52*z)*(.92+.08*Math.cos(p.phase+time*2))
+   ctx.arc(x,y,scale*(.64+1.62*z*z),0,2*pi);ctx.fill()
+  }else{
+   ctx.globalAlpha=fade*(.23+.38*z)
+   ctx.lineWidth=(.68+.67*z)*scale
+   ctx.moveTo(x-vx*.017,y-speed*.017);ctx.lineTo(x,y);ctx.stroke()
+  }
+ }
+ ctx.restore()
+}
+
 function screen(v){let q=v.clone().project(camera);return [(q.x+1)*viewW/2,(1-q.y)*viewH/2]}
 function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,pi*2);ctx.fill()}
 function glow(x,y,r,c){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
-function drawFX(){
+function drawFX(dt=0){
  let w=viewW,h=viewH,k=h*zoom/camera.userData.base.h
  if(overlay.width!==w||overlay.height!==h){overlay.width=w;overlay.height=h}
  ctx.clearRect(0,0,w,h)
+ if(cloud){ctx.fillStyle='rgba(54,78,101,'+easeWeather(cloud)*(gl?.065:.18)+')';ctx.fillRect(0,0,w,h)}
  if(twilight){ctx.fillStyle='rgba(255,116,31,'+twilight*.15+')';ctx.fillRect(0,0,w,h)}
- if(night){ctx.fillStyle='rgba(13,28,94,'+night*.14+')';ctx.fillRect(0,0,w,h)}
+ if(night){ctx.fillStyle='rgba(13,28,94,'+night*(gl?.14:.54)+')';ctx.fillRect(0,0,w,h)}
  for(let post of posts)if(night>.12||post.fx>time){
  let [x,y]=screen(post.pos);glow(x,y,k*1.54,'#ffce68b5');dot(x,y,k*.19,'#fffcc7')
  glow(...screen(new V(post.pos.x,.1,-3.12)),k*1.95,'#ffe68c58')
  }
  for(let a of cars){
- if(weather===1&&a.v>1){for(let i=0;i<4;i++){
+ if(wet>.02&&a.v>1){ctx.globalAlpha=wet*limit((a.v-1)/3);for(let i=0;i<4;i++){
  let u=(time*3.2+i*.29)%1;dot(...screen(new V(-a.L*.36-u*.68,.18+u*(1-u)*1.33,(i%2?1:-1)*(.92+.55*u)).applyMatrix4(a.root.matrixWorld)),k*.074,'#bceaffae')
- }}
+ }ctx.globalAlpha=1}
  let on=a.fx>time
  // Headlights are depth-tested meshes. Only emergency and water effects use the overlay.
  if(on){
@@ -979,15 +1037,8 @@ function drawFX(){
  ctx.strokeStyle='#25344e';ctx.lineWidth=2;ctx.beginPath();let dy=Math.sin(time*16+i)*k*.29;ctx.moveTo(x-k*.43,y-dy);ctx.lineTo(x,y);ctx.lineTo(x+k*.43,y-dy);ctx.stroke()
  }else{let [x,y]=screen(new V(-5.12,.46,6.6+Math.min(1,u)));ctx.fillStyle='#33baff';ctx.fillRect(x-k*.18,y-k*.62,k*.36,k*.62);ctx.fillStyle='white';ctx.fillRect(x-k*.18,y-k*.45,k*.36,k*.17)}
  }
- if(weather===1||weather===2){
- ctx.lineWidth=1.35;ctx.strokeStyle='#dcf5ffae';ctx.beginPath()
- for(let i=0;i<125;i++){let y=(i*173.3+time*(weather===1?460:49+i%30))%h,x=(i*97.7+w+Math.sin(time+i)*14-y*.17)%w
- if(weather===1){ctx.moveTo(x,y);ctx.lineTo(x-2,y+11)}else{ctx.moveTo(x+2,y);ctx.arc(x,y,1+i%3*.45,0,pi*2)}}
- if(weather===1)ctx.stroke();else{ctx.fillStyle='#ffffffd9';ctx.fill()}
- }else if(weather===3){
- ctx.lineWidth=h*.014;['#f65751aa','#ffb43daa','#fff970aa','#51e999aa','#60beffaa','#9160f3aa'].forEach((c,i)=>{ctx.strokeStyle=c;ctx.beginPath();ctx.arc(w*.49,h*.68,h*(.64-.014*i),pi,pi*2);ctx.stroke()})
- }
-
+ precipitation(drops,false,rain,dt,w,h)
+ precipitation(flakes,true,snow,dt,w,h)
 }
 
 oncontextmenu=e=>e.preventDefault()
@@ -1004,10 +1055,10 @@ if(viewW!==canvas.clientWidth||viewH!==canvas.clientHeight)dirty=true
 if(menu.open&&!dirty)return
 if(delta<.25){elapsed+=delta;if(++count>=100){if(gl&&elapsed>2.8&&quality>.84){quality=Math.max(.82,quality*.8);dirty=true}elapsed=count=0}}
 if(dirty&&!resize())return
-if(menu.open){view();r.render(scene,camera);return}
+if(menu.open){view();r.render(scene,camera);drawFX();return}
 let dt=Math.min(.1,delta);time+=dt;events(dt);railway(dt);traffic(dt);engines();works.update();sky(dt);harbor.step();view();
 let u=(time-hit)*2.6;halo.visible=u<1;halo.scale.setScalar(.45+1.55*u);halo.material.opacity=1-u
-r.render(scene,camera);drawFX()
+r.render(scene,camera);drawFX(dt)
 }
 requestAnimationFrame(frame)
 
