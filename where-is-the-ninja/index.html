@@ -349,7 +349,7 @@ const tunes=['market.mp3','shadow.mp3','pursuit.mp3'];
 let playing=-1,deck,level;
 function score(){
  if(!music)return;
- let next=song<0?(game?.n||0):song;
+ let next=song<0?[0,1,1,2][act]:song;
  if(playing!==next){
   const old=deck,fade=level,t=music.currentTime;
   if(old){fade.gain.setTargetAtTime(0,t,.14);setTimeout(()=>{old.pause();old.removeAttribute('src');old.load()},850)}
@@ -365,7 +365,7 @@ const fmt=v=>String(Math.floor(v/60)).padStart(2,'0')+'∶'+String(Math.floor(v%
 function tip(t){$('tip')?.remove();ui.insertAdjacentHTML('beforeend','<div id="tip" class="tip">'+t+'</div>')}
 function view(m){scrollUntil=0;priorClock=-1;listening=false;marks=[];lastRender='';if(mode==='play')remember();mode=m;magic=null;score();pts.clear();tap=null;prev=null;stage.innerHTML='';ui.className=m==='play'?'play':'';$('veil').style.opacity=m==='title'?1:m==='play'||m==='cut'?0:.94;document.documentElement.lang=en?'en':'ja';ui.innerHTML='';
 if(m==='title'){ui.innerHTML='<header>'+btn('lang',en?'日本語':'English','ink')+sound()+'</header><div class="hero">'+btn('peek',ninja,'mascot','忍者')+(pictures.title13?'<img class="logo" src="'+pictures.title13.src+'" alt="忍者はどこじゃ？">':'<h1 style="color:white;text-shadow:0 2px 5px black">忍者はどこじゃ？</h1>')+'<span class="tag">WHERE IS THE NINJA?</span></div><div class="menu">'+btn(game?'resume':act===3?'fort':act===2?'village':act?'port':'start',icon('play')+T(game?'つづきから':act===3?'第四幕を始める':act===2?'第三幕を始める':act?'第二幕を始める':'はじめから',game?'Continue':act===3?'Act IV':act===2?'Act III':act?'Act II':'Start'),'red')+'<div class="row">'+btn('choose',T('幕を選ぶ','Stages'))+btn('help',icon('help')+T('遊び方','How to play'))+'</div></div>';return}
-if(m==='play'){ui.innerHTML='<header><div class="ink sp hud">'+(act===3?T('忍びの城','Keep'):act===2?T('忍びの里','Village'):act?T('千石湊','Port'):T('城下町','Castle Town'))+' '+(game.n+1)+'/3 <span class="clock" id="clock">'+fmt(game.sec)+'</span></div>'+sound()+round('menu')+'</header><footer>'+btn('wanted',icon('paper')+T('手配書','Wanted'),'ink')+'<div class="bar">'+btn('minus',icon('minus'),'')+btn('fit',icon('fit'),'')+btn('plus',icon('plus'),'')+'</div>'+btn('loot',act===3?T('忍術 ','Arts ')+game.seen.length+'/10':T('拾得','Loot')+' '+game.got.length,'ivory')+'</footer>';lastTime=performance.now();return}
+if(m==='play'){ui.innerHTML='<header><div class="ink sp hud">'+(act===3?T('忍びの城','Keep'):act===2?T('忍びの里','Village'):act?T('千石湊','Port'):T('城下町','Castle Town'))+' <span class="clock" id="clock">'+fmt(game.sec)+'</span></div>'+sound()+round('menu')+'</header><footer>'+btn('wanted',icon('paper')+T('手配書','Wanted'),'ink')+'<div class="bar">'+btn('minus',icon('minus'),'')+btn('fit',icon('fit'),'')+btn('plus',icon('plus'),'')+'</div>'+btn('loot',act===3?T('忍術 ','Arts ')+game.seen.length+'/10':T('拾得','Loot')+' '+game.got.length,'ivory')+'</footer>';lastTime=performance.now();return}
 if(m==='cut')return;
 let paper=(head,title,txt,actions)=>ui.innerHTML='<div class="center"><div class="panel"><div class="label">'+head+'</div><h2>'+title+'</h2>'+txt+actions+'</div></div>',red=(id,s)=>btn(id,s,'red'),close=btn('close',T('戻る','Back')),again=red('resume',T('探索に戻る','Resume'));
 if(m==='choose')paper('WHERE IS THE NINJA?',T('幕を選ぶ','Select a stage'),[0,1,2,3].map(i=>'<div class="choice"><div class="scenePic '+(i===3?'fort':i===2?'valley':i?'port':'castle')+'"></div><div><b>'+[T('第一幕　城下町','I · Castle Town'),T('第二幕　千石湊','II · Sengoku Port'),T('第三幕　忍びの里','III · Ninja Village'),T('第四幕　忍びの城','IV · Ninja Castle')][i]+'</b><div class="rank">'+[T('初級　桜の城下','Normal'),T('上級　広さ２倍','Hard · 2× area'),T('特級　広さ４倍','Expert · 4× area'),T('激ムズ　2,000人','Extreme · 2,000')][i]+(slots[i].best?T('　済 ','　CLEAR ')+fmt(slots[i].best):'')+'</div>'+btn('act'+i,T('最初から','Start'),'ink')+(slots[i].game?btn('load'+i,T('続き','Resume')):'')+'</div></div>').join(''),btn('title',T('表紙へ','Title')));
@@ -373,19 +373,19 @@ if(m==='fort'||(act===3&&m==='wanted')){
  const intro=m==='fort';
  paper(T('第四幕　忍びの城　・　激ムズ','ACT IV · NINJA CASTLE'),T('二千人の中の一人','One in two thousand'),
  (intro?'<div class="seascape fort"></div><p class="story">'+T('里の抜け道を追うと、夕暮れの城に出た。城下町から追ってきた忍者こそ、この城の主だったのだ。<br><br>「門は閉じた。今度こそ捕まえるぞ！」<br>城内には二千人の忍び。十人の術者は、触れると得意の術を見せる。','The tunnel leads into the castle at dusk. The thief you chased from town is the lord himself! The gates are sealed. Catch him among two thousand ninja. Tap the ten masters to see their arts.')+'</p>':'')+
- '<div class="chief"><div class="portrait"></div><div>'+T('城主は<b>紺装束に白い襟巻き</b>。<br>影武者は装束が違う者と、<br>襟巻きだけが違う者の二組。','Only the lord wears navy with a white scarf. Check both colors.')+'</div></div><div class="samples">'+[hues,scarfHues].map((colors,i)=>'<div>'+[T('装束','Suit'),T('襟巻き','Scarf')][i]+'<span class="dots">'+colors.map(h=>'<i style="background:'+h+'"></i>').join('')+'</span></div>').join('')+'</div><div class="order">'+T('本物の城主を三度見つけて捕らえよ！','Find the real lord three times!')+'</div>',intro?red('begin',T('城に潜入する','Enter the castle'))+btn('choose',T('幕を選ぶ','Stages')):again+btn('hint',T('話せる人を表示','Show speakers')))
+ '<div class="chief"><div class="portrait"></div><div>'+T('城主は<b>紺装束に白い襟巻き</b>。<br>影武者は装束が違う者と、<br>襟巻きだけが違う者の二組。','Only the lord wears navy with a white scarf. Check both colors.')+'</div></div><div class="samples">'+[hues,scarfHues].map((colors,i)=>'<div>'+[T('装束','Suit'),T('襟巻き','Scarf')][i]+'<span class="dots">'+colors.map(h=>'<i style="background:'+h+'"></i>').join('')+'</span></div>').join('')+'</div><div class="order">'+T('本物の城主を見つけて捕らえよ！','Find the real lord!')+'</div>',intro?red('begin',T('城に潜入する','Enter the castle'))+btn('choose',T('幕を選ぶ','Stages')):again+btn('hint',T('話せる人を表示','Show speakers')))
 }
 if(m==='village'||(act===2&&m==='wanted')){
  let intro=m==='village';
  paper(T('第三幕　忍びの里　・　特級','ACT III · NINJA VILLAGE'),T('十色の影','Ten colors of deception'),intro?'<div class="seascape valley"></div><p class="story">'+T('湊に残された襟巻きを広げると、赤いもみじが一枚、ひらりと落ちた。<br><br>山道の先で、里の子がそっと耳打ちする。<br>「白い襟巻き？　うちの頭領だよ。さっき、新しいのを巻いて帰ってきたよ」<br><br>十色の影武者の中から、あの忍者を探し出せ！','A maple leaf fell from the scarf left at the port. A child in the mountain village whispered, “The white scarf? That’s our leader. He just came home wearing a new one.” Find him among ten colors of decoys.')+'</p>'+orders():orders(),intro?red('begin',T('里へ潜入する','Enter the village'))+btn('choose',T('幕を選ぶ','Stages')):again+btn('hint',T('話せる人を表示','Show speakers')))
 }
-function orders(){return '<div class="chief"><div class="portrait"></div><div>'+T('本物は<b>紺装束に白い襟巻き</b>。<br>頭領を三度見つけて捕らえよ。','Only the leader wears navy and a white scarf. Find the leader three times.')+'<div class="dots">'+hues.map(h=>'<i style="background:'+h+'"></i>').join('')+'</div>'+T('影武者の装束・全十色','Ten decoy colors')+'</div></div><div class="order">'+T('頭領をタップまたはクリック！','Tap or click the leader!')+'</div>'}
-if(m==='port')paper(T('第二幕　千石湊　・　上級','ACT II · SENGOKU PORT'),T('出帆までに追え！','Before the tide turns'),'<div class="seascape"></div><p class="story">'+T('城下町で取り戻した密書は、殿のもとへ。ところが、縄を抜けた忍者は千石湊に姿を現した。<br><br>「白い襟巻きの男なら、船着き場で見たよ。次の船が出るのは、昼の鐘が鳴る頃さ」<br><br>鐘が鳴るまであとわずか。城下の倍もある港町で、あの忍者を三度見つけよ！','The letter is safe, but the thief slipped the rope! A boatman saw the white scarf at Sengoku Port. The next ship sails at noon. Find the same ninja three times before he gets away.')+'</p><div class="order">'+T('忍者本人をタップまたはクリック！','Tap or click the ninja!')+'</div>',red('begin',T('港を捜索する','Search the port'))+btn('choose',T('幕を選ぶ','Stages')));
+function orders(){return '<div class="chief"><div class="portrait"></div><div>'+T('本物は<b>紺装束に白い襟巻き</b>。<br>頭領を見つけて捕らえよ。','Only the leader wears navy and a white scarf. Find the real leader.')+'<div class="dots">'+hues.map(h=>'<i style="background:'+h+'"></i>').join('')+'</div>'+T('影武者の装束・全十色','Ten decoy colors')+'</div></div><div class="order">'+T('頭領をタップまたはクリック！','Tap or click the leader!')+'</div>'}
+if(m==='port')paper(T('第二幕　千石湊　・　上級','ACT II · SENGOKU PORT'),T('出帆までに追え！','Before the tide turns'),'<div class="seascape"></div><p class="story">'+T('城下町で取り戻した密書は、殿のもとへ。ところが、煙玉で逃げた忍者は千石湊に姿を現した。<br><br>「白い襟巻きの男なら、船着き場で見たよ。次の船が出るのは、昼の鐘が鳴る頃さ」<br><br>鐘が鳴るまであとわずか。城下の倍もある港町で、あの忍者を見つけよ！','The letter is safe, but the thief escaped in a cloud of smoke! A boatman saw the white scarf at Sengoku Port. The next ship sails at noon. Find the same ninja before he gets away.')+'</p><div class="order">'+T('忍者本人をタップまたはクリック！','Tap or click the ninja!')+'</div>',red('begin',T('港を捜索する','Search the port'))+btn('choose',T('幕を選ぶ','Stages')));
 if(m==='start')paper(T('第一幕　城下町　・　1 / 2','CASTLE TOWN　1 / 2'),T('奉行所からの密命','A secret summons'),'<div class="stamp">'+T('至急','URGENT')+'</div><p class="story">'+T('桜が満開の朝。城下の通りは、花見客や物売りでごった返していた。<br><br>そのとき、奉行所に一報が飛び込んだ。<br>「殿の密書が盗まれました！　下手人は忍びの者。まだ町の中におります！」<br><br>奉行は、町一番の目利きと評判のあなたを呼び寄せた。','Cherry blossoms fill the streets. Amid the crowds, a messenger bursts into the magistrate’s office.<br><br>“A ninja stole our lord’s secret letter! The thief is still in town!”<br><br>The magistrate sends for you, the sharpest eyes in town.')+'</p>',red('brief',T('奉行の話を聞く','Hear the orders'))+btn('title',T('戻る','Back')));
-if(m==='wanted'&&act===1)paper(T('第二幕　千石湊','SENGOKU PORT'),T('御手配書','Wanted'),'<div class=portrait></div><p>'+T('城下で縄を抜けた忍者を追え。<br>紺の装束と白い襟巻きが目印。<br>忍者本人をタップかクリック！','Look for navy and a white scarf. Tap or click the ninja!')+'</p>',again+btn('hint',T('話せる人を表示','Show speakers')));else if(m==='brief'||(m==='wanted'&&act===0))paper(T(m==='brief'?'奉行所　・　2 / 2':'奉行所','WANTED'),T('御手配書','Find the ninja'),'<div class="portrait" role="img" aria-label="忍者"></div><p>'+T('目印は<b>紺の装束と白い襟巻き</b>。<br>「やつは煙玉を二つ持っておる。<br>逃げられても追うのじゃ。<br>三度目に捕らえ、密書を取り戻せ！」','Look for navy clothes and a white scarf. The ninja has two smoke bombs. Find the thief three times to recover the letter.')+'</p><div class="order">'+T('忍者を見つけたら、<br>忍者本人をタップまたはクリック！','Tap or click directly on the ninja!')+'</div><p>'+T('ピンチ・ホイールで拡大／ドラッグで移動','Pinch or scroll to zoom. Drag to move.')+'</p>',m==='brief'?red('begin',T('捜索を始める','Begin the hunt'))+btn('start',T('戻る','Back')):again+btn('hint',T('話せる人を表示','Show speakers'),'ivory'));
+if(m==='wanted'&&act===1)paper(T('第二幕　千石湊','SENGOKU PORT'),T('御手配書','Wanted'),'<div class=portrait></div><p>'+T('城下で煙玉で逃げた忍者を追え。<br>紺の装束と白い襟巻きが目印。<br>忍者本人をタップかクリック！','Look for navy and a white scarf. Tap or click the ninja!')+'</p>',again+btn('hint',T('話せる人を表示','Show speakers')));else if(m==='brief'||(m==='wanted'&&act===0))paper(T(m==='brief'?'奉行所　・　2 / 2':'奉行所','WANTED'),T('御手配書','Find the ninja'),'<div class="portrait" role="img" aria-label="忍者"></div><p>'+T('目印は<b>紺の装束と白い襟巻き</b>。<br>「やつを捕らえ、密書を取り戻せ！<br>煙玉で逃げられたら、<br>次の土地まで追うのじゃ」','Look for navy clothes and a white scarf. Recover the letter! If he escapes in a puff of smoke, follow him to the next stage.')+'</p><div class="order">'+T('忍者を見つけたら、<br>忍者本人をタップまたはクリック！','Tap or click directly on the ninja!')+'</div><p>'+T('ピンチ・ホイールで拡大／ドラッグで移動','Pinch or scroll to zoom. Drag to move.')+'</p>',m==='brief'?red('begin',T('捜索を始める','Begin the hunt'))+btn('start',T('戻る','Back')):again+btn('hint',T('話せる人を表示','Show speakers'),'ivory'));
 if(m==='menu')paper(act===3?T('第四幕　忍びの城','ACT IV'):act===2?T('第三幕　忍びの里','ACT III'):act?T('第二幕　千石湊','ACT II'):T('第一幕　城下町','ACT I'),T('ひと休み','Paused'),'<p>'+fmt(game.sec)+'</p>',again+btn('help',T('遊び方','Help'))+btn('title',T('保存して表紙へ','Save & exit')));
-if(m==='audio')paper('B G M',T('曲と音量','Music & volume'),'<div class="tracks">'+[T('おまかせ　追うたびに変化','Auto · changes each round'),T('一　花見の市','1　Market in Bloom'),T('二　忍び足','2　Silent Steps'),T('三　大捕物','3　The Chase')].map((name,i)=>btn('song'+i,(song===i-1?'✓　':'')+name,song===i-1?'ink':'ivory',name)).join('')+'</div><p><input id="slider" aria-label="Volume" type="range" min="0" max="1" step=".01" value="'+vol+'"></p>',btn('silence',T(vol?'消音':'音を出す',vol?'Mute':'Unmute'))+close);
-if(m==='help')paper('WHERE IS THE NINJA?',T('遊び方','How to play'),'<p>'+T('二本指を広げて好きな場所を拡大。<br>ドラッグで移動。忍者をタップかクリック！<br>ダブルタップやマウスのホイールも使えます。<br><br>各幕で三度見つければクリア。<br>第四幕で忍者を捕まえれば一件落着！<br>手配書の「話せる人を表示」で吹き出しを表示。<br>人をタップして、噂や目撃談を聞こう。<br>落とし物十品はおまけです。','Pinch or scroll to zoom. Drag to explore. Double tap to zoom in. Find the ninja three times per act. Catch him for good in Act IV. Wanted shows speech bubbles. Tap people for clues or gossip. Ten lost items are optional.')+'</p>',close);
+if(m==='audio')paper('B G M',T('曲と音量','Music & volume'),'<div class="tracks">'+[T('おまかせ　幕に合わせて変化','Auto · by stage'),T('一　花見の市','1　Market in Bloom'),T('二　忍び足','2　Silent Steps'),T('三　大捕物','3　The Chase')].map((name,i)=>btn('song'+i,(song===i-1?'✓　':'')+name,song===i-1?'ink':'ivory',name)).join('')+'</div><p><input id="slider" aria-label="Volume" type="range" min="0" max="1" step=".01" value="'+vol+'"></p>',btn('silence',T(vol?'消音':'音を出す',vol?'Mute':'Unmute'))+close);
+if(m==='help')paper('WHERE IS THE NINJA?',T('遊び方','How to play'),'<p>'+T('二本指を広げて好きな場所を拡大。<br>ドラッグで移動。忍者をタップかクリック！<br>ダブルタップやマウスのホイールも使えます。<br><br>各幕で一度見つければクリア。<br>煙玉で逃げたら次の幕へ追いかけよう。<br>第四幕で忍者を捕まえれば一件落着！<br>手配書の「話せる人を表示」で吹き出しを表示。<br>人をタップして、噂や目撃談を聞こう。<br>落とし物十品はおまけです。','Pinch or scroll to zoom. Drag to explore. Double tap to zoom in. Find the ninja once per act. Follow him to the next stage if he escapes. Catch him for good in Act IV. Wanted shows speech bubbles. Tap people for clues or gossip. Ten lost items are optional.')+'</p>',close);
 if(m==='loot'&&act===3)paper(T('忍びの城　・　十人の術者','TEN MASTERS'),T('忍術帖','Techniques')+' '+game.seen.length+'/10','<div class="book">'+arts.map(([name,art,eng,color],i)=>'<div><i style="background:'+color+'"></i>'+(game.seen.includes(i)?T(name+'　'+art,eng):'？？？')+'</div>').join('')+'</div><p>'+T('術者をタップして術を記録。<br>城主の捕縛には影響しません。','Tap masters to record their arts. This is optional.')+'</p>',again+btn('items',T('拾い物','Loot')));else if(m==='loot'||m==='items')paper(T('町の落とし物','LOST PROPERTY'),game.got.length+' / 10','<p>'+loot.map((r,i)=>(game.got.includes(i)?'● ':'○ ')+r[en?3:2]).join('　')+'</p>',again);
 if(m==='win')ending()
 }
@@ -396,14 +396,14 @@ function ending(){
  const sceneClass=['port','valley','fort','castle'][act];
  const destination=T(['第二幕　千石湊','第三幕　忍びの里','第四幕　忍びの城','城下町　奉行所'][act],['II · Sengoku Port','III · Ninja Village','IV · Ninja Castle','The magistrate’s office'][act]);
  const beat=T([
- '密書を取り戻し、ひと安心。<br>ところが、引き立てようとしたその時……<br>縄の中に残っていたのは、一本の丸太！',
- '船が出る寸前、ついに忍者を捕らえた。<br>だが、波しぶきに目を閉じた一瞬で、<br>白い襟巻きだけが手の中に残った。',
- '十色の影武者を見破り、頭領を捕らえた。<br>「見事じゃ。では、わしの城で会おう」<br>足もとの扉が開き、忍者の姿が消えた。',
+ '忍者を捕らえ、密書を取り戻した。<br>その途端、足もとで煙玉が破裂！<br>煙が晴れると、縄の中には一本の丸太。',
+ '船が出る寸前、ついに忍者を捕らえた。<br>だが、煙玉の白い煙が潮風に流れると、<br>白い襟巻きだけが手の中に残った。',
+ '十色の影武者を見破り、頭領を捕らえた。<br>「見事じゃ。では、わしの城で会おう」<br>最後の煙玉を使い、抜け道へ消えた。',
  '「この顔を、二千人の中から見抜くとは。<br>……参った。今度こそ、拙者の負けじゃ」<br>忍者は両手を差し出した。'
  ][act],[
- 'The letter was safe. But when you pulled the rope, all you found in the loop was a log!',
- 'You caught the ninja just before the ship sailed. A wave broke over the pier. Only a white scarf remained in your hand.',
- '“Well done. Meet me at my castle.” A trapdoor opened under the leader’s feet. The ninja vanished.',
+ 'You took back the letter. A smoke bomb burst at your feet. When the smoke cleared, the rope held a log!',
+ 'You caught the ninja just before the ship sailed. A smoke bomb went off in the sea breeze. Only a white scarf remained in your hand.',
+ '“Well done. Meet me at my castle.” The leader used his last smoke bomb and vanished into a tunnel.',
  '“You picked me out of two thousand. I surrender.” The ninja held out both hands.'
  ][act]);
  const news=T([
@@ -420,19 +420,19 @@ function ending(){
  const next=final?'choose':(slots[act+1].game?'load':'act')+(act+1);
  const action=final?T('幕を選ぶ','Select a stage'):T(['港へ追いかける','忍びの里へ向かう','忍びの城へ乗り込む'][act],['Chase to the port','Follow to the village','Enter the castle'][act]);
  const medal=final?T(all?'全四幕制覇':'城主捕縛',all?'ALL CLEAR':'CAPTURED'):T(['密書奪還','港で捕縛','頭領捕縛'][act],['RECOVERED','CAUGHT','CAUGHT'][act]);
- const label=final?T('一件落着','Case closed'):T('また逃げられた！','Escaped again!');
+ const label=final?T('一件落着','Case closed'):T('奉行所からの急報','Urgent dispatch');
  ui.innerHTML='<div class="center"><section class="panel ending'+(final?' finale':'')+'"><div class="clear15">'+clear+'</div><div class="mark15">'+medal+'</div><div class="record15">'+T('記録 ','Time ')+fmt(result.sec)+'　'+T('最速 ','Best ')+fmt(best)+'　'+T('拾得 ','Loot ')+result.got.length+'/10'+(final?'　'+T('忍術 ','Arts ')+result.seen.length+'/10':'')+'</div><p class="beat15">'+beat+'</p><div class="dispatch15"><h2>'+label+'</h2><div class="art15 '+sceneClass+'"><span>'+destination+'</span></div><p>'+news+'</p></div><div class="actions15">'+btn(next,action,'red')+btn('begin',T('この幕を再挑戦','Replay'))+btn('title',T('表紙へ','Title'))+'</div></section></div>';
  if(final)[392,523,659,784,1046].forEach((note,i)=>tone(note,1.25,.095,'sine',note,i*.22));
  else {tone(245,.32,.14,'triangle',165);tone(180,.7,.13,'sine',70,.32)}
 }
 
 function remember(){if(game&&mode==='play'){game.pos=[x,y,z];save()}}
-function begin(){let bag=spots.map((_,i)=>i),ids=[];while(ids.length<3){let i=bag.splice(Math.floor(rand()*bag.length),1)[0];if(i!==prior&&ids.every(j=>Math.hypot(spots[i][0]-spots[j][0],spots[i][1]-spots[j][1])>(act===3?790:act===2?670:act?480:285)))ids.push(i);if(!bag.length&&ids.length<3)return begin()}prior=ids[0];game={ids,n:0,sec:0,got:[]};if(act>=2){
+function begin(){const bag=spots.map((_,i)=>i).filter(i=>i!==prior),ids=[bag[Math.floor(rand()*bag.length)]??0];prior=ids[0];game={ids,n:0,sec:0,got:[]};if(act>=2){
  let colors=hues.map((_,i)=>i);for(let i=9;i>0;i--){let j=Math.floor(rand()*(i+1));[colors[i],colors[j]]=[colors[j],colors[i]]}
  game.colors=colors;if(act===3){game.shuffle=1+Math.floor(rand()*2147483645);game.seen=[]}scatter();lastRender=''
  }game.visitorSeed=Math.floor(rand()*visitorSeats[act].length);placeVisitor();lastRender="";startRound()}
-function startRound(){x=W/2;y=H/2;z=Math.min(8,Math.max(w/W,h/H)/f);limit();view('play');remember();if(!game.n){tip(T('忍者をタップ！　手配書から聞き込みもできます。','Tap the ninja! Use Wanted to find witnesses.'));return}tip(act===3?T('紺装束に白い襟巻きの城主をタップかクリック！','Tap or click the lord in navy with a white scarf!'):act===2?T('紺装束に白い襟巻きの頭領を探せ！','Find the leader in navy with a white scarf!'):T(['忍者を見つけたら、本人をタップかクリック！','別の場所に隠れた忍者をタップかクリック！','あと一度！ 忍者を探してタップかクリック！'][game.n], 'Tap or click the ninja!'))}
-ui.oninput=e=>{vol=+e.target.value;audio();save()};stage.onclick=e=>{if(e.target.closest('[data-id=chase]'))ui.onclick(e)};ui.onclick=e=>{let el=e.target.closest('button');if(!el)return;audio();tone(680,.12);let k=el.dataset.id;if(/^act[0123]$|^load[0123]$/.test(k)){switchAct(+k.slice(-1));if(k.startsWith('load')&&game){[x,y,z]=game.pos;limit();view('play')}else view(act===3?'fort':act===2?'village':act?'port':'start')}else if(k.startsWith('song')){song=Number(k.slice(-1))-1;save();view('audio')}else if(k==='chase'){if(mode!=='cut'||step!==6)return;mix.gain.value=vol;game.n++;startRound()}else if(k==='lang'){en=!en;save();view('title')}else if(k==='peek'){el.style.opacity=0;tone(2400,.6,.45,'noise');setTimeout(()=>el.style.opacity=1,1600)}else if(k==='begin')begin();else if(k==='resume'){[x,y,z]=game.pos;limit();view('play')}else if(k==='silence'){vol=vol?0:.42;audio();save();view('audio')}else if(k==='close')view(back);else if(k==='fit')zoom(1);else if(k==='plus'||k==='minus')zoom(z*(k==='plus'?1.4:1/1.4));else if(k==='hint'){
+function startRound(){x=W/2;y=H/2;z=Math.min(8,Math.max(w/W,h/H)/f);limit();view('play');remember();tip(T('忍者をタップ！　手配書から聞き込みもできます。','Tap the ninja! Use Wanted to find witnesses.'))}
+ui.oninput=e=>{vol=+e.target.value;audio();save()};ui.onclick=e=>{let el=e.target.closest('button');if(!el)return;audio();tone(680,.12);let k=el.dataset.id;if(/^act[0123]$|^load[0123]$/.test(k)){switchAct(+k.slice(-1));if(k.startsWith('load')&&game){[x,y,z]=game.pos;limit();view('play')}else view(act===3?'fort':act===2?'village':act?'port':'start')}else if(k.startsWith('song')){song=Number(k.slice(-1))-1;save();view('audio')}else if(k==='lang'){en=!en;save();view('title')}else if(k==='peek'){el.style.opacity=0;tone(2400,.6,.45,'noise');setTimeout(()=>el.style.opacity=1,1600)}else if(k==='begin')begin();else if(k==='resume'){[x,y,z]=game.pos;limit();view('play')}else if(k==='silence'){vol=vol?0:.42;audio();save();view('audio')}else if(k==='close')view(back);else if(k==='fit')zoom(1);else if(k==='plus'||k==='minus')zoom(z*(k==='plus'?1.4:1/1.4));else if(k==='hint'){
  view('play');listening=true;lastRender='';
  if(!speakers.some(p=>Math.abs(p.a-x)*f*z<w*.44&&Math.abs(p.l-p.h-y)*f*z<h*.28)){x=W/2;y=H/2;zoom(1)}
  ui.insertAdjacentHTML('beforeend','<button class="listen ink" data-id="quiet">'+T('吹き出しをタップ　×','Tap a bubble　×')+'</button>')
@@ -470,7 +470,7 @@ if(idx>=0){if(!game.got.includes(idx))game.got.push(idx);remember();view('play')
 fx.push([u,v,t]);tone(370,.12,.06,'sine',190)};
 c.onwheel=e=>{e.preventDefault();if(mode==='play')zoom(z*Math.exp(-e.deltaY*.002),e.clientX,e.clientY)};
 onpagehide=remember;document.onvisibilitychange=()=>{wake();lastTime=performance.now();remember();if(music){if(document.hidden){deck?.pause();music.suspend()}else{music.resume();score()}}};
-let result,step,init,quote;
+let result,step,init;
 const sat=n=>Math.max(0,Math.min(1,n)),smooth=n=>(n=sat(n),n*n*(3-2*n));
 const plumes=[];
 function vapor(seed){
@@ -564,22 +564,19 @@ function burst(t){
  g.restore()
 }
 
-function found(){remember();view('cut');cut=performance.now();step=0;init=[x,y,z];quote=Math.floor(rand()*7);mix.gain.value=vol*.55;tone(180,.6,.45,'sine',48)}
+function found(){remember();view('cut');cut=performance.now();step=0;init=[x,y,z];mix.gain.value=vol*.55;tone(180,.6,.45,'sine',48)}
 function scene(t){let [a,l]=target(),p=1-(1-clamp(t/.66,0,1))**3;x=init[0]*(1-p)+a*p;y=init[1]*(1-p)+(l+places[game.ids[game.n]].h*.28)*p;z=init[2]*(1-p)+maxZ*p;limit();
-if(step===0&&t>.68){step++;stage.innerHTML='<b>'+T('御用！','Halt!')+'</b>';tone(210,.5,.6,'triangle',50)}
-if(step===1&&t>1.60){step++;stage.innerHTML='<small>'+T(game.n===2?'しまった……煙玉がない！':['ぬっ、見つかったか！','なかなかやるでござる！','さらばじゃ！','捕まるものか！','おぬし、只者ではないな！','ここまで追ってきたか！','拙者としたことが！'][quote],game.n===2?'No smoke bombs left…':'You found me!')+'</small>'}
-if(step===2&&t>3.15){step++;if(game.n===2){stage.innerHTML="";return}tone(1900,.36,.18,'noise');tone(860,.29,.09,'sine',310)}
-if(step===3&&t>3.58){step++;stage.innerHTML='';if(game.n===2){tone(175,.62,.48,'sine',56);return}tone(218,.35,.88,'sine',36);tone(4500,.19,.73,'noise');tone(680,1.47,.9,'noise',680,.05);tone(120,.58,.47,'sine',42,.06);tone(1550,.67,.28,'noise',1550,.16)}
+if(step===0&&t>.68){step++;stage.innerHTML='<b>'+T('捕まえた！','Got you!')+'</b>';tone(210,.5,.6,'triangle',50)}
+if(step===1&&t>1.60){step++;stage.innerHTML='<small>'+T(['ぬっ、見つかったか！','またおぬしか！','これが最後の煙玉じゃ！','しまった……煙玉がない！'][act],['You found me!','You again!','My last smoke bomb!','No smoke bombs left…'][act])+'</small>'}
+if(step===2&&t>3.15){step++;if(act===3){stage.innerHTML="";return}tone(1900,.36,.18,'noise');tone(860,.29,.09,'sine',310)}
+if(step===3&&t>3.58){step++;stage.innerHTML='';if(act===3){tone(175,.62,.48,'sine',56);return}tone(218,.35,.88,'sine',36);tone(4500,.19,.73,'noise');tone(680,1.47,.9,'noise',680,.05);tone(120,.58,.47,'sine',42,.06);tone(1550,.67,.28,'noise',1550,.16)}
 if(step===4&&t>5.48){
- step++;let caught=game.n===2;
- stage.innerHTML='<div class="impact"><em>'+T(caught?'三度目の正直':'……くっ！',caught?'THIRD SIGHTING':'…')+'</em><strong>'+T(caught?'御用だ！':'逃げられた！',caught?'Captured!':'Escaped!')+'</strong></div>';
+ step++;let caught=act===3;
+ stage.innerHTML='<div class="impact"><em>'+T(caught?'逃げ場なし':'……くっ！',caught?'THE LORD SURRENDERS':'…')+'</em><strong>'+T(caught?'御用だ！':'逃げられた！',caught?'Captured!':'Escaped!')+'</strong></div>';
  tone(159,.99,.64,'sine',46,.48);tone(560,.29,.28,'noise',560,.49);
  if(caught)[392,494,587,784].forEach((n,i)=>tone(n,.8,.18,'triangle',n,.6+i*.15))
 }
-if(step===5&&t>7.25&&game.n<2){
- step++;stage.insertAdjacentHTML('beforeend','<div class="hunt">'+T(game.n===0?(act===3?'城主はまだ城内にいるぞ！':act===2?'頭領はまだ里にいるぞ！':act?'まだこの港にいるぞ！':'まだこの城下にいるぞ！')+'<br>また人混みに紛れたようじゃ。':'もう煙玉は残っておらぬ！<br>次こそ、やつを捕らえるぞ！',game.n===0?'Still nearby! Search the crowd again.':'Out of smoke bombs! One last search.')+'<div>'+btn('chase',T(game.n===0?'もう一度、忍者を探す':'最後の捜索へ',game.n===0?'Search again':'Final search'),'red')+'</div></div>')
-}
-if(t>7.9&&game.n===2){mix.gain.value=vol;result=game;best=best?Math.min(best,game.sec):game.sec;game=null;save();view('win')}}
+if(t>7.9){mix.gain.value=vol;result=game;best=best?Math.min(best,game.sec):game.sec;game=null;save();view('win')}}
 
 function invoke(p){
  const i=p.art,[name,art,eng]=arts[i];
@@ -648,14 +645,14 @@ function paintMap(ms,s,show,preview){
  }
 }
 function frame(ms){requestAnimationFrame(frame);if(document.hidden||g.isContextLost?.())return;if(pendingSize)size();if(!w||!h)return;let dt=(ms-lastTime)/1000;lastTime=ms;if(mode==='play'){game.sec+=Math.max(0,Math.min(dt,.3));if(Math.floor(game.sec)!==priorClock){priorClock=Math.floor(game.sec);$('clock').textContent=fmt(game.sec)}if(Math.floor(game.sec/2)!==now){now=Math.floor(game.sec/2);remember()}}
-let t=(ms-cut)/1000;if(mode==='cut'){scene(t);if(step===6&&t>7.5&&lastRender.startsWith(['cut',w,h,d].join('/')+'/'))return}let home=['title','start','brief','win','choose','port','village','fort'].includes(mode)||(['audio','help'].includes(mode)&&back==='title'),s=home?Math.max(w/W,h/H):f*z;const moving=ms<scrollUntil||pts.size>1||(pts.size===1&&!tap);
+let t=(ms-cut)/1000;if(mode==='cut'){scene(t);}let home=['title','start','brief','win','choose','port','village','fort'].includes(mode)||(['audio','help'].includes(mode)&&back==='title'),s=home?Math.max(w/W,h/H):f*z;const moving=ms<scrollUntil||pts.size>1||(pts.size===1&&!tap);
 const preview=mode==='play'&&(s*d<=1||(moving&&w*h/(s*s*W*H)>.085));
 let key=[mode,w,h,d,x,y,z,game?.ids[game?.n],home,preview].join("/");if(mode!=="cut"&&!magic&&!fx.length&&key===lastRender)return;const overlay=!!magic||fx.length>0;syncPixels();g.setTransform(d,0,0,d,0,0);
 if(mode==='cut'||!home&&(x*s<w/2||(W-x)*s<w/2||y*s<h/2||(H-y)*s<h/2)){
  g.fillStyle='#15273e';g.fillRect(0,0,w+1,h+1)
-}g.translate(w/2,h/2);if(mode==='cut'){let u=t-3.58; if(u>0&&u<.25){let kick=4*Math.exp(-u*15);g.translate(kick*Math.sin(u*102),kick*Math.cos(u*124))}}g.scale(s,s);g.translate(home?-W/2:-x,home?-H/2:-y);paintMap(ms,s,game&&!home&&(mode!=='cut'||t<3.89||game.n===2),preview);markTalk(s);if(mode==="cut"){let p=smooth((t-.18)/.55)*(1-smooth((t-4.89)/.85));g.save();g.setTransform(d,0,0,d,0,0);let [ax,ay]=target(),cx=w/2+(ax-x)*s,cy=h/2+(ay-y)*s;let v=g.createRadialGradient(cx,cy,0,cx,cy,Math.min(w,h)*.73);v.addColorStop(0,'#18203800');v.addColorStop(1,'#0d1934bf');g.globalAlpha=p;g.fillStyle=v;g.fillRect(0,0,w,h);g.restore()}
+}g.translate(w/2,h/2);if(mode==='cut'){let u=t-3.58; if(u>0&&u<.25){let kick=4*Math.exp(-u*15);g.translate(kick*Math.sin(u*102),kick*Math.cos(u*124))}}g.scale(s,s);g.translate(home?-W/2:-x,home?-H/2:-y);paintMap(ms,s,game&&!home&&(mode!=='cut'||t<3.89||act===3),preview);markTalk(s);if(mode==="cut"){let p=smooth((t-.18)/.55)*(1-smooth((t-4.89)/.85));g.save();g.setTransform(d,0,0,d,0,0);let [ax,ay]=target(),cx=w/2+(ax-x)*s,cy=h/2+(ay-y)*s;let v=g.createRadialGradient(cx,cy,0,cx,cy,Math.min(w,h)*.73);v.addColorStop(0,'#18203800');v.addColorStop(1,'#0d1934bf');g.globalAlpha=p;g.fillStyle=v;g.fillRect(0,0,w,h);g.restore()}
 if(mode==='cut'){
- if(game.n<2)burst(t);
+ if(act<3)burst(t);
  g.save();g.setTransform(d,0,0,d,0,0);g.fillStyle='rgba(5,12,27,'+(.79*smooth((t-4.76)/.93))+')';g.fillRect(0,0,w,h);g.restore()
 }
 if(magic)spell(ms,s);fx=fx.filter(([a,l,q])=>{let p=(ms-q)/520;if(p>1)return false;g.globalAlpha=1-p;g.beginPath();g.arc(a,l,24*p/s,0,7);g.strokeStyle='#fff4b5';g.lineWidth=3/s;g.stroke();g.globalAlpha=1;return true});lastRender=overlay?'':key}
@@ -709,7 +706,7 @@ async function hosted(file){
  try{return await ready13(img,18000)}catch{
  const control=new AbortController(),timer=setTimeout(()=>control.abort(),15000);
  try{
- const response=await fetch(address+'?v=16',{credentials:'omit',referrerPolicy:'no-referrer',signal:control.signal});
+ const response=await fetch(address+'?v=17',{credentials:'omit',referrerPolicy:'no-referrer',signal:control.signal});
  if(!response.ok)throw Error('HTTP '+response.status);
  const obj=URL.createObjectURL(await response.blob());
  const im=document.createElement('img');im.src=obj;return await ready13(im,9000)
@@ -735,6 +732,6 @@ async function boot13(){
  for(const name of ['town','harbor','village','fort','wanted13'])if(pictures[name])document.documentElement.style.setProperty('--pic-'+name,'url("'+pictures[name].src+'")')
  makeCast();switchAct(act);view('title');requestAnimationFrame(frame);setTimeout(prime,60);
 }
-boot13().catch(err=>{ui.innerHTML='<div style="margin:auto;color:white;text-align:center"><p></p><button class="ivory">もう一度開く</button><br><a style="display:inline-block;margin:18px;color:white;pointer-events:auto" target="_blank" rel="noopener noreferrer" href="'+mirror+'?v=16">GitHub版で遊ぶ</a></div>';ui.querySelector('p').textContent='第16版　'+String(err.message||err).slice(0,120);ui.querySelector('button').onclick=()=>location.reload()})
+boot13().catch(err=>{ui.innerHTML='<div style="margin:auto;color:white;text-align:center"><p></p><button class="ivory">もう一度開く</button><br><a style="display:inline-block;margin:18px;color:white;pointer-events:auto" target="_blank" rel="noopener noreferrer" href="'+mirror+'?v=17">GitHub版で遊ぶ</a></div>';ui.querySelector('p').textContent='第17版　'+String(err.message||err).slice(0,120);ui.querySelector('button').onclick=()=>location.reload()})
 
 })();</script></body></html>
