@@ -33,7 +33,42 @@
 @keyframes seal15{from{opacity:0;transform:scale(2.1) rotate(-13deg)}to{opacity:1;transform:scale(1) rotate(-4deg)}}
 @media(orientation:landscape) and (max-height:590px){.panel.ending{width:min(96vw,820px);display:grid;grid-template-columns:1fr 1.12fr;column-gap:20px;align-content:center;padding:17px 21px}.ending .clear15{font-size:22px}.ending .dispatch15{grid-area:1/2/6/3;border:0;margin:auto 0}.ending .dispatch15 h2{margin:0 0 5px;font-size:21px}.ending .art15{height:24dvh}.panel.ending p{font-size:13px;margin:7px 0;line-height:1.45}.ending .mark15{font-size:14px;margin:6px auto}.ending .actions15 .red{font-size:15px;min-height:36px;min-width:0}.ending .record15{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.panel.ending,.ending *{animation:none!important}}
-html,body,#field{overscroll-behavior:none}#field{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}</style></head><body>
+html,body,#field{overscroll-behavior:none}#field{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.ed18{position:absolute;inset:0;pointer-events:auto;text-align:center;display:grid;place-items:center;color:#fff5ce;isolation:isolate;overflow:hidden;background:#081321}
+.ed18:before,.ed18:after{content:"";position:absolute;inset:0;z-index:-2;background:var(--pic-fort,url(fort.jpg)) center top/cover}
+.ed18:after{z-index:-1;background:linear-gradient(#081529aa,#10192ce8 68%,#06101f)}
+.ed18 .skip18{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:5%;color:#fff3ce;border-bottom:1px solid #f5d78b;padding:0 12px}
+.ed18 .surrender{position:absolute;animation:bow18 3.9s both;font-size:clamp(16px,4.4vw,25px);line-height:1.9;text-shadow:0 2px 5px #000}
+.ed18 .portrait{width:min(26vw,18vh,124px);height:min(26vw,18vh,124px);margin:0 auto 12px;border:3px solid #ebc67e}
+.ed18 .journey{width:min(90vw,790px);animation:bow18 4.9s 3.8s both}
+.ed18 .journey h2{font-size:clamp(18px,5vw,34px);margin:0 0 2vh;letter-spacing:.1em}
+.route18{display:flex;gap:5px;justify-content:center}
+.route18 div{flex:1;position:relative;border:1px solid #ebcb85;height:min(33vh,250px);background-size:cover;display:flex;align-items:end;animation:lift18 .55s var(--wait) both}
+.route18 span{width:100%;background:linear-gradient(transparent,#091322 86%);padding:30px 0 10px;font-size:clamp(12px,3.4vw,21px)}
+.route18 i,.seal18{font-style:normal;color:#bc301d;border:3px double currentColor;transform:rotate(-9deg);line-height:1.1;padding:.18em;display:inline-block}
+.route18 i{position:absolute;top:6%;right:7%;background:#fff0ce;font-size:clamp(12px,3.4vw,21px);animation:press18 .34s calc(var(--wait) + .39s) both}
+.route18 small{display:block;font-size:.8em;color:#ffda88}
+.ed18 .award18{box-sizing:border-box;position:relative;width:min(92vw,560px);max-height:94dvh;overflow:auto;touch-action:pan-y;padding:clamp(18px,4vh,36px) 16px;color:#281e19;background:radial-gradient(ellipse,#fff9df 30%,#f7e1ae 80%,#cb9b59);border:4px double #d0a457;outline:1px solid #946028;outline-offset:-12px;box-shadow:0 12px 55px #0009;animation:lift18 .75s both}
+.award18 h1{font-size:clamp(32px,10vw,57px);letter-spacing:.06em;margin:8px 0;color:#251a16;line-height:1.22}
+.award18 .rank18{font-size:clamp(18px,5vw,27px);letter-spacing:.12em;color:#8d2516}
+.award18 p{font-size:clamp(14px,3.7vw,18px);line-height:1.8;margin:1.5vh 0}
+.award18 .seal18{animation:press18 .38s .86s both;margin-left:9px;vertical-align:middle}
+.award18 .tally18{border-block:1px solid #b99356;margin:2vh auto;padding:1.3vh 0;line-height:1.7;font-size:clamp(13px,3.5vw,17px)}
+.award18 .red{min-height:44px;width:auto;font-size:18px}
+.award18 .sub18{font-size:14px;margin:0 7px;text-decoration:underline;text-underline-offset:4px}
+.ed18 .leaf18{position:absolute;pointer-events:none;top:-30px;left:var(--x);width:8px;height:14px;background:linear-gradient(120deg,#fffbd1,#efad28);animation:foil18 var(--t) var(--d) linear both}
+@keyframes foil18{from{transform:translateY(-20px)}to{transform:translate(9vw,115vh) rotate(620deg) rotateY(870deg)}}
+@keyframes bow18{0%,100%{opacity:0}12%,87%{opacity:1}}
+@keyframes lift18{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes press18{from{opacity:0;transform:rotate(-18deg) scale(2.6)}70%{opacity:1;transform:rotate(-9deg) scale(.92)}to{transform:rotate(-9deg)}}
+@media(orientation:landscape) and (max-height:550px){.ed18 .award18{width:min(94vw,820px);display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;padding:16px}.award18 h1{font-size:min(5.7vw,40px)}.award18 p{font-size:14px;margin:5px 0}.award18 .rank18{font-size:18px}.award18 .tally18{font-size:14px}.award18 .red{min-width:0}.award18 .sub18{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.ed18 *{animation:none!important}.ed18 .leaf18{display:none}}
+.ed18 .portrait{float:none}
+.ed18 .surrender{width:95%}
+.ed18 .award18 .sub18{min-height:42px}
+.ed18 .award18 .seal18{font-size:17px}
+.ed18 .award18 .rank18{letter-spacing:.06em}
+@media(max-width:360px){.award18 .sub18{font-size:12px;margin:0 4px}}
+</style></head><body>
 <canvas id="field"></canvas><div id="veil"></div><div id="ui"><span id="loading13" style="margin:auto;color:white">絵巻をひらいています…</span></div><div id="stage"></div>
 <div hidden><img loading="eager" id="imgcrowd0" src="crowd0.png" alt=""><img loading="eager" id="imgcrowd1" src="crowd1.png" alt=""><img loading="eager" id="imgcrowd2" src="crowd2.png" alt=""><img loading="eager" id="imgcrowd3" src="crowd3.png" alt=""><img loading="eager" id="imgfestival" src="festival.png" alt=""><img loading="eager" id="imgfort" src="fort.jpg" alt=""><img loading="eager" id="imgharbor" src="harbor.jpg" alt=""><img loading="eager" id="imghero" src="hero.png" alt=""><img loading="eager" id="imgjutsu" src="jutsu.png" alt=""><img loading="eager" id="imgshinobi" src="shinobi.png" alt=""><img loading="eager" id="imgtitle13" src="title13.png" alt=""><img loading="eager" id="imgtown" src="town.jpg" alt=""><img loading="eager" id="imgvillage" src="village.jpg" alt=""><img loading="eager" id="imgwanted13" src="wanted13.png" alt=""></div>
 <script>
@@ -45,7 +80,8 @@ const T=(a,b)=>en?b:a,paths={sound:'M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16 M19
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>',btn=(id,s,cl='ivory',label=id)=>'<button class="'+cl+'" data-id="'+id+'" aria-label="'+label+'">'+s+'</button>',round=k=>btn(k,icon(k),'round'),sound=()=>btn('audio',icon(vol?'sound':'mute'),'round',T('音量','Audio'));
 const ninja='<svg viewBox="0 0 120 108"><g stroke="#0c1729" stroke-width="4" stroke-linejoin="round"><path fill="#fff6dc" d="M83 80Q110 61 117 73L107 80L117 91L84 89"/><path fill="#243c61" d="M19 89Q-4 15 56 6Q113 1 103 80L91 100H25Z"/><path fill="#101f37" d="M19 67Q75 86 103 46L98 90H22Z"/><path fill="#ffda9f" d="M20 44Q58 36 98 44L95 60Q55 78 21 58Z"/><g class="eyes" fill="#101c2e"><ellipse cx="42" cy="54" rx="2" ry="5"/><ellipse cx="74" cy="54" rx="2" ry="5"/></g><path fill="#fffbe5" d="M15 75Q55 90 102 72L105 88Q67 108 17 93Z"/><path stroke="#637da1" fill="none" d="M30 29Q39 17 57 16"/></g></svg>';
 let magic=null;let song=-1;
-function save(){
+let demo18=location.hash==='#ending';
+function save(){if(demo18)return;
  slots[act]={game,best,prior}
  try{localStorage.setItem('edo9',JSON.stringify({en,vol,act,slots,song}))}catch{}
 }
@@ -357,13 +393,13 @@ function score(){
   if(!useMirror)deck.onerror=function(){if(this!==deck)return;this.onerror=null;this.src=mirror+tunes[next];if(vol)this.play().catch(()=>{})};deck.loop=true;level=music.createGain();level.gain.value=0;
   music.createMediaElementSource(deck).connect(level).connect(music.destination)
  }
- level.gain.setTargetAtTime(vol*(mode==='cut'?.09:mode==='start'||mode==='brief'?.58:1),music.currentTime,.13);
+ level.gain.setTargetAtTime(vol*(mode==='win'&&(act===3||demo18)?0:mode==='cut'?.09:mode==='start'||mode==='brief'?.58:1),music.currentTime,.13);
  if(deck.paused&&vol&&!document.hidden)deck.play().catch(()=>{})
 }
 function audio(){if(!music){music=new (window.AudioContext||window.webkitAudioContext)();mix=music.createGain();mix.connect(music.destination);noise=music.createBuffer(1,music.sampleRate*2,music.sampleRate);let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=rand()*2-1}mix.gain.value=vol;music.resume().catch(()=>{});score()}
 const fmt=v=>String(Math.floor(v/60)).padStart(2,'0')+'∶'+String(Math.floor(v%60)).padStart(2,'0');
 function tip(t){$('tip')?.remove();ui.insertAdjacentHTML('beforeend','<div id="tip" class="tip">'+t+'</div>')}
-function view(m){scrollUntil=0;priorClock=-1;listening=false;marks=[];lastRender='';if(mode==='play')remember();mode=m;magic=null;score();pts.clear();tap=null;prev=null;stage.innerHTML='';ui.className=m==='play'?'play':'';$('veil').style.opacity=m==='title'?1:m==='play'||m==='cut'?0:.94;document.documentElement.lang=en?'en':'ja';ui.innerHTML='';
+function view(m){cancel18();scrollUntil=0;priorClock=-1;listening=false;marks=[];lastRender='';if(mode==='play')remember();mode=m;magic=null;score();pts.clear();tap=null;prev=null;stage.innerHTML='';ui.className=m==='play'?'play':'';$('veil').style.opacity=m==='title'?1:m==='play'||m==='cut'?0:.94;document.documentElement.lang=en?'en':'ja';ui.innerHTML='';
 if(m==='title'){ui.innerHTML='<header>'+btn('lang',en?'日本語':'English','ink')+sound()+'</header><div class="hero">'+btn('peek',ninja,'mascot','忍者')+(pictures.title13?'<img class="logo" src="'+pictures.title13.src+'" alt="忍者はどこじゃ？">':'<h1 style="color:white;text-shadow:0 2px 5px black">忍者はどこじゃ？</h1>')+'<span class="tag">WHERE IS THE NINJA?</span></div><div class="menu">'+btn(game?'resume':act===3?'fort':act===2?'village':act?'port':'start',icon('play')+T(game?'つづきから':act===3?'第四幕を始める':act===2?'第三幕を始める':act?'第二幕を始める':'はじめから',game?'Continue':act===3?'Act IV':act===2?'Act III':act?'Act II':'Start'),'red')+'<div class="row">'+btn('choose',T('幕を選ぶ','Stages'))+btn('help',icon('help')+T('遊び方','How to play'))+'</div></div>';return}
 if(m==='play'){ui.innerHTML='<header><div class="ink sp hud">'+(act===3?T('忍びの城','Keep'):act===2?T('忍びの里','Village'):act?T('千石湊','Port'):T('城下町','Castle Town'))+' <span class="clock" id="clock">'+fmt(game.sec)+'</span></div>'+sound()+round('menu')+'</header><footer>'+btn('wanted',icon('paper')+T('手配書','Wanted'),'ink')+'<div class="bar">'+btn('minus',icon('minus'),'')+btn('fit',icon('fit'),'')+btn('plus',icon('plus'),'')+'</div>'+btn('loot',act===3?T('忍術 ','Arts ')+game.seen.length+'/10':T('拾得','Loot')+' '+game.got.length,'ivory')+'</footer>';lastTime=performance.now();return}
 if(m==='cut')return;
@@ -389,7 +425,33 @@ if(m==='help')paper('WHERE IS THE NINJA?',T('遊び方','How to play'),'<p>'+T('
 if(m==='loot'&&act===3)paper(T('忍びの城　・　十人の術者','TEN MASTERS'),T('忍術帖','Techniques')+' '+game.seen.length+'/10','<div class="book">'+arts.map(([name,art,eng,color],i)=>'<div><i style="background:'+color+'"></i>'+(game.seen.includes(i)?T(name+'　'+art,eng):'？？？')+'</div>').join('')+'</div><p>'+T('術者をタップして術を記録。<br>城主の捕縛には影響しません。','Tap masters to record their arts. This is optional.')+'</p>',again+btn('items',T('拾い物','Loot')));else if(m==='loot'||m==='items')paper(T('町の落とし物','LOST PROPERTY'),game.got.length+' / 10','<p>'+loot.map((r,i)=>(game.got.includes(i)?'● ':'○ ')+r[en?3:2]).join('　')+'</p>',again);
 if(m==='win')ending()
 }
+let cues18=[];
+function cancel18(){cues18.forEach(clearTimeout);cues18=[]}
+function cue18(ms,fn){cues18.push(setTimeout(()=>{if(mode==='win'&&(act===3||demo18))fn()},ms))}
+function drum18(){tone(166,.67,.46,'sine',49);tone(1700,.12,.13,'noise')}
+function prize18(){
+ cancel18();
+ const all=demo18||slots.every(s=>s.best>0);
+ const foil=Array.from({length:42},(_,i)=>'<i aria-hidden="true" class="leaf18" style="--x:'+((i*31)%102-6)+'%;--d:'+(.85+i%9*.21)+'s;--t:'+(3+i%6*.53)+'s"></i>').join('');
+ ui.innerHTML='<div class="ed18"><section class="award18"><div><div class="rank18">'+T(all?'全四幕制覇':'第四幕 クリア',all?'ALL CLEAR':'ACT IV CLEAR')+'</div><h1>'+T('一件落着','Case closed')+'</h1><p>'+T('「二千の忍びに紛れた城主を、<br>よくぞ見破った。あっぱれじゃ！」','“You found the lord among two thousand ninja. A splendid feat!”')+'</p><div class="rank18">'+T('天下一の目利き','Master of Insight')+'</div><p>'+T('奉行所より、ここに称号を授ける。','Awarded by the magistrate.')+'<b class="seal18">'+T('奉行<br>之印','SEAL')+'</b></p></div><div><div class="tally18">'+(demo18?T('終幕　試写','Preview')+'</div>'+btn('encore',T('もう一度見る','Watch again'),'red')+btn('return18',T('ゲームへ','Play'),'sub18'):T('忍びの城　捕縛の記録','Castle · Capture record')+'<br>'+T('今回 ','Time ')+fmt(result.sec)+'　'+T('最速 ','Best ')+fmt(best)+'<br>'+T('拾得 ','Loot ')+result.got.length+'/10　'+T('忍術 ','Arts ')+result.seen.length+'/10</div>'+btn('title',T('表紙へ戻る','Title'),'red')+btn('choose',T('幕を選ぶ','Stages'),'sub18')+btn('encore',T('終幕をもう一度','Watch again'),'sub18')+btn('begin',T('再挑戦','Retry'),'sub18'))+'</div></section>'+foil+'</div>';
+ cue18(860,drum18);
+ [392,440,523,587,784,880,1046,1174,1046,784,1046].forEach((n,i)=>cue18([0,145,300,450,600,750,900,1190,1490,1780,2110][i],()=>{
+ tone(n,i===10?2.4:.84,.15,'triangle');tone(n/2,1.4,.13);if(i===10){tone(261.63,3,.22);tone(392,3,.14);tone(1568,2,.06)}
+ }));
+}
+function finale18(){
+ cancel18();
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return prize18();
+ const names=T(['城下町','千石湊','忍びの里','忍びの城'],['Town','Port','Village','Castle']);
+ const steps=['town','harbor','village','fort'].map((k,i)=>'<div style="--wait:'+(4.12+i*.72)+'s;background-image:var(--pic-'+k+');background-position:'+(i?'center':'left')+' top">'+(demo18||slots[i].best?'<i>'+T(['奪還','追跡','看破','捕縛'][i],['I','II','III','IV'][i])+'</i>':'')+'<span>'+names[i]+'<small>'+(demo18?'':slots[i].best?fmt(slots[i].best):'—')+'</small></span></div>').join('');
+ ui.innerHTML='<div class="ed18"><div class="surrender"><div class="portrait"></div>'+T('「……参った。<br>この城の誰よりも、おぬしの目が鋭い。<br>今度こそ、拙者の負けじゃ」','“I surrender.<br>No one in this castle has eyes like yours.<br>You have bested me.”')+'</div><div class="journey"><h2>'+T('追跡の絵巻','The pursuit')+'</h2><div class="route18">'+steps+'</div><p>'+(demo18?'':T('各幕の最速記録','Best times by act'))+'</p></div>'+btn('skip18',T('結果へ進む　›','Skip to results ›'),'skip18')+'</div>';
+ tone(196,3,.18);tone(587,2,.06);
+ [294,392,440,523].forEach((n,i)=>cue18(4510+i*720,()=>{if(demo18||slots[i].best)drum18();tone(n,1.52,.16);tone(n*2,.63,.06)}));
+ cue18(8700,prize18)
+}
+
 function ending(){
+ if(act===3||demo18)return finale18();
  const final=act===3,all=final&&slots.every(s=>s.best>0);
  const chapter=T(['第一幕','第二幕','第三幕','第四幕'][act],['ACT I','ACT II','ACT III','ACT IV'][act]);
  const clear=chapter+T('　クリア',' CLEAR');
@@ -432,7 +494,7 @@ function begin(){const bag=spots.map((_,i)=>i).filter(i=>i!==prior),ids=[bag[Mat
  game.colors=colors;if(act===3){game.shuffle=1+Math.floor(rand()*2147483645);game.seen=[]}scatter();lastRender=''
  }game.visitorSeed=Math.floor(rand()*visitorSeats[act].length);placeVisitor();lastRender="";startRound()}
 function startRound(){x=W/2;y=H/2;z=Math.min(8,Math.max(w/W,h/H)/f);limit();view('play');remember();tip(T('忍者をタップ！　手配書から聞き込みもできます。','Tap the ninja! Use Wanted to find witnesses.'))}
-ui.oninput=e=>{vol=+e.target.value;audio();save()};ui.onclick=e=>{let el=e.target.closest('button');if(!el)return;audio();tone(680,.12);let k=el.dataset.id;if(/^act[0123]$|^load[0123]$/.test(k)){switchAct(+k.slice(-1));if(k.startsWith('load')&&game){[x,y,z]=game.pos;limit();view('play')}else view(act===3?'fort':act===2?'village':act?'port':'start')}else if(k.startsWith('song')){song=Number(k.slice(-1))-1;save();view('audio')}else if(k==='lang'){en=!en;save();view('title')}else if(k==='peek'){el.style.opacity=0;tone(2400,.6,.45,'noise');setTimeout(()=>el.style.opacity=1,1600)}else if(k==='begin')begin();else if(k==='resume'){[x,y,z]=game.pos;limit();view('play')}else if(k==='silence'){vol=vol?0:.42;audio();save();view('audio')}else if(k==='close')view(back);else if(k==='fit')zoom(1);else if(k==='plus'||k==='minus')zoom(z*(k==='plus'?1.4:1/1.4));else if(k==='hint'){
+ui.oninput=e=>{vol=+e.target.value;audio();save()};ui.onclick=e=>{let el=e.target.closest('button');if(!el)return;audio();tone(680,.12);let k=el.dataset.id;if(k==='return18'){demo18=false;history.replaceState(null,'',location.pathname+location.search);return view('title')}if(k==='skip18')return prize18();if(k==='encore')return finale18();if(/^act[0123]$|^load[0123]$/.test(k)){switchAct(+k.slice(-1));if(k.startsWith('load')&&game){[x,y,z]=game.pos;limit();view('play')}else view(act===3?'fort':act===2?'village':act?'port':'start')}else if(k.startsWith('song')){song=Number(k.slice(-1))-1;save();view('audio')}else if(k==='lang'){en=!en;save();view('title')}else if(k==='peek'){el.style.opacity=0;tone(2400,.6,.45,'noise');setTimeout(()=>el.style.opacity=1,1600)}else if(k==='begin')begin();else if(k==='resume'){[x,y,z]=game.pos;limit();view('play')}else if(k==='silence'){vol=vol?0:.42;audio();save();view('audio')}else if(k==='close')view(back);else if(k==='fit')zoom(1);else if(k==='plus'||k==='minus')zoom(z*(k==='plus'?1.4:1/1.4));else if(k==='hint'){
  view('play');listening=true;lastRender='';
  if(!speakers.some(p=>Math.abs(p.a-x)*f*z<w*.44&&Math.abs(p.l-p.h-y)*f*z<h*.28)){x=W/2;y=H/2;zoom(1)}
  ui.insertAdjacentHTML('beforeend','<button class="listen ink" data-id="quiet">'+T('吹き出しをタップ　×','Tap a bubble　×')+'</button>')
@@ -706,7 +768,7 @@ async function hosted(file){
  try{return await ready13(img,18000)}catch{
  const control=new AbortController(),timer=setTimeout(()=>control.abort(),15000);
  try{
- const response=await fetch(address+'?v=17',{credentials:'omit',referrerPolicy:'no-referrer',signal:control.signal});
+ const response=await fetch(address+'?v=18',{credentials:'omit',referrerPolicy:'no-referrer',signal:control.signal});
  if(!response.ok)throw Error('HTTP '+response.status);
  const obj=URL.createObjectURL(await response.blob());
  const im=document.createElement('img');im.src=obj;return await ready13(im,9000)
@@ -730,8 +792,8 @@ async function boot13(){
  
  }
  for(const name of ['town','harbor','village','fort','wanted13'])if(pictures[name])document.documentElement.style.setProperty('--pic-'+name,'url("'+pictures[name].src+'")')
- makeCast();switchAct(act);view('title');requestAnimationFrame(frame);setTimeout(prime,60);
+ makeCast();switchAct(act);view('title');if(demo18)ui.innerHTML='<div class="ed18"><div><h2>'+T('忍者はどこじゃ？','Where is the Ninja?')+'</h2>'+btn('win',T('終幕を見る','Watch ending'),'red')+'</div></div>';requestAnimationFrame(frame);setTimeout(prime,60);
 }
-boot13().catch(err=>{ui.innerHTML='<div style="margin:auto;color:white;text-align:center"><p></p><button class="ivory">もう一度開く</button><br><a style="display:inline-block;margin:18px;color:white;pointer-events:auto" target="_blank" rel="noopener noreferrer" href="'+mirror+'?v=17">GitHub版で遊ぶ</a></div>';ui.querySelector('p').textContent='第17版　'+String(err.message||err).slice(0,120);ui.querySelector('button').onclick=()=>location.reload()})
+boot13().catch(err=>{ui.innerHTML='<div style="margin:auto;color:white;text-align:center"><p></p><button class="ivory">もう一度開く</button><br><a style="display:inline-block;margin:18px;color:white;pointer-events:auto" target="_blank" rel="noopener noreferrer" href="'+mirror+'?v=18">GitHub版で遊ぶ</a></div>';ui.querySelector('p').textContent='第18版　'+String(err.message||err).slice(0,120);ui.querySelector('button').onclick=()=>location.reload()})
 
 })();</script></body></html>
