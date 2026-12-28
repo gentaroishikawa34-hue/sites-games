@@ -167,15 +167,6 @@ function kabukiCast(add){
    add(a*X,l*Y,i,h*Y,rnd()<.5);
    people[people.length-1].zone=zone
  };
- const actorFrames=[
- [54,54,225,239],[345,28,257,265],[678,72,212,217],[1016,44,194,249],
- [19,370,290,236],[326,333,298,277],[637,340,295,281],[940,367,300,239],
- [24,646,269,274],[331,635,279,286],[649,647,273,271],[967,644,268,279],
- [24,978,277,254],[343,960,257,268],[643,954,254,277],[955,984,275,249]
- ].map(([x,y,w,h])=>{
-  const im=pictures.players20,s=im.width/1254;
-  return {im,sx:x*s,sy:y*s,sw:w*s,sh:h*s,width:w,height:h}
- });
  function performer(a,l,h,role,zone='stage'){
   spawn(a,l,h,zone);const p=people.at(-1);
   p.role=role;p.v=actorFrames[role];p.width=p.h*p.v.width/p.v.height;
@@ -470,7 +461,13 @@ function talkAt(u,v,tol){
 
 function placeVisitor(){flatReady=false;flatRound=null;
  let seats=visitorSeats[act];
- visitor=people[seats[(game?.visitorSeed??game?.ids[0]??0)%seats.length]]
+ const start=(game?.visitorSeed??game?.ids[0]??0)%seats.length;
+ const quarry=places[game?.ids?.[0]];
+ for(let j=0;j<seats.length;j++){
+   visitor=people[seats[(start+j)%seats.length]];
+   if(!quarry||Math.abs(visitor.a-quarry.a)>(visitor.h+quarry.h)*.26+8||
+     visitor.l<=quarry.l-quarry.h*1.02||quarry.l<=visitor.l-visitor.h*1.02)break
+ }
 }
 function mistaken(){
  prev=null;magic=null;
@@ -489,6 +486,7 @@ function display(p,t,spy,sc,ctx=g){
  }
  ctx.translate(a,l);ctx.scale(p.flip?-1:1,1)
  if(p.rail==null)ctx.fillStyle='#64391437';else ctx.fillStyle='transparent';ctx.beginPath();ctx.ellipse(0,-1,h*.23,h*.046,0,0,7);ctx.fill()
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="medium";
  ctx.drawImage(v.im,v.sx,v.sy,v.sw,v.sh,-m/2,-h,m,h);ctx.restore()
 }
 function life(t,show){
@@ -872,13 +870,60 @@ function frame13(name,i){
  const [x,y,w,h,width,height]=map13[name][i],im=pictures[name],scale=im.naturalWidth/(Math.max(...map13[name].map(r=>r[0]))+map13[name][1][0]-4);
  return {im,sx:x*scale,sy:y*scale,sw:w*scale,sh:h*scale,width,height}
 }
-function makeCast(){
+let actorFrames;
+async function prepareSprites(){
+ actorFrames=[
+ [54,54,225,239],[345,28,257,265],[678,72,212,217],[1016,44,194,249],
+ [19,370,290,236],[326,333,298,277],[637,340,295,281],[940,367,300,239],
+ [24,646,269,274],[331,635,279,286],[649,647,273,271],[967,644,268,279],
+ [24,978,277,254],[343,960,257,268],[643,954,254,277],[955,984,275,249]
+ ].map(([x,y,w,h])=>{
+  const im=pictures.players20,s=im.width/1254;
+  return {im,sx:x*s,sy:y*s,sw:w*s,sh:h*s,width:w,height:h}
+ });
+
+ // Match detail across all roles, including mixed full and fallback sheets.
+ // Keep logical width and height unchanged for layout and picking.
+ const all=[...new Set([...cast.flat(),...special,...spies,...disguises.flat(),...artists,imgs[9],...actorFrames])];
+ const h=Math.floor(Math.min(120,...all.map(v=>v.sh)));
+ let x=3,y=3;
+ const slots=all.map(v=>{
+   const w=Math.round(h*v.width/v.height);
+   if(x+w+3>2048){x=3;y+=h+6}
+   const box={im:null,sx:x,sy:y,sw:w,sh:h};x+=w+6;return box
+ });
+ const sheet=document.createElement('canvas');sheet.width=2048;sheet.height=y+h+3;
+ const dst=sheet.getContext('2d');
+ const scratch=[0,1].map(()=>{
+   const cv=document.createElement('canvas');cv.width=cv.height=Math.ceil(Math.max(...all.map(v=>Math.max(v.sw,v.sh))));return cv.getContext('2d')
+ });
+ // Reduce in steps for WebKit implementations with bilinear-only filtering.
+ all.forEach((v,i)=>{
+   const box=slots[i];
+   let {im,sx,sy,sw,sh}=v,k=0;
+   while(sh>2*h){
+     const tmp=scratch[k++%2],w2=Math.ceil(sw/2),h2=Math.ceil(sh/2);
+     tmp.clearRect(0,0,w2+2,h2+2);tmp.imageSmoothingEnabled=true;tmp.imageSmoothingQuality='high';
+     tmp.drawImage(im,sx,sy,sw,sh,0,0,w2,h2);
+     im=tmp.canvas;sx=sy=0;sw=w2;sh=h2
+   }
+   dst.imageSmoothingEnabled=true;dst.imageSmoothingQuality='high';
+   dst.drawImage(im,sx,sy,sw,sh,box.sx,box.sy,box.sw,h);
+   box.im=sheet;Object.assign(v,box)
+ });
+ for(const tmp of scratch)tmp.canvas.width=tmp.canvas.height=1
+ if(typeof createImageBitmap==="function"){
+   try{const bitmap=await createImageBitmap(sheet);for(const v of all)v.im=bitmap;sheet.width=sheet.height=1}catch{}
+ }
+}
+async function makeCast(){
  for(let i=0;i<60;i++)cast.push([0,1,2,3].map(k=>frame13('crowd'+k,i)))
  for(let i=0;i<16;i++)special.push(frame13(pictures.festival?'festival':'crowd0',i))
  for(let i=0;i<3;i++)spies.push(frame13('hero',i))
  for(let i=0;i<20;i++)disguises.push([0,1,2].map(j=>frame13('shinobi',3*i+j)))
  for(let i=0;i<10;i++)artists.push(pictures.jutsu?frame13('jutsu',i):disguises[i][0])
  imgs=[pictures.town,null,null,null,null,pictures.harbor,pictures.village,pictures.fort,null,frame13('hero',3)]
+ await prepareSprites()
 }
 function ready13(im,ms){
  return new Promise((ok,no)=>{
@@ -916,7 +961,7 @@ async function hosted(file){
  try{return await ready13(img,18000)}catch{
  const control=new AbortController(),timer=setTimeout(()=>control.abort(),15000);
  try{
- const response=await fetch(address+'?v=20',{credentials:'omit',referrerPolicy:'no-referrer',signal:control.signal});
+ const response=await fetch(address+'?v=21',{credentials:'omit',referrerPolicy:'no-referrer',signal:control.signal});
  if(!response.ok)throw Error('HTTP '+response.status);
  const obj=URL.createObjectURL(await response.blob());
  const im=document.createElement('img');im.src=obj;return await ready13(im,9000)
@@ -950,8 +995,8 @@ async function boot13(){
  
  }
  for(const name of ['town','harbor','village','fort','kabuki','wanted13'])if(pictures[name])document.documentElement.style.setProperty('--pic-'+name,'url("'+pictures[name].src+'")')
- makeCast();switchAct(act);view('title');if(demo18)ui.innerHTML='<div class="ed18"><div><h2>'+T('忍者はどこじゃ？','Where is the Ninja?')+'</h2>'+btn('win',T('終幕を見る','Watch ending'),'red')+'</div></div>';requestAnimationFrame(frame);setTimeout(prime,60);
+ await makeCast();switchAct(act);view('title');if(demo18)ui.innerHTML='<div class="ed18"><div><h2>'+T('忍者はどこじゃ？','Where is the Ninja?')+'</h2>'+btn('win',T('終幕を見る','Watch ending'),'red')+'</div></div>';requestAnimationFrame(frame);setTimeout(prime,60);
 }
-boot13().catch(err=>{ui.innerHTML='<div style="margin:auto;color:white;text-align:center"><p></p><button class="ivory">もう一度開く</button><br><a style="display:inline-block;margin:18px;color:white;pointer-events:auto" target="_blank" rel="noopener noreferrer" href="'+mirror+'?v=20">GitHub版で遊ぶ</a></div>';ui.querySelector('p').textContent='第20版　'+String(err.message||err).slice(0,120);ui.querySelector('button').onclick=()=>location.reload()})
+boot13().catch(err=>{ui.innerHTML='<div style="margin:auto;color:white;text-align:center"><p></p><button class="ivory">もう一度開く</button><br><a style="display:inline-block;margin:18px;color:white;pointer-events:auto" target="_blank" rel="noopener noreferrer" href="'+mirror+'?v=21">GitHub版で遊ぶ</a></div>';ui.querySelector('p').textContent='第21版　'+String(err.message||err).slice(0,120);ui.querySelector('button').onclick=()=>location.reload()})
 
 })();</script></body></html>
