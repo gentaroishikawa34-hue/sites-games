@@ -79,7 +79,9 @@ E(48,'弟子の暴走','弟子が勝手に「教祖さまの真意」を語る�
 E(49,'大炎上','一言が大きく切り取られた。\n通知が、鳴り止まない。',0.5,1,1,1,1.3),
 E(50,'説明してください教祖さま','集まったマイク。押し寄せる質問。\nどう答えますか？',1,1,1,1,1,{special:true})].concat(EXTRA_EVENTS,LATE_EVENTS,REVENUE_EVENTS);
 export const pick=(xs,r=Math.random)=>xs[Math.floor(r()*xs.length)];
-export function fresh(name,r=Math.random){return {name:name.trim().slice(0,16)||'田中',f:10n,m:100000n,c:10n,y:10n,s:10n,meterFractions:{c:0n,y:0n,s:0n},schema:4,achievements:{},projectCounts:{},activeProject:null,snsEvents:0,scheduled:[],month:0,doctrine:Math.floor(r()*DOCTRINES.length),level:0,history:{},last:{},actions:{},pendingProphecy:0,success:0,failure:0,sns:0,goods:0,overseas:0,log:[],ended:0};}
+export function fresh(name,r=Math.random,doctrineId){
+ if(doctrineId!==undefined&&(!Number.isInteger(doctrineId)||!DOCTRINES[doctrineId]))throw new RangeError('持論を選んでください');
+ return {name:name.trim().slice(0,16)||'田中',f:10n,m:100000n,c:10n,y:10n,s:10n,meterFractions:{c:0n,y:0n,s:0n},schema:4,achievements:{},projectCounts:{},activeProject:null,snsEvents:0,scheduled:[],month:0,doctrine:doctrineId??Math.floor(r()*DOCTRINES.length),level:0,history:{},last:{},actions:{},pendingProphecy:0,success:0,failure:0,sns:0,goods:0,overseas:0,log:[],ended:0};}
 // BigInt whole values with 4 decimal places retained separately for meters.
 export function mult(n,k){return (n*BigInt(Math.round(k*10000))+5000n)/10000n;}
 export function apply(s,e,{fixedCost=false}={}){

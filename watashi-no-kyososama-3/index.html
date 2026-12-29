@@ -1,1 +1,27 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#24345e"><title>わたしの教祖様３</title><meta name="description" content="この人を、教祖にしてください。普通の人が勝手に神格化されていく、フルカラー教団育成ゲーム。"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c2cbb2'/%3E%3Cpath d='M8 9h16v14H8zM12 5h8v4M12 23h8v4' fill='%23283724'/%3E%3Cpath d='M11 13h3v3h-3zm7 0h3v3h-3zm-5 6h6v2h-6z' fill='%23c2cbb2'/%3E%3C/svg%3E"><link rel="stylesheet" href="style.css?v=3.0"></head><body><div class="page"><header class="brand"><a href="./" aria-label="わたしの教祖様３ ホーム"><span class="brand-mark">わ</span>わたしの教祖様３</a><button id="sound" class="icon-button" aria-pressed="false" aria-label="音をオンにする">♪ OFF</button></header><main class="device"><div class="device-top"><span>あなたと育てる、教祖の人生。</span><span class="battery" aria-label="電池は十分">▰▰▰</span></div><div id="app"></div><footer class="device-bottom"><span>WATASHI NO KYOSOSAMA 3</span><i></i><i></i><i></i></footer></main><nav class="bottom-nav" aria-label="記録"><button id="collection">▦ コレクション <span id="col-count">0個</span></button><button id="history">≡ 育成の記録</button><button id="help">遊び方</button></nav><p class="fiction">登場する人物・団体・教えは、すべて架空です。</p><p id="storage-warning" role="status"></p></div><dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog><script type="module" src="app.mjs?v=3.0"></script></body></html>
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8f5e9">
+  <title>わたしの教祖様３</title>
+  <meta name="description" content="この人を、教祖にしてください。普通の人が勝手に神格化されていく、教団育成ゲーム。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect x='3' y='3' width='44' height='44' rx='4' fill='%23a93e27'/%3E%3Ctext x='25' y='36' text-anchor='middle' font-size='32' fill='%23fff5da'%3E教%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css?v=3.1">
+</head>
+<body>
+  <div class="page">
+    <header class="brand"><div class="brand-name"><span class="brand-mark" aria-hidden="true">教</span><span>わたしの教祖様３</span></div><button type="button" id="sound" class="icon-button" aria-pressed="true">音あり</button></header>
+    <main id="app"></main>
+    <nav class="bottom-nav" aria-label="教団の記録と設定">
+      <button type="button" id="collection"><span class="nav-icon book-icon" aria-hidden="true"></span>収集帳</button>
+      <button type="button" id="history"><span class="nav-icon lines-icon" aria-hidden="true"></span>育成の記録</button>
+      <button type="button" id="help"><span class="nav-icon help-icon" aria-hidden="true">?</span>遊び方・設定</button>
+    </nav>
+    <footer><p class="fiction">登場する人物・団体・教えは、すべて架空です。</p></footer>
+    <p id="storage-warning" role="status"></p><p id="audio-warning" role="status"></p>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"><button type="button" id="dialog-x" aria-label="とじる">×</button><div id="dialog-content"></div></dialog>
+  <script type="module" src="app.mjs?v=3.1"></script>
+</body>
+</html>

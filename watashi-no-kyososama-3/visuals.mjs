@@ -26,7 +26,7 @@ export function appearanceScene(s,cls='',override=null){
  const badges=[v.poor?'清貧の救世主':v.rich?'黄金の先生':'',v.awe?'神秘 第'+v.awe+'領域':v.floating?'天井照明':'',v.scandal?'渦中の救世主':'',v.social?'百万再生':'',v.attention?'報道 第'+v.attention+'段階':'',v.charismaTier?'カリスマ 第'+v.charismaTier+'領域':''].filter(Boolean);
  const id=s.guruType||0, rank=v.hair, layers=wardrobe(id,rank);
  const desc=types[id].name+'、'+types[id].outfit+'、'+FACILITY_NAMES[rank];
- return `<div class="evo-scene ${cls} ${v.suspicion===5?'warning':''} ${v.mystery>=4?'wind':''}" style="--aura-hue:${((v.awe||0)*29)%360}deg;--aura-size:${Math.min(20,3+(v.awe||0)*2)}px" role="img" aria-label="${desc}">
+ return `<div class="evo-scene ${rank===0?'first-venue':''} ${cls} ${v.suspicion===5?'warning':''} ${v.mystery>=4?'wind':''}" style="--aura-hue:${((v.awe||0)*29)%360}deg;--aura-size:${Math.min(20,3+(v.awe||0)*2)}px" role="img" aria-label="${desc}">
  ${image(path('facility',rank),'facility-art')}
  <div class="rear-crowd">${backgroundCrowd}</div>
  <div class="hero-space"><div class="guru-actor">${layers.back}
