@@ -1,10 +1,23 @@
-import {wardrobe} from './wardrobe.mjs';
+import {wardrobe} from './wardrobe.mjs?v=3.2';
 import {types} from './types.mjs';
 import {visual,HAIR_NAMES,CLOTHES_NAMES,FACILITY_NAMES} from './visual-state.mjs';
 import L from './asset-layout.mjs';
 const path=(kind,id)=>`assets/evolution/${kind}-${id}.png`;
-const image=(src,cls,style='')=>`<img src="${src}?v=20260929" class="${cls}" style="${style}" alt="" draggable="false" decoding="sync" loading="eager" data-scene-image>`;
+const assetUrl=src=>`${src}?v=20260929`;
+const image=(src,cls,style='')=>`<img src="${assetUrl(src)}" class="${cls}" style="${style}" alt="" draggable="false" decoding="sync" loading="eager" data-scene-image>`;
 const actor=(id,cls,style='')=>image(path('actors',id),cls,style);
+// Cuffs and hem measured on the body artwork. Its own alpha supplies the outer silhouette.
+const bodyAsset=path('bodies',0), bodyLayout=L.bodies[0];
+const shirtEdge=[[52,13],[80,0],[150,0],[178,12],[219,71],[215,77],
+ [207,81],[194,88],[181,94],[175,95],[178,111],[182,131],[177,135],
+ [163,138],[143,141],[92,141],[70,138],[55,135],[51,132],[55,111],
+ [58,94],[51,94],[39,89],[27,83],[17,77],[15,70]];
+const shirtClip=shirtEdge.map(([x,y])=>`${(100*x/bodyLayout.w).toFixed(3)}% ${(100*y/bodyLayout.h).toFixed(3)}%`).join(',');
+function dressedBody(style,dye){
+ const base=image(bodyAsset,'garment');
+ const cloth=dye?`<span class="shirt-dye" style="--fabric:${dye};--body-art:url('${assetUrl(bodyAsset)}');clip-path:polygon(${shirtClip})"></span>`:'';
+ return `<div class="body-sprite" style="${style};aspect-ratio:${bodyLayout.w}/${bodyLayout.h}">${base}${cloth}</div>`;
+}
 export function appearanceScene(s,cls='',override=null){
  const v=override||visual(s), head=L.heads[0],body=L.bodies[0];
  const headScale=50/head.faceWidth, bodyScale=90/(body.h-body.y);
@@ -30,7 +43,7 @@ export function appearanceScene(s,cls='',override=null){
  ${image(path('facility',rank),'facility-art')}
  <div class="rear-crowd">${backgroundCrowd}</div>
  <div class="hero-space"><div class="guru-actor">${layers.back}
- ${image(path('bodies',0),'garment',bstyle)}
+ ${dressedBody(bstyle,layers.dye)}
  ${image(path('heads',0),'integrated-head',hstyle)}${layers.front}
  </div></div>
  ${glints}${v.social?actor(8,'social-phone'):''}

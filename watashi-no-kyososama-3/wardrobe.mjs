@@ -34,15 +34,14 @@ export function wardrobe(id,stage){
  if(!plain){
  const cape=['gem','royal','sun','crown','scepter','orb','staff','sigil','planet'].includes(prop);
  if(cape)before.push(path('M144 171q14 5 30 0l21 67q-32-9-64 0z',color));
- after.push(path('M148 173q11 7 22 0l8 12-5 4-3-5 4 20q-16 5-31 0l3-20-3 5-5-3z',color));
- if(stage>1)after.push(path('M145 200q15 5 28 0v3q-12 5-29 0z',gold));
+ if(stage>1)after.push(path('M146 201q13 3.5 28 0v1.4q-14 3.5-28 0z',gold));
  if(prop==='planet'||prop==='mic'||stage>=5)for(let i=0;i<count;i++)after.push(diamond(149+(i*11)%19,187+(i*7)%12,1.4,ivory));
  }
  after.push(prop==='orb'&&stage<2?beads('#ae86bc'):props[prop]||'');
  if(prop==='orb'&&stage>=4)after.push(props.staff);
  if(prop==='ring')before.push('<ellipse cx="158" cy="98" rx="28" ry="6" fill="none" stroke="#ffe29a" stroke-width="3"/>');
- if(prop==='chain'&&stage>=2)after.push(dot(183,202,3.3,gold)+dot(183,202,1.7,ivory));
+ if(prop==='chain'&&stage>=2)after.push(dot(183.8,201,2.8,gold)+dot(183.8,201,1.4,ivory));
  if(prop==='chain'&&stage>=6)after.push(crown);
  if(stage>2&&!plain)after.push(diamond(148,179,2.3,gold),diamond(171,179,2.3,gold));
- return {back:svg(before.join(''),'behind'),front:svg(after.join(''),'over')};
+ return {dye:plain?null:color,back:svg(before.join(''),'behind'),front:svg(after.join(''),'over')};
 }

@@ -1,8 +1,8 @@
 import {types,restoreTypes,judge} from './types.mjs';
-import * as G from './engine.mjs';
+import * as G from './engine.mjs?v=3.2';
 import {visual,FACILITY_NAMES} from './visual-state.mjs';
-import {appearanceScene,appearanceChanges} from './visuals.mjs?v=3.1';
-import {installImageRecovery} from './image-recovery.mjs';
+import {appearanceScene,appearanceChanges} from './visuals.mjs?v=3.2';
+import {installImageRecovery} from './image-recovery.mjs?v=3.2';
 import {gifts,collectGifts,restoreGifts} from './keepsakes.mjs';
 import {makeAudio} from './audio.mjs';
 installImageRecovery(document);
@@ -114,7 +114,10 @@ function render(){
     panel.innerHTML=`<div class="result-box crash"><p class="kicker">緊急記者会見</p><h2>説明してください教祖さま</h2><p>集まったマイク。押し寄せる質問。どう答えますか？</p></div><div class="choice-list">${['記者会見する','山にこもる','これは試練です'].map((t,i)=>`<button class="choice" data-special="${i}"><strong>${t}</strong><i aria-hidden="true"></i></button>`).join('')}</div>`;
     panel.querySelectorAll('[data-special]').forEach(b=>b.onclick=()=>resolveSpecial(Number(b.dataset.special)));
   }
-  panel.insertAdjacentHTML('beforeend',`<div class="extra-controls"><button type="button" id="projects" class="text-button">大型プロジェクト</button><button type="button" id="human" class="text-button" ${phase!=='idle'?'disabled':''}>人間宣言</button></div>`);
+  panel.insertAdjacentHTML('beforeend',`<div class="extra-controls">
+    <button type="button" id="projects" class="action-row" aria-haspopup="dialog"><i class="action-icon project-icon" aria-hidden="true"></i><span><strong>大型プロジェクト</strong><small>${projectHeadline()}</small></span><i class="action-arrow" aria-hidden="true"></i></button>
+    <button type="button" id="human" class="action-row" aria-haspopup="dialog"><i class="action-icon ending-icon" aria-hidden="true"></i><span><strong>人間宣言</strong><small>この教祖の育成を終え、エンディングへ</small></span><i class="action-arrow" aria-hidden="true"></i></button>
+  </div>`);
   $('#human').onclick=confirmHuman;$('#projects').onclick=showProjects;armTransformation();
 }
 function start(name,doctrine){if(!Number.isInteger(doctrine)||!G.DOCTRINES[doctrine])return;state=restoreTypes(G.upgrade(G.fresh(name,Math.random,doctrine)));state.gifts={};draft={doctrine:null,name:''};saveDraft();phase='idle';choices=[];queue=[];oldTitle='';oldStage=0;notesOpen=false;play('up');save();render();$('.play-heading h1')?.focus({preventScroll:true});window.scrollTo(0,0);}
@@ -176,7 +179,7 @@ function resolveSpecial(id){
   queue=[card];state.log.unshift({month:state.month,name:card.name,text:e.text});attachGifts(card);finishEvolution();finishType();phase='result';soundFor(card);save();render();focusPanel();
 }
 function focusPanel(){
-  const panel=$('#control-panel');if(!panel)return;
+  const panel=$('#control-panel');if(!panel||dialog.open)return;
   const target=panel.querySelector('h2,.turn-label')||panel;
   target.tabIndex=-1;target.focus({preventScroll:true});
   const r=panel.getBoundingClientRect();if(r.top<12||r.top>innerHeight*.65||(r.bottom>innerHeight&&r.top>innerHeight*.34))panel.scrollIntoView({behavior:reduceMotion()?'instant':'smooth',block:'start'});
@@ -189,17 +192,82 @@ function monthlyExtras(){
   before=balances();const p=G.progressProject(state);if(p){p.delta=difference(before);queue.push(p);state.log.unshift({month:state.month,name:p.name,text:p.text});attachGifts(p);}
 }
 function projectSummary(){
-  const a=state.activeProject,p=a?G.PROJECTS.find(p=>p.id===a.id):null;
   const next=G.nextMilestones(state)[0];let target=next.target;
   for(const [id,n] of [['chair',20n],['cup',100n],['cushion',1000n]])if(!(id in state.gifts)&&state.f<n&&n<target)target=n;
-  return `<div class="growth-strip"><span>次の信者目標 <b>${G.format(target)}人</b></span>${p?`<span>${esc(p.name)} 第${a.edition}期 · ${a.progress}/${p.turns}か月</span><progress value="${a.progress}" max="${p.turns}" aria-label="計画の進行"></progress>`:''}</div>`;
+  return `<div class="growth-strip"><span>次の信者目標 <b>${G.format(target)}人</b></span></div>`;
+}
+const projectMetrics=[['f','信者','人'],['m','資金','円'],['c','カリスマ',''],['y','神秘性','']];
+const exactYen=n=>n.toLocaleString('ja-JP')+'円';
+const percentSpent=p=>Math.round((1-p.cost)*100);
+function activePlan(){return state.activeProject&&G.PROJECTS.find(p=>p.id===state.activeProject.id);}
+function projectOffers(){
+ return G.PROJECTS.map(p=>G.projectOffer(state,p)).sort((a,b)=>Number(b.available)-Number(a.available)||(a.need.f<b.need.f?-1:a.need.f>b.need.f?1:0));
+}
+function projectHeadline(){
+ const active=activePlan();
+ if(active)return `${esc(active.name)} 進行中 · 完成まであと${active.turns-state.activeProject.progress}か月`;
+ const offers=projectOffers(),count=offers.filter(o=>o.available).length;
+ if(count)return `${phase==='idle'?'今すぐ始められる計画':'開始条件を満たした計画'}が${count}件`;
+ const next=offers[0],requirements=projectMetrics.filter(([key])=>next.need[key]>0n)
+   .map(([key,label,unit])=>label+G.format(next.need[key])+unit);
+ return `${esc(next.name)}は${requirements.join('・')}から`;
+}
+function monthlyStep(){
+ if(phase==='choose')return '今月の活動を選び、結果を最後まで読むと';
+ if(phase==='special')return '記者会見に答え、結果を最後まで読むと';
+ return '今月の結果を最後まで読むと';
+}
+function conditionList(offer){
+ return `<ul class="project-conditions" aria-label="開始条件">${projectMetrics.filter(([key])=>offer.need[key]>0n).map(([key,label,unit])=>{
+   const need=offer.need[key],enough=state[key]>=need;
+   return `<li><span>${label} ${G.format(need)}${unit}</span><small class="${enough?'condition-met':'condition-short'}">${enough?'達成':'あと'+G.format(need-state[key])+unit}</small></li>`;
+ }).join('')}</ul>`;
+}
+function projectCard(o){
+ const canStart=o.available&&!state.activeProject&&phase==='idle';
+ return `<article class="project-card"><span class="project-status ${o.available?'ready':''}">${o.available?'条件達成':'開始条件'}</span>
+ <h3>${esc(o.name)} <small>第${o.edition}期</small></h3><p>${esc(o.text)}</p>
+ ${conditionList(o)}<p class="project-facts">期間 ${o.turns}か月 · 開始費用は手持ち資金の${percentSpent(o)}%</p>
+ ${canStart?`<button class="secondary" data-project="${o.id}">費用を確認して始める</button>`:''}</article>`;
 }
 function showProjects(){
- if(!state)return;modal(`<h2 id="dialog-title">大型プロジェクト</h2><p>開始時に資金の一部を充当します。通常の活動を続けると計画が進み、完成すると次の規模に挑戦できます。</p>${state.activeProject?'<p class="project-note">計画が進行中です。完成まで通常の活動を続けましょう。</p>':''}<div class="project-list">${G.PROJECTS.map(p=>{const o=G.projectOffer(state,p),a=state.activeProject?.id===p.id;return `<article class="project-card"><h3>${esc(p.name)} <small>第${o.edition}期</small></h3><p>${esc(p.text)}</p><p class="requirements">開始条件：信者 ${G.format(o.need.f)}人／資金 ${G.format(o.need.m)}円${o.need.c?'／カリスマ '+G.format(o.need.c):''}${o.need.y?'／神秘性 '+G.format(o.need.y):''}<br>工期：${p.turns}か月</p><button class="secondary" data-project="${p.id}" ${!o.available||state.activeProject||phase!=='idle'?'disabled':''}>${a?'進行中':!o.available?'条件達成で解禁':phase!=='idle'?'今月の結果を確認してください':state.activeProject?'ほかの計画が進行中':'この計画を始める'}</button></article>`;}).join('')}</div><button id="close-dialog" class="secondary">とじる</button>`);
- dialog.querySelectorAll('[data-project]').forEach(b=>b.onclick=()=>{if(phase!=='idle')return;const p=G.PROJECTS.find(p=>p.id===b.dataset.project);modal(`<h2 id="dialog-title">${esc(p.name)}を始めますか？</h2><p>現在の資金の一部を充当し、${p.turns}か月かけて進めます。完成するまで別の計画は開始できません。</p><button id="close-dialog" class="secondary">戻る</button><button id="confirm-project" class="primary">計画を始める</button>`);$('#confirm-project').onclick=()=>{G.beginProject(state,p.id);dialog.close();oldTitle=G.title(state);queue=[{name:p.name+' 始動',text:'信者たちは張り切っている。\n教祖「まず、予定表ください」',kind:'project',label:'新しい計画',sound:'up'}];finishEvolution();phase='result';play('up');save();render();focusPanel();};});
+ if(!state||state.ended)return;
+ const active=activePlan(),a=state.activeProject;
+ const current=active?`<section class="project-current"><span class="kicker">進行中 · 第${a.edition}期</span><h3>${esc(active.name)}</h3>
+   <p><strong>完成まであと${active.turns-a.progress}か月</strong> <small>（${a.progress} / ${active.turns}か月）</small></p>
+   <progress value="${a.progress}" max="${active.turns}" aria-label="計画の進行"></progress><p class="project-facts">完成すると、次の計画を始められます。</p></section>`:'';
+ const offers=projectOffers().filter(o=>o.id!==active?.id);
+ modal(`<h2 id="dialog-title" tabindex="-1">大型プロジェクト</h2><p>活動するたびに、計画も1か月進みます。完成すると信者や資金が増えます。</p>
+   ${current}${phase!=='idle'&&!active?`<p class="phase-note">${monthlyStep()}、計画を始められます。</p>`:''}
+   <div class="project-list">${offers.map(projectCard).join('')}</div><button id="close-dialog" class="secondary">活動に戻る</button>`);
+ $('#dialog-title').focus({preventScroll:true});
+ dialog.querySelectorAll('[data-project]').forEach(b=>b.onclick=()=>confirmProject(offers.find(o=>o.id===b.dataset.project)));
+}
+function confirmProject(o){
+ if(!o||!o.available||state.activeProject||phase!=='idle')return;
+ modal(`<p class="kicker">大型プロジェクト · 第${o.edition}期</p><h2 id="dialog-title" tabindex="-1">${esc(o.name)}を始めますか？</h2>
+   <dl class="project-budget"><div><dt>開始時に支払う額（${percentSpent(o)}%）</dt><dd>${exactYen(o.fee)}</dd></div><div><dt>支払後の資金</dt><dd>${exactYen(state.m-o.fee)}</dd></div></dl>
+   <p>${o.turns}か月の活動で完成します。進められる計画は一度にひとつです。</p>
+   <button id="confirm-project" class="primary">支払って計画を始める</button><button id="back-projects" class="secondary">計画の一覧に戻る</button>`);
+ $('#dialog-title').focus({preventScroll:true});
+ $('#back-projects').onclick=()=>{showProjects();dialog.querySelector(`[data-project="${o.id}"]`)?.focus();};
+ $('#confirm-project').onclick=()=>{
+   if(phase!=='idle'||state.activeProject)return;
+   G.beginProject(state,o.id);dialog.close();oldTitle=G.title(state);
+   queue=[{name:o.name+' 始動',text:'信者たちは張り切っている。\n教祖「まず、予定表ください」',kind:'project',label:'新しい計画',sound:'up'}];
+   finishEvolution();phase='result';play('up');save();render();focusPanel();
+ };
 }
 function confirmHuman(){
- if(!state||phase!=='idle')return;modal(`<h2 id="dialog-title">人間宣言しますか？</h2><p>「私は、ただの人間です」と伝え、ゲームを終了してエンディングへ進みます。</p><p>この教祖さまの育成には戻れません。進行中の計画もここで終了します。最後の成績と育成の記録は、新しく始めるまで残ります。</p><button class="secondary" id="close-dialog" autofocus>今はやめておく</button><button class="primary" id="declare">宣言してエンディングへ</button>`);
+ if(!state||state.ended)return;
+ const ready=phase==='idle',active=activePlan();
+ modal(`<p class="kicker">人間宣言</p><h2 id="dialog-title">${ready?'この教祖の育成を終えますか？':'育成を終えるときに'}</h2>
+   <p>「私は、ただの人間です」と信者に伝え、エンディングを迎えます。宣言すると、この教祖での活動は終了します。</p>
+   ${active?`<p class="phase-note">進行中の「${esc(active.name)}」も、完成まであと${active.turns-state.activeProject.progress}か月のところで終了します。</p>`:''}
+   <p>最後の成績と育成の記録は、新しい教祖を育て始めるまで読み返せます。</p>
+   ${ready?'':`<p class="phase-note">${monthlyStep()}、宣言できます。</p>`}
+   <button class="secondary" id="close-dialog">育成を続ける</button><button class="primary" id="declare" ${ready?'':'disabled'}>人間宣言してエンディングへ</button>`);
+ $('#close-dialog').focus({preventScroll:true});
  $('#declare').onclick=()=>{if(phase!=='idle'||state.ended)return;dialog.close();G.declareHuman(state);choices=[];queue=[];phase='declaration';audio.setScore(false);play('bell');save();render();};
 }
 function renderEnding(app){

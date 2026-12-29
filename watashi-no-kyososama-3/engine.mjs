@@ -84,10 +84,14 @@ export function fresh(name,r=Math.random,doctrineId){
  return {name:name.trim().slice(0,16)||'田中',f:10n,m:100000n,c:10n,y:10n,s:10n,meterFractions:{c:0n,y:0n,s:0n},schema:4,achievements:{},projectCounts:{},activeProject:null,snsEvents:0,scheduled:[],month:0,doctrine:doctrineId??Math.floor(r()*DOCTRINES.length),level:0,history:{},last:{},actions:{},pendingProphecy:0,success:0,failure:0,sns:0,goods:0,overseas:0,log:[],ended:0};}
 // BigInt whole values with 4 decimal places retained separately for meters.
 export function mult(n,k){return (n*BigInt(Math.round(k*10000))+5000n)/10000n;}
+function fundsAfter(money,factor){
+ const balance=mult(money,factor);
+ return balance<1n?1n:balance;
+}
 export function apply(s,e,{fixedCost=false}={}){
  if(s.ended)return;
  s.f=mult(s.f,e.f??1);if(s.f<1n)s.f=1n;
- s.m=mult(s.m,fixedCost?(e.m??1):1+((e.m??1)-1)*.75);if(s.m<1n)s.m=1n;
+ s.m=fundsAfter(s.m,fixedCost?(e.m??1):1+((e.m??1)-1)*.75);
  s.meterFractions??={};
  for(const k of ['c','y','s']){
   let raw=typeof s[k]==='bigint'?s[k]*10000n+(s.meterFractions[k]||0n):BigInt(Math.round(Math.max(1,s[k])*10000));
@@ -180,7 +184,7 @@ export function income(s,r=Math.random){
 export function projectOffer(s,p){
  const count=s.projectCounts?.[p.id]||0,scale=10n**BigInt(count);
  const f=p.f*scale,m=p.m*scale,c=(p.c||0n)*scale,y=(p.y||0n)*scale;
- return {...p,edition:count+1,need:{f,m,c,y},available:s.f>=f&&s.m>=m&&s.c>=c&&s.y>=y};
+ return {...p,edition:count+1,need:{f,m,c,y},fee:s.m-fundsAfter(s.m,p.cost),available:s.f>=f&&s.m>=m&&s.c>=c&&s.y>=y};
 }
 export function beginProject(s,id){
  if(s.ended)throw Error('この教祖さまの物語は終了しました');

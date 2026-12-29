@@ -36,7 +36,14 @@ test('190 different scenes, draw rate, cooldown and original event effects',()=>
 test('all 200 wardrobes use the same base head, body and size',()=>{
  for(const t of types)for(const f of [10n,50n,200n,1000n,5000n,20000n,100000n,500000n,3000000n,100000000n]){
  const html=appearanceScene({...G.fresh('試'),f,guruType:t.id});
- assert.deepEqual([...html.matchAll(/(?:heads|bodies)-\d+\.png/g)].map(x=>x[0]),['bodies-0.png','heads-0.png']);
+ assert.deepEqual([...html.matchAll(/<img src="assets\/evolution\/((?:heads|bodies)-\d+\.png)/g)].map(x=>x[1]),['bodies-0.png','heads-0.png']);
+ const dyed=!['plain','tag','ordinary'].includes(t.prop);
+ assert.equal(html.includes('class="shirt-dye"'),dyed);
+ if(dyed){
+   assert.ok(html.includes(`--fabric:${t.color}`));
+   assert.match(html,/--body-art:url\('assets\/evolution\/bodies-0\.png[^']*'\);clip-path:polygon\(/);
+ }
+ assert.doesNotMatch(html,/M148 173q11 7/);
  assert.match(html,/class="costume behind"/);assert.match(html,/class="costume over"/);
  }
 });
