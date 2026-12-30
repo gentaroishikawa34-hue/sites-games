@@ -45,3 +45,6 @@ shutil.copytree(root/'where-is-the-ninja',output/'where-is-the-ninja',dirs_exist
 
 (output/'sengoku-sumo').mkdir(exist_ok=True)
 shutil.copyfile(root/'sengoku-sumo/index.html',output/'sengoku-sumo/index.html')
+
+for clip in ['battle.mp3','cheer.mp3','go.mp3','title.mp3']:
+    shutil.copyfile(root/'sengoku-sumo'/clip,output/'sengoku-sumo'/clip)
