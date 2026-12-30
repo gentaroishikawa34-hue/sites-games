@@ -15,9 +15,9 @@ button:active{filter:brightness(1.4);translate:0 2px}
 button:is(#push,#toss,#go)::after{display:block;font:700 1.25cqw system-ui;letter-spacing:.08em;content:"Z / SPACE"}#toss::after{content:"X / J"}button:is(#push,#toss,#go){line-height:1.02;font-size:2.65cqw}
 </style>
 <main><canvas width="1344" height="756"></canvas>
-<button id="go" disabled>読込中…</button><button id="push" hidden>押せ！</button><button id="toss" hidden>投げ！</button>
+<button id="go" disabled>読込中…</button>
 <button id="sound" aria-label="音声切替">音入</button><button id="help" aria-label="遊び方">？</button><button id="pause" hidden aria-label="一時停止">Ⅱ</button>
-<section id="panel" hidden><h2>戦国相撲　遊び方</h2><p>あなたは左の織田信長。先に二本取れば勝ち。<br>「はっけよい！」で左の「押せ！」を連打。休むと体力が回復。<br>右に「投げ！」が光った瞬間にタップすると天下布武が発動。<br>投げられたら「耐えろ！」を連打して時間内にゲージを満たそう。<br>残り体力が多いほど少ない連打で脱出できる。</p><p>キーボード　Z・Space で開始／押す／耐える　X・J で投げ ／ Esc で休止</p><button id="back">戻る</button><button id="reset">最初から</button></section></main><aside>スマホを横にすると大きく遊べます</aside>
+<section id="panel" hidden><h2>戦国相撲　遊び方</h2><p>あなたは左の織田信長。先に二本取れば勝ち。<br>「はっけよい！」で画面のどこでも連打。休むと体力が回復。<br>押し込むほど投げの好機が増えます。<br>金の「今だ！」を先にタップして投げる。遅れるとかわされます。<br>赤の「今だ！」は相手の投げ。先にタップで回避！</p><p>Z・Space で押す ／ X・J で「今だ！」を取る ／ Esc で休止</p><button id="back">戻る</button><button id="reset">最初から</button></section></main><aside>スマホを横にすると大きく遊べます</aside>
 <script>
 const art=new Image(), $=id=>document.getElementById(id),c=document.querySelector('canvas').getContext('2d');
 const roster=[
@@ -40,7 +40,7 @@ function prepare(){
  g.fillStyle='#fff7cb99';for(let x of [585,744])g.fillRect(x,600,14,61)
  for(let x of [0,1020])g.drawImage(art,434,698,323,58,x,658,324,98);
 }
-let phase='title',age=0,t=0,score=[0,0],hp=[100,112],pos=0,slot=0,enemy=0,last=-1,cpu=0,side=0,needed=0,count=0,win=0,reason='',paused=false,audio,on=true,beat=0,shake=0,dust=[],recover=0;
+let phase='title',age=0,t=0,score=[0,0],hp=[100,112],pos=0,slot=0,enemy=0,last=-1,cpu=0,side=0,win=0,reason='',paused=false,audio,on=true,beat=0,shake=0,dust=[],cueTime=0,cueMax=0,cx=0,cy=0,px=0,py=0;
 const rand=(a,b)=>a+Math.random()*(b-a),ratio=i=>hp[i]/roster[i].hp;
 const bank={},voices=new Set(),clips=['title','go','battle','cheer'];
 const raw=clips.map(k=>fetch('./'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
@@ -69,7 +69,7 @@ function phaseSound(s){
  if(s==='ready'){silence();playClip('go',.94)}
  if(s==='fight'){music();level(.62)}
  if(s==='cut')level(.16,.08);
- if(s==='resist')level(.36);
+ if(s==='lift')level(.36);
  if(s==='escape')level(.6);
  if(s==='fall')level(.03,.62);
  if(s==='result'){if(theme)theme.s.stop();theme=null}
@@ -99,24 +99,39 @@ function set(s){if(s==='ready'||s==='title'){edgePose=0;visual=pos=0;pose=prior=
 function ui(){
  let menu=['title','result'].includes(phase),play=phase==='fight';
  $('go').hidden=!menu;$('go').textContent=phase==='title'?'取組開始':score.includes(2)?'再戦':'次の一番';
- $('sound').hidden=$('help').hidden=menu?false:true;$('pause').hidden=menu;$('push').hidden=!(play||phase==='resist'&&side===1);
+ $('sound').hidden=$('help').hidden=menu?false:true;$('pause').hidden=menu;
  $('pause').style.bottom=menu?'4%':'54%';$('pause').style.left='1%';$('pause').style.opacity=.78;
- $('push').textContent=play?'押せ！':'耐えろ！';$('toss').hidden=!(play&&slot<=0);
+
  $('panel').hidden=!paused;$('back').textContent=menu?'戻る':'取組に戻る';$('reset').hidden=phase==='title'
 }
-function start(){if($("go").disabled)return;if(score.includes(2))score=[0,0];hp=roster.map(f=>f.hp);walk=visual=thrust=counter=pos=t=cpu=beat=recover=0;last=-1;slot=rand(2,3.6);enemy=rand(4,6);set('ready');note(135,.22,.1,44)}
+function start(){if($("go").disabled)return;if(score.includes(2))score=[0,0];hp=roster.map(f=>f.hp);walk=visual=thrust=counter=pos=t=cpu=beat=cueTime=0;last=-1;scheduleCue();set('ready');note(135,.22,.1,44)}
 function push(){
- if(phase==='resist'&&side===1){count++;note(180+count*35);if(count>=needed)escapeThrow();return}
- if(phase!=='fight'||t-last<.055)return;
+
+ if(phase!=='fight'||cueTime>0||t-last<.055)return;
  last=t;thrust=1;pos+=P.power*.145*(.39+.61*ratio(0))*100/E.weight;hp[0]=Math.max(0,hp[0]-1.25);hit(.33);edge()
 }
 function edge(){if(Math.abs(pos)>=223){win=pos>0?0:1;reason='押し出し';set('fall');hit(1.8)}}
-function toss(i){
- if(phase!=='fight'||!i&&slot>0)return;
- side=i;count=0;let j=1-i;needed=Math.round((5+8*(1-ratio(j)))*roster[i].force/roster[j].grit);
- set('cut');say(roster[i].move);note(490,.9,.23,60,'triangle');hit(1.3)
+function scheduleCue(){
+ slot=rand(2.25,3.8);enemy=rand(3.15,5.1);cueTime=0
 }
-function escapeThrow(){hp[1-side]=Math.max(0,hp[1-side]-23);hp[side]=Math.max(0,hp[side]-10);set('escape');hit();pos*=.78;slot=rand(1.8,3.6);enemy=rand(3,5)*100/E.skill}
+function showCue(i){
+ side=i;cueTime=cueMax=rand(.68,.98);
+ for(let j=0;j<12;j++){
+ cx=rand(234,1150);cy=rand(262,576);
+ if(Math.hypot(cx-px,cy-py)>245)break
+ }
+ note(i?490:870,.31,.14,i?210:1450);level(.29,.08)
+}
+function claim(player){
+ if(phase!=='fight'||cueTime<=0||paused)return;
+ scheduleCue();
+ if(player===(side===0)){
+ set('cut');say(roster[side].move);note(490,.9,.23,60,'triangle');hit(1.3)
+ }else{
+ hp[side]=Math.max(0,hp[side]-9);pos*=.72;
+ set('escape');note(380,.24,.15,90);hit(.6)
+ }
+}
 function tick(dt){
  if(phase==='fall'&&age<.76&&age+dt>=.76){hit(2);playClip('cheer',.87)}animate(dt);age+=dt;shake=Math.max(0,shake-dt*37);
  for(let d of dust){d.life-=dt;d.x+=d.v*dt;d.y+=d.a*dt;d.a+=dt*450}dust=dust.filter(d=>d.life>0);
@@ -127,18 +142,20 @@ function tick(dt){
  }
  if(phase==='ready'&&age>1.15){set('fight');hit(1.8)}
  else if(phase==='fight'){
- t+=dt;beat-=dt;cpu-=dt;slot-=dt;enemy-=dt;
+ if(cueTime>0){
+ if(dt>=cueTime)claim(false);else cueTime-=dt;
+ return
+ }
+ t+=dt;beat-=dt;cpu-=dt;
+ const advantage=pos/223;
+ slot-=dt*Math.pow(2.65,advantage);enemy-=dt*Math.pow(2.65,-advantage);
  if(beat<=0){beat=Math.abs(pos)>155?.39:.85;if(Math.abs(pos)>155)note(92,.19,.14,47);if(!theme)music()}
  if(t-last>.45)hp[0]=Math.min(P.hp,hp[0]+dt*6);
  if(cpu<=0){counter=1;cpu=rand(.19,.32);pos-=E.power*.125*(.39+.61*ratio(1))*100/P.weight;hp[1]=Math.max(0,hp[1]-1.15);edge();if(phase!=='fight')return}
- if(slot<=0&&slot+dt>0)note(950,.35,.09,1480);
- if(slot<-(.55+.32*ratio(0))*P.skill/100)slot=rand(2.3,4)*100/P.skill;
- if(enemy<=0&&slot>.2)toss(1);else if($('toss').hidden!==(slot>0))ui()
- }else if(phase==='cut'&&age>1){set('resist');recover=rand(4.2,6.4)}
- else if(phase==='resist'){
- if(!side){count=Math.floor(age*recover);if(count>=needed)return escapeThrow()}
- if(age>=1.65){win=side;reason=roster[side].move;set('fall')}
- }else if(phase==='escape'&&age>.75)set('fight');
+ if(slot<=0||enemy<=0)showCue(slot<=enemy?0:1)
+ }else if(phase==='cut'&&age>.84)set('lift');
+ else if(phase==='lift'&&age>.58){win=side;reason=roster[side].move;set('fall')}
+ else if(phase==='escape'&&age>.85)set('fight');
  else if(phase==='fall'&&age>1.07){score[win]++;set('result');note(121,.65,.29,36)}
 }
 function label(str,x,y,size,fill='#ffe19a',align='center'){
@@ -181,12 +198,12 @@ function advancePose(dt){
  }else if(phase==='fight'){
   if(Math.abs(visual)>151)edgePose=visual>0?6:7;
   if(Math.abs(visual)<119)edgePose=0;
-  next=a<.16?1:a<.37?13:slot<=0?3:edgePose||[2,13,1,13,2,13][Math.floor(t*2.35)%6];
+  next=a<.16?1:a<.37?13:cueTime>0?3:edgePose||[2,13,1,13,2,13][Math.floor(t*2.35)%6];
   drive=24*(thrust-counter)+8*Math.sin(t*6.3);
   rise=6*Math.sin(t*8)+10*(thrust+counter)-15*Math.exp(-a*10)
  }else if(phase==='cut'){
   next=3;rise=-14*ease(a)
- }else if(phase==='resist'){
+ }else if(phase==='lift'){
   next=a<.3?14+side:4+side;rise=7*Math.sin(a*18)-19*Math.sin(Math.min(1,a/.44)*Math.PI);drive=dir*(9+7*Math.sin(a*16))
  }else if(phase==='escape'){
   next=a<.21?14+side:a<.43?3:a<.62?2:13;drive=-dir*21*Math.sin(a*4);rise=-20*Math.sin(a*4)
@@ -225,13 +242,18 @@ function draw(){
  c.fillStyle='#251814';c.fillRect(610,39,126,107);bar(154,71,441,20,ratio(0),P.color);bar(749,71,440,20,ratio(1),E.color);
  label('第'+['一','二','三'][Math.min(2,score[0]+score[1]-(phase==='result'?1:0))]+'番',672,94,34);label('二本先取',672,129,20);
  for(let i=0;i<2;i++)for(let j=0;j<2;j++){c.beginPath();c.arc(i?766+j*33:577-j*33,118,10,0,7);c.fillStyle=score[i]>j?'#ffd85d':'#291e1c';c.fill()}
- let s=phase==='intro'||phase==='title'?'戦国相撲':phase==='ready'?'見合って…':phase==='fight'?t<.85?'はっけよい！':slot<=0?'投げの好機！':Math.abs(pos)>163?'土俵際！':'':phase==='resist'?side?'耐えろ！！':'信玄が抵抗中！':phase==='escape'?'踏ん張った！':phase==='result'?roster[win].name+'　'+(score.includes(2)?'勝利！':'一本！'):'';
+ let s=phase==='intro'||phase==='title'?'戦国相撲':phase==='ready'?'見合って…':phase==='fight'?t<.85?'はっけよい！':cueTime>0?(side?'信玄の投げ！':'投げの好機！'):Math.abs(pos)>163?'土俵際！':'':phase==='lift'?roster[side].move+'！':phase==='escape'?(side?'かわした！':'かわされた！'):phase==='result'?roster[win].name+'　'+(score.includes(2)?'勝利！':'一本！'):'';
  if(phase==='intro'){let a=ease(age/.38);c.fillStyle='rgba(34,10,0,'+(.32*(1-ease((age-1.8)/.7)))+')';c.fillRect(0,0,1344,756);c.save();c.translate(672,370);let z=.78+a*.32+.07*Math.exp(-Math.abs(age-.44)*12);c.scale(z,z);label('戦国相撲',0,0,142,'#ffda65');c.restore();s=''}
  if(s){let grad=c.createLinearGradient(0,148,0,221);grad.addColorStop(0,'#fff8ca');grad.addColorStop(.6,'#ffc34c');grad.addColorStop(1,'#dd451c');label(s,672,211,phase==='title'?70:55,grad)}
  c.fillStyle='#170c08de';c.fillRect(0,674,1344,82);
  if(phase==='title'){label('織田信長　あなた',210,724,32);label('武田信玄　CPU',973,724,27)}
- if(phase==='fight'){bar(476,709,392,10,.5+pos/446,'#df9c3d');label('◆',672+pos*.88,725,29,'#fff');if(slot>0)label('押し込め！',1134,731,35)}
- if(phase==='resist'){bar(457,692,430,23,count/needed,'#fbe16c');bar(457,726,430,9,1-age/1.65,'#eb5639')}
+ if(phase==='fight'){bar(476,709,392,10,.5+pos/446,'#df9c3d');label('◆',672+pos*.88,725,29,'#fff');label('画面連打',213,728,34);label(cueTime?(side?'回避！':'投げ！'):'今だ！を狙え',1121,728,32)}
+ if(phase==='fight'&&cueTime>0){
+ c.save();c.translate(cx,cy);c.rotate(-.085);
+ c.fillStyle=side?'#a31016':'#ffcc34';c.strokeStyle='#36180b';c.lineWidth=6;
+ c.beginPath();for(let j=0;j<32;j++){let a=j*Math.PI/16,k=j%2?.83:1;c.lineTo(Math.cos(a)*168*k,Math.sin(a)*91*k)}c.closePath();c.stroke();c.fill();
+ label('今だ！',8,21,68,'#fff7cc');bar(-84,47,168,8,cueTime/cueMax,'#fff');c.restore()
+ }
  if(phase==='result'){label(reason,220,728,40);label(score.join('  対  '),973,728,39)}
  if(phase==='cut'){c.fillStyle='#160808ab';c.fillRect(0,0,1344,756);c.save();c.translate(672,378);c.rotate(-.06);c.fillStyle=side?'#622012':'#323034';c.fillRect(-740,-125,1480,250);portrait(side,-385,0,2.28);label(roster[side].move,116,59,144);c.restore()}
 }
@@ -243,8 +265,17 @@ function act(id){
  if(paused)return;
  if(id==='sound'){on=!on;$('sound').textContent=on?'音入':'音切';if(!on)silence();else note(660)}
  if(id==='go'&&['title','result'].includes(phase))begin();
- if(id==='push')push();if(id==='toss')toss(0)
+ if(id==='push')push();if(id==='toss')claim(true)
 }
+document.addEventListener('pointerdown',e=>{
+ if(phase!=='fight'||paused||e.target.closest('button,#panel')||e.button!==0)return;
+ e.preventDefault();
+ const r=c.canvas.getBoundingClientRect();
+ px=(e.clientX-r.left)*1344/r.width;py=(e.clientY-r.top)*756/r.height;
+ if(cueTime>0){
+ if(Math.abs(px-cx)<=178&&Math.abs(py-cy)<=106)claim(true)
+ }else push()
+});
 document.querySelectorAll('button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();if(!b.hidden)act(b.id)};b.onclick=e=>{if(e.detail===0)act(b.id)}});
 onkeydown=e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
