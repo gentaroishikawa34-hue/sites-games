@@ -42,3 +42,6 @@ shutil.copyfile(root/'index.html',output/'index.html')
 print(f'Prepared {len(manifest)+15} websites')
 
 shutil.copytree(root/'where-is-the-ninja',output/'where-is-the-ninja',dirs_exist_ok=True)
+
+(output/'sengoku-sumo').mkdir(exist_ok=True)
+shutil.copyfile(root/'sengoku-sumo/index.html',output/'sengoku-sumo/index.html')
