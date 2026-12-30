@@ -110,4 +110,14 @@ dialog .project-facts{font-size:14px;color:var(--muted);margin:6px 0}.project-cu
 .project-budget{margin:10px 0 15px;font-size:15px}.project-budget>div{border-bottom:1px solid var(--rule);padding:6px 0}.project-budget dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:100%}
 @media(max-width:760px){.controls .extra-controls{margin-top:11px}.action-row{min-height:59px}}
 @media(max-width:380px){#dialog{padding-inline:14px}#dialog #dialog-title{font-size:21px;line-height:1.5}}
+.issue-paper{margin:4px 0 8px;padding:11px 14px 13px;color:#312d24;background:#f3ebd8;border-block:3px double #726553;overflow-wrap:anywhere}
+.album-tabs .tab{flex:1 0 auto;white-space:nowrap}
+.issue-mast{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:4px;border-bottom:1px solid #a89a83;font:750 17px/1.45 var(--serif);letter-spacing:.1em}
+.issue-mast b{color:var(--red);font-size:22px;letter-spacing:.18em;line-height:1.1}
+.issue-paper .issue-dateline{margin:6px 0 1px;color:#695440;font-size:13px;font-weight:700}
+.issue-paper .issue-headline{margin:1px 0 5px;color:var(--ink);font:750 clamp(21px,4.5vw,30px)/1.5 var(--serif);letter-spacing:.015em}
+.issue-paper .issue-story{margin:0;font-size:15px;line-height:1.7;white-space:pre-line}.issue-witness{margin:10px 0 0;padding-left:9px;border-left:2px solid #a88260;font:500 15px/1.65 var(--serif)}.issue-witness cite{display:block;margin-top:2px;color:var(--muted);font:normal 12px/1.55 sans-serif}
+.result-box .issue-paper{animation:press-arrival .45s ease-out both}.issue-saved,dialog .issue-archive-note{margin:5px 0;color:var(--muted);font-size:14px;line-height:1.55}.issue-archive{display:grid;gap:10px}
+.ending-words{max-width:32rem;text-align:left;margin:20px auto;padding:2px 0 2px 13px;border-left:3px solid var(--red)}.ending-words blockquote{margin:3px 0 0;font:600 18px/1.65 var(--serif);overflow-wrap:anywhere}.ending-words blockquote+.kicker{margin-top:12px}#read-issues{min-height:44px;color:var(--green)}
+@keyframes press-arrival{from{opacity:.3;transform:translateY(8px) rotate(-.7deg)}to{opacity:1;transform:none}}
 @media(max-width:365px){.creed-options{grid-template-columns:minmax(0,1fr)}.creed-choice{font-size:15px}}

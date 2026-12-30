@@ -3,6 +3,21 @@ import assert from 'node:assert/strict';
 import * as G from '../engine.mjs';
 import {visual} from '../visual-state.mjs';
 const fresh=()=>G.upgrade(G.fresh('田中',()=>0));
+test('each completed project issues its own paper and preserves the edition through a saved result',()=>{
+ const headlines=new Set();
+ for(const p of G.PROJECTS){
+   const s=fresh();s.f=s.m=s.c=s.y=10n**18n;s.projectCounts[p.id]=1;
+   G.beginProject(s,p.id);
+   for(let month=1;month<p.turns;month++)assert.equal(G.progressProject(s),null);
+   const card=G.progressProject(s);
+   assert.equal(card.projectId,p.id);assert.equal(card.edition,2);
+   const record=G.deserialize(G.serialize({state:s,queue:[card]}));
+   assert.equal(record.state.projectCounts[p.id],record.queue[0].edition);
+   assert.equal(G.progressProject(s),null);assert.ok(p.press.quote&&p.press.speaker);
+   headlines.add(p.press.headline);
+ }
+ assert.equal(headlines.size,8);
+});
 test('the project confirmation quotes the actual charge, including rounding and repeat editions',()=>{
  const s=fresh();s.f=s.c=s.y=10n**18n;s.m=12345678901234567n;
  for(const p of G.PROJECTS){

@@ -1,5 +1,5 @@
 import {types,restoreTypes,judge} from './types.mjs';
-import * as G from './engine.mjs?v=3.2';
+import * as G from './engine.mjs?v=3.3';
 import {visual,FACILITY_NAMES} from './visual-state.mjs';
 import {appearanceScene,appearanceChanges} from './visuals.mjs?v=3.2';
 import {installImageRecovery} from './image-recovery.mjs?v=3.2';
@@ -88,12 +88,25 @@ function giftSlip(ids){
   if(!ids?.length)return '';
   return `<section class="mail-slip"><p class="mail-heading">信者からの贈り物</p>${ids.map(id=>{const g=gifts.find(item=>item.id===id);return g?`<div class="gift-arrival">${giftArt(g.id)}<div><small>${g.sender}</small><h3>${g.name}</h3><p>${esc(giftNote(g))}</p></div></div>`:'';}).join('')}<span class="stamp">拝受</span></section>`;
 }
+function printedProjects(s){
+  return G.PROJECTS.filter(p=>Number.isSafeInteger(s?.projectCounts?.[p.id])&&s.projectCounts[p.id]>0);
+}
+function issuePage(p,edition,heading){
+  return `<div class="issue-paper"><header class="issue-mast"><span>教団月報</span><b>号外</b></header>
+    <p class="issue-dateline">${esc(p.name)} · 第${esc(edition)}期完成</p>
+    <${heading} class="issue-headline">${esc(p.press.headline)}</${heading}><p class="issue-story">${esc(p.done)}</p>
+    <blockquote class="issue-witness">「${esc(p.press.quote)}」<cite>${esc(p.press.speaker)}</cite></blockquote></div>`;
+}
 function resultCard(c){
   const hidden=c.kind==='appearance'&&!c.revealed;
   const discovery=c.kind==='recognition'&&types[c.typeId];
   const art=discovery?`<div class="recognition-picture">${scene({...state,guruType:c.typeId})}</div>`:'';
-  const badge=c.kind==='rare'?'号外':c.kind==='project'&&c.sound==='rare'?'竣工':discovery&&c.first?'初掲載':'';
-  return `<article class="result-box ${esc(c.kind||'monthly')}" aria-live="polite"><p class="kicker">${esc(c.label||'今月の活動')}</p>${badge?`<span class="ink-badge">${badge}</span>`:''}<h2>${esc(hidden?'教祖さまに変化が……！':c.name)}</h2>${art}<p class="result-text">${esc(hidden?'いつもの姿が、変わり始める。':c.text)}</p>${!hidden&&c.from?`<p class="rank-change"><span>${esc(c.from)}</span><span aria-hidden="true"> › </span><strong>${esc(c.to)}</strong></p>`:''}${deltaLine(c.delta)}</article>${giftSlip(c.gifts)}<button id="next" class="primary">${hidden?'変化を見る':queue.length>1?'つづきを見る':state.specialPending?'説明する':'翌月へ'}</button>`;
+  const badge=c.kind==='rare'?'号外':discovery&&c.first?'初掲載':'';
+  // A completion queued in the previous version carries the original title and no project ID.
+  const issue=c.kind==='project'&&c.sound==='rare'&&G.PROJECTS.find(p=>p.id===c.projectId||c.name===p.name+'・第'+state.projectCounts[p.id]+'期 完成！');
+  const story=issue?issuePage(issue,c.edition??state.projectCounts[issue.id],'h2')+'<p class="issue-saved">収集帳の「号外」に収録しました。次の規模に挑戦できます。</p>'
+    :`<p class="kicker">${esc(c.label||'今月の活動')}</p>${badge?`<span class="ink-badge">${badge}</span>`:''}<h2>${esc(hidden?'教祖さまに変化が……！':c.name)}</h2>${art}<p class="result-text">${esc(hidden?'いつもの姿が、変わり始める。':c.text)}</p>${!hidden&&c.from?`<p class="rank-change"><span>${esc(c.from)}</span><span aria-hidden="true"> › </span><strong>${esc(c.to)}</strong></p>`:''}`;
+  return `<article class="result-box ${esc(c.kind||'monthly')}" aria-live="polite">${story}${deltaLine(c.delta)}</article>${giftSlip(c.gifts)}<button id="next" class="primary">${hidden?'変化を見る':queue.length>1?'つづきを見る':state.specialPending?'説明する':'翌月へ'}</button>`;
 }
 function render(){
   clearTimeout(transformationTimer);transformationTimer=null;
@@ -270,12 +283,19 @@ function confirmHuman(){
  $('#close-dialog').focus({preventScroll:true});
  $('#declare').onclick=()=>{if(phase!=='idle'||state.ended)return;dialog.close();G.declareHuman(state);choices=[];queue=[];phase='declaration';audio.setScore(false);play('bell');save();render();};
 }
+function endingWords(s){
+ const first=G.DOCTRINES[s.doctrine][0],last=G.doctrine(s);
+ return `<section class="ending-words" aria-label="教えの歩み"><p class="kicker">はじめに語った持論</p><blockquote>「${esc(first)}」</blockquote>
+   ${first!==last?`<p class="kicker">信者に伝わった最後の教え · Lv.${s.level+1}</p><blockquote>「${esc(last)}」</blockquote>`:''}</section>`;
+}
 function renderEnding(app){
  if(phase==='declaration'){
   app.innerHTML=`<section class="human-declaration"><p class="eyebrow">人 間 宣 言</p>${scene(state)}<h1 tabindex="-1">私は、<br>ただの人間です。</h1><p>はじめて、自分の言葉で。<br>教祖さまは、静かに頭を下げた。</p><button id="see-ending" class="primary">エンディングを見る</button></section>`;
   $('#see-ending').onclick=()=>{phase='ending';save();render();};
  }else{
-  app.innerHTML=`<section class="ending-card human-ending"><div class="ending-top"><p class="eyebrow">終刊号 · 人間宣言</p><h1 tabindex="-1">おかえり、<br>ただの${esc(state.name)}さん。</h1><p>集会場が、静かになった。<br>誰かが小さく「おつかれさま」と言った。</p><p>「奇跡は、起こせません。<br>明日のことも、わかりません。<br>でも、皆さんに会えてよかったです」</p><p>帰り道、教祖だった人は餃子を買った。<br>明日は、ただの人として目を覚ます。</p></div>${scene(state)}<div class="final-name"><p class="eyebrow">あなたと歩んだ記録</p><h2>${esc(G.fullName(state))}</h2><p>教祖歴 ${G.age(state)} · 獲得称号 ${Object.keys(state.achievements||{}).length}個</p></div>${stats(state)}<div class="ending-foot">わたしの教祖様３ ― 完 ―</div></section><div class="controls"><button id="restart" class="primary">新しい教祖さまを育てる</button><p class="hint">贈り物と称号は収集帳から振り返れます。</p></div>`;
+  const published=printedProjects(state);
+  app.innerHTML=`<section class="ending-card human-ending"><div class="ending-top"><p class="eyebrow">終刊号 · 人間宣言</p><h1 tabindex="-1">おかえり、<br>ただの${esc(state.name)}さん。</h1><p>集会場が、静かになった。<br>誰かが小さく「おつかれさま」と言った。</p><p>「奇跡は、起こせません。<br>明日のことも、わかりません。<br>でも、皆さんに会えてよかったです」</p><p>帰り道、教祖だった人は餃子を買った。<br>明日は、ただの人として目を覚ます。</p></div>${scene(state)}${endingWords(state)}<div class="final-name"><p class="eyebrow">あなたと歩んだ記録</p><h2>${esc(G.fullName(state))}</h2><p>教祖歴 ${G.age(state)} · 獲得称号 ${Object.keys(state.achievements||{}).length}個</p></div>${stats(state)}${published.length?`<button type="button" id="read-issues" class="text-button" aria-haspopup="dialog">集めた号外を読む（${published.length}種）</button>`:''}<div class="ending-foot">わたしの教祖様３ ― 完 ―</div></section><div class="controls"><button id="restart" class="primary">新しい教祖さまを育てる</button><p class="hint">贈り物と称号は収集帳から振り返れます。</p></div>`;
+  if(published.length)$('#read-issues').onclick=()=>collection('issues');
   $('#restart').onclick=()=>modal(`<h2 id="dialog-title">新しい物語を始めますか？</h2><p>今回の成績と育成の記録はリセットされます。</p><button id="close-dialog" class="secondary" autofocus>エンディングに戻る</button><button id="restart-confirm" class="primary">新しく始める</button>`);
   $('#restart').addEventListener('click',()=>{$('#restart-confirm').onclick=()=>{dialog.close();state=null;phase='start';choices=[];queue=[];draft={doctrine:null,name:''};saveDraft();notesOpen=false;save();render();window.scrollTo(0,0);};});
  }
@@ -283,12 +303,14 @@ function renderEnding(app){
 }
 function collection(tab='gifts'){
   const owned=state?.gifts||{}, discovered=state?.discovered||{}, achievements=Object.values(state?.achievements||{}).reverse();
-  const tabs=[['gifts','贈り物',Object.keys(owned).length+' / '+gifts.length],['people','人物図鑑',Object.keys(discovered).length+' / '+types.length],['titles','称号',achievements.length+'個']];
+  const published=printedProjects(state);
+  const tabs=[['gifts','贈り物',Object.keys(owned).length+' / '+gifts.length],['issues','号外',published.length+' / '+G.PROJECTS.length],['people','人物図鑑',Object.keys(discovered).length+' / '+types.length],['titles','称号',achievements.length+'個']];
   let content='';
   if(tab==='gifts')content=`<div class="gift-shelf">${gifts.map(g=>{
     if(!(g.id in owned))return `<article class="locked-gift"><span class="sealed-letter" aria-hidden="true"></span><div><h3>まだ届いていません</h3><small>${g.hint}</small></div></article>`;
     const when=owned[g.id];return `<article class="owned-gift">${giftArt(g.id)}<div><small>${when===null?'以前の育成記録より':`${when}か月目に受領`} · ${g.sender}</small><h3>${g.name}</h3><p>${esc(giftNote(g))}</p></div></article>`;
   }).join('')}</div>`;
+  if(tab==='issues')content=published.length?`<p class="issue-archive-note">完成した計画ごとに、最新の一枚を収めています。</p><div class="issue-archive">${published.map(p=>issuePage(p,state.projectCounts[p.id],'h3')).join('')}</div>`:'<p>大型プロジェクトが完成すると、その日の出来事が号外になります。「全国ツアー」なら、開始から3か月の活動で発行されます。</p>';
   if(tab==='people')content=`<div class="album">${types.map(t=>{
     const when=discovered[t.id];if(when===undefined)return '<article class="undiscovered"><div class="silhouette" aria-hidden="true">?</div><small>未発見</small></article>';
     return `<article><div class="miniature">${scene({...G.fresh('肖像',()=>0),guruType:t.id,f:50n})}</div><b>${t.name}</b><small>${t.outfit} · ${when===0?'育成開始時':when+'か月経過時'}</small><p>${t.description}</p></article>`;

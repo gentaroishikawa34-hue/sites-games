@@ -1,5 +1,5 @@
 import {drawDedicated} from './type-events.mjs';
-import {REVENUE_EVENTS,LATE_EVENTS,PROJECTS,ACHIEVEMENTS} from './endless.mjs';
+import {REVENUE_EVENTS,LATE_EVENTS,PROJECTS,ACHIEVEMENTS} from './endless.mjs?v=3.3';
 export {PROJECTS,ACHIEVEMENTS};
 import {DOCTRINES,EXTRA_ACTIONS,EXTRA_EVENTS} from './expansion.mjs';
 import {hair,clothes,visual,special} from './visual-state.mjs';
@@ -196,7 +196,7 @@ export function progressProject(s){
  if(s.ended||!s.activeProject)return null;const active=s.activeProject,p=PROJECTS.find(p=>p.id===active.id);
  active.progress++;if(active.progress<p.turns)return null;
  apply(s,p.reward);s.projectCounts[p.id]=(s.projectCounts[p.id]||0)+1;s.activeProject=null;
- return {name:p.name+'・第'+active.edition+'期 完成！',text:p.done+'\n次の規模の計画が開かれました。',kind:'project',label:'大型プロジェクト完成',sound:'rare'};
+ return {name:p.name+'・第'+active.edition+'期 完成！',text:p.done+'\n次の規模の計画が開かれました。',projectId:p.id,edition:active.edition,kind:'project',label:'大型プロジェクト完成',sound:'rare'};
 }
 export function awards(s){
  const found=[];s.achievements??={};const grant=(id,name)=>{if(!s.achievements[id]){s.achievements[id]={name,month:s.month};found.push(name);}};
